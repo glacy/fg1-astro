@@ -205,7 +205,18 @@
       "location": "F1-01",
       "topics": [],
       "notes": "Esta prueba la puede realizar la persona estudiante cuya nota final sea 60 ó 65, una vez aplicado el redondeo; de acuerdo a lo establecido en el Artículo 78 del RREA.",
-      "links": []
+      "links": [
+        {
+          "label": "Enunciado",
+          "url": "/FG1_IIS-2026_reposicion.pdf",
+          "download": false
+        },
+        {
+          "label": "Solución",
+          "url": "/FG1_IIS-2026_reposicion_solucion.pdf",
+          "download": true
+        }
+      ]
     }
   ]
 }
