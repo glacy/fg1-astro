@@ -1,0 +1,73 @@
+# Reconstruye el sitio en Vercel cuando cambia la semana del curso.
+#
+# El sitio es estático: la semana disponible (y el semestre) se calcula en el build a partir
+# del calendario oficial del TEC (src/lib/shared/academic-calendar.ts). Cada noche este
+# workflow lee /course-status.json del sitio publicado y, si ya llegó su `nextChange`
+# (lunes siguiente, inicio de semestre…), dispara un Deploy Hook de Vercel.
+#
+# Requiere el secreto de repositorio VERCEL_DEPLOY_HOOK_URL
+# (Vercel → Project Settings → Git → Deploy Hooks, rama main).
+name: Semana actual
+
+on:
+  schedule:
+    - cron: '20 6 * * *' # 00:20 hora de Costa Rica (UTC−6)
+  workflow_dispatch:
+
+permissions:
+  actions: write # para mantener activo el workflow (ver último paso)
+  contents: read
+
+concurrency:
+  group: semana-actual
+  cancel-in-progress: false
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comparar con el estado publicado
+        id: check
+        env:
+          SITE_URL: https://fg1-astro.vercel.app
+          EVENT: ${{ github.event_name }}
+        run: |
+          today=$(TZ=America/Costa_Rica date +%F)
+          weekday=$(TZ=America/Costa_Rica date +%u)
+          if status=$(curl -fsSL --retry 3 --retry-delay 10 "$SITE_URL/course-status.json"); then
+            next=$(jq -r '.nextChange // empty' <<<"$status")
+            echo "Hoy (Costa Rica): $today · publicado: $(jq -c '{semester: .semester.label, maxCurrentWeek, nextChange}' <<<"$status")"
+            if [ -n "$next" ]; then
+              if [[ "$today" < "$next" ]]; then due=false; else due=true; fi
+            else
+              # Sin semestre próximo en el calendario: reintentar cada lunes por si el TEC ya lo publicó.
+              if [ "$weekday" = 1 ]; then due=true; else due=false; fi
+            fi
+          else
+            echo "::warning::No se pudo leer $SITE_URL/course-status.json; se reconstruye por si acaso."
+            due=true
+          fi
+          if [ "$EVENT" = workflow_dispatch ]; then due=true; fi
+          echo "Reconstruir: $due"
+          echo "due=$due" >> "$GITHUB_OUTPUT"
+
+      - name: Disparar el Deploy Hook de Vercel
+        if: steps.check.outputs.due == 'true'
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::Falta el secreto VERCEL_DEPLOY_HOOK_URL (Vercel → Settings → Git → Deploy Hooks)."
+            exit 1
+          fi
+          curl -fsS -X POST "$HOOK"
+          echo
+
+      # GitHub desactiva los workflows programados tras 60 días sin actividad en el repo
+      # (p. ej. en vacaciones). Re-habilitarlo por API en cada corrida lo mantiene vivo.
+      - name: Mantener activo el workflow
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/semana-actual.yml/enable"

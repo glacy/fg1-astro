@@ -8,6 +8,7 @@ pnpm build      # → dist/ (incluye SW PWA)
 pnpm preview    # probar SW (dev no sirve sw.js)
 pnpm typecheck  # tsc --noEmit
 pnpm lint       # ESLint flat config
+pnpm calendar:sync  # actualiza src/lib/shared/tec-calendar.json desde tec.ac.cr
 ```
 
 No hay `pnpm test` (Vitest en devDeps sin config; sitio estático).
@@ -45,7 +46,16 @@ No hay `pnpm test` (Vitest en devDeps sin config; sitio estático).
 - Semanas: `src/content/weeks/semana-N.json` (1..16), schema Zod en `src/content/config.ts`. Cargar con `await loadWeeksData()` → `Record<number, WeekData>` (async: await en frontmatter). Refs a docs: `url: "./../semana-0N/lectura/"`.
 - Docs: `docs/semana-0N/{lectura,practica,solucion}.mdx` + `index.md`, con `week: N` en frontmatter; schema `docsSchema()`.
 - Datos sin colección: JSON plano (ej. `src/lib/planner/exams.json`).
-- `COURSE_CONFIG.maxCurrentWeek`: semana activa máxima (build-time).
+- `COURSE_CONFIG.maxCurrentWeek` y `COURSE_CONFIG.semester` NO se editan a mano: salen del calendario oficial del TEC (ver abajo).
+
+## Calendario TEC (semana y semestre automáticos)
+
+- `src/lib/shared/tec-calendar.json`: semestres (periodo lectivo, 16 semanas lectivas, Semana Santa, fin de evaluaciones). Lo genera `pnpm calendar:sync` (`scripts/sync-tec-calendar.mjs`, scraping de tec.ac.cr/calendario-institucional). `pnpm build` lo corre con `--soft` (si el TEC no responde, usa el JSON guardado).
+- `src/lib/shared/academic-calendar.ts` → `COURSE_STATUS` (en `config.ts`), calculado en build con la fecha de Costa Rica: semana N = N-ésima semana lectiva (Semana Santa no cuenta); el primer día lectivo de cada semestre solo queda la semana 1; entre semestres, las 16.
+- Simular otra fecha: `COURSE_TODAY=2027-02-20 pnpm dev` (reiniciar dev para cambiarla).
+- `/course-status.json` publica el estado del build; `.github/workflows/semana-actual.yml` (diario, 00:20 CR) dispara el Deploy Hook de Vercel (secreto `VERCEL_DEPLOY_HOOK_URL`) cuando llega su `nextChange`.
+- Scripts de cliente: importar de `lib/shared/theme`, no del índice `lib/shared` (arrastraría config + calendario al bundle).
+- Las docs de Starlight (`/semanaNN/…`) no se bloquean por semana. `exams.json` y horarios siguen siendo manuales por semestre.
 
 ## Markdown/KaTeX (docs académicas)
 
@@ -68,6 +78,6 @@ No hay `pnpm test` (Vitest en devDeps sin config; sitio estático).
 - Banner offline: `src/integrations/offline-banner.ts`, script inline global vía `injectScript('head-inline')` (funciona en ambos sistemas), re-ejecuta en `astro:after-swap`.
 - `postcss.config.mjs` legacy — `@astrojs/tailwind` configura PostCSS internamente.
 - Seguridad: `src/middleware.ts` (CSP deshabilitada en dev).
-- Deploy: `git push origin main` → Vercel.
+- Deploy: `git push origin main` → Vercel (además, rebuild automático por semana: ver Calendario TEC).
 - Fuente Inter via `@fontsource/inter` importada en ShellLayout; var CSS `--font-geist-sans` en `src/styles/base.css`.
 - Naming: JSON keys kebab-case; `.astro` PascalCase (componentes) / kebab-case (páginas).

@@ -187,7 +187,8 @@ const menuItems = [
 </style>
 
 <script>
-  import { toggleTheme, isDarkMode } from "../lib/shared";
+  // Directo de theme.ts: el índice de lib/shared arrastra la configuración (y el calendario) al cliente.
+  import { toggleTheme, isDarkMode } from "../lib/shared/theme";
 
   let themeToggleInitialized = false;
 

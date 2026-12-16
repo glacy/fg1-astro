@@ -17,7 +17,8 @@
   "license": "MIT",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/sync-tec-calendar.mjs --soft && astro build",
+    "calendar:sync": "node scripts/sync-tec-calendar.mjs",
     "preview": "astro preview",
     "test": "vitest",
     "lint": "eslint .",

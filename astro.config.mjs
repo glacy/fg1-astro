@@ -10,6 +10,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { offlineBanner } from './src/integrations/offline-banner';
 import starlightFullViewMode from 'starlight-fullview-mode'
+import { COURSE_CONFIG } from './src/lib/shared/config';
 
 export default defineConfig({
   prefetch: true,
@@ -31,8 +32,9 @@ export default defineConfig({
       plugins: [
         starlightFullViewMode({leftSidebarEnabled: true, rightSidebarEnabled: true}), 
       ],
-      title: 'Documentos FG1 - II semestre 2026',
-      description: 'Documentación para el curso de Física General I - II semestre 2026',
+      // Semestre según el calendario oficial del TEC (src/lib/shared/academic-calendar.ts).
+      title: COURSE_CONFIG.semester ? `Documentos FG1 - ${COURSE_CONFIG.semester}` : 'Documentos FG1',
+      description: COURSE_CONFIG.description,
       disable404Route: true,
       customCss: ['src/styles/katex-import.css', 'src/styles/starlight-overrides.css', 'src/styles/dcl.css'],
       lastUpdated: true,

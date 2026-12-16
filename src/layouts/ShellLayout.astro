@@ -34,7 +34,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		<meta name="description" content={description} />
 		<meta
 			name="keywords"
-			content="física general I, TEC Costa Rica, física universitaria, prácticas física, evaluaciones física, horarios académicos, material físico general I, semestre 2026"
+			content="física general I, TEC Costa Rica, física universitaria, prácticas física, evaluaciones física, horarios académicos, material físico general I"
 		/>
 		<link rel="canonical" href={canonicalURL} />
 		<meta name="robots" content="index, follow" />
@@ -88,7 +88,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 				"@type": "EducationalOrganization",
 				"name": "Física General I",
 				"alternateName": "FG1",
-				"description": "Plataforma educativa para Física General I - Tecnológico de Costa Rica, II semestre 2026. Incluye semanarios, prácticas, evaluaciones, horarios y documentación académica.",
+				"description": "Plataforma educativa para Física General I - Tecnológico de Costa Rica. Incluye semanarios, prácticas, evaluaciones, horarios y documentación académica.",
 				"url": "https://fg1-astro.vercel.app",
 				"inLanguage": "es",
 				"educationalLevel": "UniversityLevel",
@@ -245,7 +245,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 </html>
 
 <script>
-	import { setupTheme } from "../lib/shared";
+	// Directo de theme.ts: el índice de lib/shared arrastra la configuración (y el calendario) al cliente.
+	import { setupTheme } from "../lib/shared/theme";
 
 	function setupShellLayout() {
 		setupTheme();

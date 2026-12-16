@@ -19,6 +19,7 @@ Estudiantes acceden al plan semanal, evaluaciones, horarios de atención y lectu
 | `/semana-N/{lectura|practica|solucion}/` | Starlight | Lecturas, prácticas y soluciones académicas con fórmulas KaTeX, ejercicios interactivos |
 | `/offline` | Astro | Página offline personalizada con estilos inline autónomos |
 | `/404` | Astro | Página no encontrada personalizada con variantes dark/light y navegación |
+| `/course-status.json` | Astro | Semana y semestre con que se construyó el sitio (lo usa el rebuild automático) |
 
 ## Características
 
@@ -130,6 +131,8 @@ El sitio combina dos sistemas de renderizado independientes bajo el mismo domini
 src/lib/
 ├── shared/
 │   ├── config.ts            # Configuración centralizada (curso, temas, breakpoints)
+│   ├── academic-calendar.ts # Semana del curso según el calendario del TEC
+│   ├── tec-calendar.json    # Calendario del TEC guardado (pnpm calendar:sync)
 │   ├── theme.ts             # Utilidades de tema dark/light (vanilla JS)
 │   ├── media.ts             # Detección mobile
 │   └── index.ts             # Barrel export
@@ -199,6 +202,7 @@ pnpm preview        # Preview del build
 pnpm test           # Vitest
 pnpm lint           # ESLint
 pnpm typecheck      # tsc --noEmit
+pnpm calendar:sync  # Actualiza el calendario del TEC (ver Calendario académico automático)
 ```
 
 ## Deploy
@@ -208,6 +212,93 @@ Producción: **[https://fg1-astro.vercel.app/](https://fg1-astro.vercel.app/)**
 ```bash
 git push origin main   # Vercel deploy automático
 ```
+
+Además del deploy por push, el sitio se reconstruye solo cuando cambia la semana del curso (ver [Calendario académico automático](#calendario-académico-automático)).
+
+## Calendario académico automático
+
+La semana disponible y el nombre del semestre no se editan a mano: se calculan en cada build a partir del [calendario institucional del TEC](https://www.tec.ac.cr/calendario-institucional), con la fecha de Costa Rica.
+
+| Momento | Semanas disponibles en `/weekly/` | Semestre que se muestra |
+|---|---|---|
+| Primer día lectivo de un semestre | Solo la 1 (el sitio "se reinicia") | El semestre que empieza |
+| Cada lunes lectivo | Una más (2, 3, … 16) | El semestre en curso |
+| Semana Santa (vacaciones) | No avanza: sigue la última semana lectiva | El semestre en curso |
+| Entre semestres (finales, vacaciones) | Las 16 | El semestre que terminó |
+
+Las lecturas y prácticas de Starlight (`/semanaNN/…`) no se bloquean: siempre están las 16.
+
+### Configuración inicial (una sola vez)
+
+Como el sitio es estático, la semana queda fija en cada build. Para que avance sin hacer commits, un workflow de GitHub Actions revisa el sitio cada noche y le pide a Vercel que lo reconstruya cuando corresponde. Hace falta conectarlos:
+
+1. **Crear el Deploy Hook en Vercel.** En el proyecto: **Settings → Git → Deploy Hooks**. Poné un nombre (por ejemplo `semana-actual`), elegí la rama `main` y tocá **Create Hook**. Copiá la URL que aparece.
+   > Esa URL funciona como una contraseña: cualquiera que la tenga puede disparar deploys. No la pongas en el código ni en issues.
+2. **Guardarla como secreto en GitHub.** En el repositorio: **Settings → Secrets and variables → Actions → New repository secret**.
+   - Name: `VERCEL_DEPLOY_HOOK_URL`
+   - Secret: la URL del paso 1
+3. **Revisar el comando de build en Vercel.** En **Settings → Build and Deployment**, el *Build Command* debe quedar con el valor por defecto (usa `pnpm build`, que primero sincroniza el calendario). Si está sobrescrito con `astro build`, el sitio funciona igual pero no descarga calendarios nuevos: usa solo el que está en el repo.
+4. **Verificar que GitHub Actions esté habilitado** en **Settings → Actions → General**. El workflow pide sus propios permisos (`actions: write`, `contents: read`); no hace falta cambiar los permisos por defecto.
+5. **Hacer merge a `main`.** GitHub solo ejecuta workflows programados desde la rama por defecto.
+6. **Probarlo.** En **Actions → Semana actual → Run workflow**. Una ejecución manual siempre reconstruye el sitio. Deberías ver un deploy nuevo en Vercel y, al terminar, el estado publicado en <https://fg1-astro.vercel.app/course-status.json>:
+
+   ```json
+   {
+     "builtOn": "2027-02-20",
+     "semester": { "id": "2027-I", "label": "I semestre 2027", "start": "2027-02-15", "end": "2027-06-12" },
+     "phase": "lectivo",
+     "lessonWeek": 1,
+     "maxCurrentWeek": 1,
+     "nextChange": "2027-02-22"
+   }
+   ```
+
+   `nextChange` es el día en que el workflow va a reconstruir el sitio la próxima vez (el lunes siguiente, el día después del fin de lecciones o el inicio del próximo semestre).
+
+### Cómo funciona
+
+| Pieza | Qué hace |
+|---|---|
+| `scripts/sync-tec-calendar.mjs` | Lee las páginas del calendario del TEC (año anterior, actual y siguiente): periodo lectivo, semanas lectivas, fin de evaluaciones y Semana Santa. Escribe `tec-calendar.json` solo si algo cambió. |
+| `src/lib/shared/tec-calendar.json` | Copia guardada del calendario. Si el TEC no responde durante el build, se usa esta. |
+| `src/lib/shared/academic-calendar.ts` | Calcula la semana del curso para una fecha (`courseStatus`). |
+| `src/lib/shared/config.ts` | Expone `COURSE_STATUS` y llena `COURSE_CONFIG.maxCurrentWeek` y `COURSE_CONFIG.semester`. |
+| `src/pages/course-status.json.ts` | Publica `/course-status.json` con el estado del último build. |
+| `.github/workflows/semana-actual.yml` | Todos los días a las 00:20 (hora de Costa Rica) compara la fecha con `nextChange` y, si ya llegó, llama al Deploy Hook. |
+
+### Comandos
+
+```bash
+pnpm calendar:sync                              # actualiza tec-calendar.json desde tec.ac.cr
+node scripts/sync-tec-calendar.mjs --check      # solo muestra lo que leyó; no escribe nada
+COURSE_TODAY=2027-02-20 pnpm dev                # simula otra fecha (bash)
+```
+
+En PowerShell, la fecha simulada se pone así: `$env:COURSE_TODAY = '2027-02-20'; pnpm dev`. Para cambiarla hay que reiniciar el servidor de desarrollo.
+
+### Mantenimiento
+
+- **Calendario de un año nuevo.** Cuando el TEC publica el calendario del año siguiente, el próximo build lo toma solo. Conviene correr `pnpm calendar:sync` y hacer commit de `tec-calendar.json` para que la copia guardada también lo tenga.
+- **Si el TEC cambia el formato de sus páginas**, el build no falla: muestra `[calendario TEC] ⚠ …` en el log de Vercel y usa la copia guardada. Se puede corregir el script o agregar el semestre a mano en `tec-calendar.json`:
+
+  ```json
+  {
+    "id": "2026-I",
+    "label": "I semestre 2026",
+    "start": "2026-02-16",
+    "end": "2026-06-13",
+    "lessonWeeks": 16,
+    "breaks": [{ "name": "Semana Santa", "start": "2026-03-30", "end": "2026-04-01" }],
+    "finalsEnd": "2026-07-02",
+    "source": "https://www.tec.ac.cr/semestre-verano"
+  }
+  ```
+
+  `start` y `end` son el primer y el último día de lecciones; cada entrada de `breaks` es una semana de vacaciones que no cuenta como semana lectiva.
+- **Si el workflow falla con "Falta el secreto VERCEL_DEPLOY_HOOK_URL"**, revisá el paso 2.
+- **Si el workflow aparece desactivado.** GitHub desactiva los workflows programados después de 60 días sin actividad en el repositorio. El workflow intenta mantenerse activo solo, pero si pasa, se reactiva en **Actions → Semana actual → Enable workflow**.
+- **Evaluaciones y horarios siguen siendo manuales.** `src/lib/planner/exams.json` y los horarios hay que actualizarlos cada semestre. Desde el primer día lectivo esas páginas ya muestran el nombre del semestre nuevo.
+- **Quien tiene la PWA instalada** puede ver la semana anterior la primera vez que la abre después de un rebuild; se actualiza en la siguiente navegación.
 
 ## Documentación del proyecto
 

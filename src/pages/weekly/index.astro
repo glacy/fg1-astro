@@ -1,3 +1,7 @@
 ---
-return Astro.redirect("/weekly/16", 302);
+import { COURSE_CONFIG } from "../../lib/shared";
+
+// La semana más reciente disponible (según el calendario del TEC al momento del build).
+const latestWeek = `/weekly/${COURSE_CONFIG.maxCurrentWeek}`;
+return Astro.redirect(latestWeek, 302);
 ---
