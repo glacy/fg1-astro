@@ -5,6 +5,7 @@ keywords: ["fuerzas variables", "trabajo", "integral", "área bajo la curva", "p
 draft: false
 ---
 import { Aside } from '@astrojs/starlight/components';
+import PushChallenge from '@/components/sim/PushChallenge.astro';
 
 <Aside type="note" icon="pencil" title="Ejercicio 1 — 🛒 El empuje que se debilita">
 Un trabajador empuja un carrito de $$30\,\mathrm{kg}$$ por un muelle horizontal. A medida que avanza, su empuje efectivo disminuye linealmente según $$F(x) = 120 - 30x$$, con $$F$$ en newtons y $$x$$ en metros, desde $$x = 0$$ hasta $$x = 3{,}0\,\mathrm{m}$$. El piso es liso y el carrito parte del reposo.
@@ -313,7 +314,64 @@ $$
 
 **4. Juguete contra humano**
 
-$$450\,\mathrm{W}$$ está dentro del rango de una persona subiendo escaleras a paso de trote, pero el juguete lo sostiene solo durante cinco milisegundos. No hay contradicción: la potencia mide la **tasa** de transferencia, no la cantidad total. Un resorte rígido entrega poca energía pero en un instante brevísimo, y por eso puede lanzar la bola a $$9{,}5\,\mathrm{m/s}$$; la escaladora entrega mucha más energía ($$2744\,\mathrm{J}$$ contra $$2{,}25\,\mathrm{J}$$), repartida en muchos segundos. Energía y potencia responden a preguntas distintas: *cuánto* y *qué tan rápido*.
+$$450\,\mathrm{W}$$ está dentro del rango de una persona subiendo escaleras a paso de trote, pero el juguete lo sostiene solo durante cinco milisegundos. No hay contradicción: la potencia mide la **tasa** de transferencia, no la cantidad total. Un resorte rígido entrega poca energía pero en un instante brevísimo, y por eso puede lanzar la bola a $$9{,}5\,\mathrm{m/s}$$; la persona que sube la escalera en el ejemplo de la lectura entrega mucha más energía ($$2744\,\mathrm{J}$$ contra $$2{,}25\,\mathrm{J}$$), repartida en muchos segundos. Energía y potencia responden a preguntas distintas: *cuánto* y *qué tan rápido*.
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 9 — 💪 Reto: el empujón que se debilita">
+En la carrera de carritos de madera del barrio, cada equipo arranca empujando su carrito desde el reposo por un tramo horizontal liso (fricción despreciable). El carrito con su piloto tiene una masa de $$40\,\mathrm{kg}$$. Quien empuja se va quedando atrás, así que su empuje disminuye con la distancia según $$F(x) = 180 - 50x$$, con $$F$$ en newtons y $$x$$ en metros, mientras sea positivo. En la prueba de precisión, el carrito debe pasar por el radar a $$3{,}00\,\mathrm{m/s}$$.
+
+¿Durante qué distancia hay que empujar el carrito antes de soltarlo? La ecuación que resulta tiene dos soluciones: explique por qué solo una sirve.
+
+Calcule su respuesta y pruébela en el simulador. El radar marca centésimas y acepta lecturas entre $$2{,}97$$ y $$3{,}03\,\mathrm{m/s}$$.
+
+<PushChallenge title="Reto · El empujón que se debilita" F0={180} k={50} m={40} vTarget={3} tol={0.03} successText="¡Salida perfecta! 💪" />
+
+<details>
+<summary>Ver solución</summary>
+
+**1. Trabajo del empuje hasta $$x = d$$**
+
+$$
+W = \int_0^{d} (180 - 50x)\,dx = 180\,d - 25\,d^2
+$$
+
+Es el área del trapecio bajo la recta $$F$$–$$x$$ entre $$0$$ y $$d$$.
+
+**2. Teorema del trabajo y la energía**
+
+El carrito parte del reposo y el piso es liso; el peso y la normal son perpendiculares al desplazamiento, así que el único trabajo es el del empuje:
+
+$$
+W = \frac{1}{2}mv^2 = \frac{1}{2}(40\,\mathrm{kg})(3{,}00\,\mathrm{m/s})^2 = 180\,\mathrm{J}
+$$
+
+**3. La ecuación cuadrática**
+
+$$
+180\,d - 25\,d^2 = 180 \quad \Rightarrow \quad d^2 - 7{,}2\,d + 7{,}2 = 0
+$$
+
+$$
+d = \frac{7{,}2 \pm \sqrt{(7{,}2)^2 - 4(7{,}2)}}{2} = \frac{7{,}2 \pm \sqrt{23{,}04}}{2} = \frac{7{,}2 \pm 4{,}8}{2} \quad \Rightarrow \quad d_1 = 1{,}20\,\mathrm{m}, \qquad d_2 = 6{,}00\,\mathrm{m}
+$$
+
+**4. ¿Cuál de las dos?**
+
+El empuje se anula en $$x = 180/50 = 3{,}6\,\mathrm{m}$$. Más allá, la fórmula daría $$F < 0$$: una fuerza hacia atrás, como si quien empuja jalara el carrito, y eso no ocurre (con las manos solo se puede empujar). La raíz $$d_2 = 6{,}00\,\mathrm{m}$$ es justamente esa situación imposible: entre $$0$$ y $$3{,}6\,\mathrm{m}$$ el área vale $$\tfrac{1}{2}(180)(3{,}6) = 324\,\mathrm{J}$$, y el "área negativa" de la fórmula entre $$3{,}6$$ y $$6{,}0\,\mathrm{m}$$, $$-144\,\mathrm{J}$$, le quitaría el exceso. Se descarta.
+
+Hay que empujar durante **$$d = 1{,}20\,\mathrm{m}$$**.
+
+**5. Comprobación y comentarios**
+
+En $$x = 1{,}20\,\mathrm{m}$$ el empuje todavía vale $$F = 180 - 50(1{,}20) = 120\,\mathrm{N}$$, y el área del trapecio es
+
+$$
+W = \frac{(180 + 120)\,\mathrm{N}}{2}\,(1{,}20\,\mathrm{m}) = 180\,\mathrm{J}
+$$
+
+como se pedía. Si se tratara el empuje como constante ($$W = F_0 d$$), saldría $$d = 1{,}00\,\mathrm{m}$$ y el carrito pasaría por el radar a solo $$2{,}78\,\mathrm{m/s}$$: el tramo final, con el empuje debilitado, aporta menos área. Y si se empujara hasta que el empuje se agota ($$3{,}6\,\mathrm{m}$$), el trabajo sería de $$324\,\mathrm{J}$$ y el carrito saldría a $$4{,}02\,\mathrm{m/s}$$: esa es la rapidez máxima que puede darle este empujón.
 
 </details>
 </Aside>

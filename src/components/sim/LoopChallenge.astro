@@ -1,0 +1,332 @@
+---
+/**
+ * LoopChallenge — reto del rizo vertical (semana 8): rapidez mínima para no perder contacto.
+ *
+ * Un carrito recorre un rizo de radio R con rapidez constante. La incógnita es la
+ * rapidez; las reglas están en ./loop.ts y el marcado y la lógica comunes de los
+ * retos, en ChallengeFrame.astro y ./challenge-base.ts.
+ *
+ *   import LoopChallenge from '@/components/sim/LoopChallenge.astro';
+ *   <LoopChallenge title="Reto · El rizo" R={0.75} m={0.6} successText="¡Rizo completo!" />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { LoopConfig } from './loop';
+import { formatNumber } from './format';
+
+interface Props {
+  title: string;
+  /** Radio del rizo (m). */
+  R: number;
+  /** Masa del carrito (kg). */
+  m: number;
+  g?: number;
+  /** Tolerancias relativas respecto a la rapidez mínima (por defecto −1 % y +2 %). */
+  below?: number;
+  above?: number;
+  successText?: string;
+}
+
+const { title, R, m, g = 9.8, below = 0.01, above = 0.02, successText = '¡Acertaste!' } = Astro.props;
+
+// Escena: el carrito arranca en x = 0,15 m, recorre 1,3 R + 0,25 m hasta la base del rizo y sale 1,3 R.
+const xLoop = 0.4 + 1.3 * R;
+const config: LoopConfig = {
+  R,
+  m,
+  g,
+  below,
+  above,
+  xStart: 0.15,
+  xLoop,
+  xEnd: xLoop + 1.3 * R,
+  view: { xMax: xLoop + 1.9 * R, yMax: 2.4 * R },
+  successText,
+};
+
+const inputs: ChallengeInput[] = [
+  { key: 'v', label: 'Rapidez del carrito, <i>v</i>', symbol: 'v', name: 'la rapidez', unit: 'm/s', min: 0.5, max: 30 },
+];
+
+const givens = [
+  `R = ${formatNumber(R)} m`,
+  `m = ${formatNumber(m)} kg`,
+  'rapidez constante en todo el rizo',
+  `g = ${g.toLocaleString('es-CR')} m/s²`,
+];
+---
+
+<ChallengeFrame
+  tag="loop-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro="Calcula la rapidez mínima, escríbela y suelta el carrito."
+  successText={successText}
+  actionLabel="🎢 Soltar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: escena del reto`} focusable="false">
+    <g class="psim-grid"></g>
+    <g class="loop-track"></g>
+    <g class="loop-ghosts"></g>
+    <g class="loop-marks"></g>
+    <g class="loop-cart">
+      <rect class="loop-body"></rect>
+      <circle class="loop-wheel"></circle>
+      <circle class="loop-wheel"></circle>
+    </g>
+    <g class="loop-vec loop-vec--n"><line></line><polygon></polygon></g>
+    <g class="loop-vec loop-vec--w"><line></line><polygon></polygon></g>
+    <text class="loop-veclabel loop-veclabel--n">N</text>
+    <text class="loop-veclabel loop-veclabel--w">mg</text>
+    <text class="loop-readout"></text>
+  </svg>
+</ChallengeFrame>
+
+<style is:global>
+  loop-challenge .loop-rail { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 4; }
+  loop-challenge .loop-support { stroke: var(--sl-color-gray-4); stroke-width: 3; }
+  loop-challenge .loop-top { stroke: var(--sl-color-gray-3); stroke-width: 1; stroke-dasharray: 3 3; }
+  loop-challenge .loop-body { fill: var(--sl-color-accent); stroke: var(--sl-color-white); stroke-width: 1; }
+  loop-challenge .loop-wheel { fill: var(--sl-color-gray-1); stroke: var(--sl-color-bg); stroke-width: 1; }
+  loop-challenge .loop-vec line { stroke-width: 2.5; stroke-linecap: round; stroke: var(--loop-c); }
+  loop-challenge .loop-vec polygon { fill: var(--loop-c); }
+  loop-challenge .loop-vec--n,
+  loop-challenge .loop-veclabel--n { --loop-c: var(--sl-color-orange); }
+  loop-challenge .loop-vec--w,
+  loop-challenge .loop-veclabel--w { --loop-c: var(--sl-color-blue); }
+  loop-challenge .loop-veclabel {
+    fill: var(--loop-c);
+    font-size: 12px;
+    font-style: italic;
+    font-weight: 700;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: var(--sl-color-bg);
+    stroke-width: 3;
+  }
+  loop-challenge .loop-readout { fill: var(--sl-color-gray-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+  loop-challenge .loop-loss { fill: var(--sl-color-bg); stroke: var(--sl-color-red); stroke-width: 2; }
+  loop-challenge .loop-loss.is-ghost { stroke-width: 1.5; opacity: 0.7; }
+  loop-challenge .loop-loss-label { fill: var(--sl-color-red-high); font-size: 11px; font-weight: 600; }
+</style>
+
+<script>
+  import { ChallengeBase, type Attempt, type Values } from './challenge-base';
+  import { evaluateLoop, fallPoints, poseAt, runDuration, type LoopConfig, type LoopOutcome, type Pose } from './loop';
+  import { formatNumber } from './format';
+  import { Stage, setArrow, setAttrs, show, svgEl } from './stage';
+
+  const MAX_GHOSTS = 6;
+  const DEG = 180 / Math.PI;
+
+  class LoopChallenge extends ChallengeBase<LoopConfig, LoopOutcome> {
+    #stage = new Stage();
+    #el!: {
+      svg: SVGSVGElement;
+      grid: SVGGElement;
+      track: SVGGElement;
+      ghosts: SVGGElement;
+      marks: SVGGElement;
+      cart: SVGGElement;
+      body: SVGRectElement;
+      wheels: SVGCircleElement[];
+      vecN: SVGGElement;
+      vecW: SVGGElement;
+      labelN: SVGTextElement;
+      labelW: SVGTextElement;
+      readout: SVGTextElement;
+    };
+    /** Medidas del carrito y de las flechas en px (dependen de la escala). */
+    #size = { len: 30, bodyH: 10, wheelR: 4, arrow: 26 };
+    /** Estado dibujado: pose del carrito, su rapidez y el punto donde la normal se anuló. */
+    #pose: Pose | null = null;
+    #poseV: number | null = null;
+    #loss: { x: number; y: number } | null = null;
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      this.#el = {
+        svg: q('.psim-svg'),
+        grid: q('.psim-grid'),
+        track: q('.loop-track'),
+        ghosts: q('.loop-ghosts'),
+        marks: q('.loop-marks'),
+        cart: q('.loop-cart'),
+        body: q('.loop-body'),
+        wheels: [...this.querySelectorAll<SVGCircleElement>('.loop-wheel')],
+        vecN: q('.loop-vec--n'),
+        vecW: q('.loop-vec--w'),
+        labelN: q('.loop-veclabel--n'),
+        labelW: q('.loop-veclabel--w'),
+        readout: q('.loop-readout'),
+      };
+    }
+
+    protected layout(w: number) {
+      const el = this.#el;
+      const stage = this.#stage;
+      const { view, R } = this.config;
+      const plotW = w - stage.pad.l - stage.pad.r;
+      const wanted = (plotW * view.yMax) / view.xMax + stage.pad.t + stage.pad.b;
+      stage.fit(el.svg, w, Math.round(Math.min(460, Math.max(240, wanted))), 0, view.xMax, view.yMax);
+      stage.drawGrid(el.grid);
+
+      const rPx = R * stage.scale;
+      const len = Math.max(20, Math.min(40, 0.24 * rPx));
+      this.#size = { len, bodyH: 0.36 * len, wheelR: 0.13 * len, arrow: Math.max(16, Math.min(30, 0.18 * rPx)) };
+      const { bodyH, wheelR } = this.#size;
+      setAttrs(el.body, { x: -len / 2, y: -2 * wheelR - bodyH + 1, width: len, height: bodyH, rx: 3 });
+      el.wheels.forEach((c, i) => setAttrs(c, { cx: (i ? 1 : -1) * len * 0.3, cy: -wheelR, r: wheelR }));
+
+      el.readout.setAttribute('x', String(stage.pad.l + 8));
+      el.readout.setAttribute('y', String(stage.pad.t + 16));
+      this.#drawTrack();
+      this.#drawGhosts();
+      // Redibuja el estado actual (también si cambia el ancho a mitad de una animación).
+      this.#place(this.#pose ?? this.#startPose(), this.#poseV);
+      this.#markLoss();
+    }
+
+    protected onRestart() {
+      this.#pose = null;
+      this.#poseV = null;
+      this.#loss = null;
+    }
+
+    #startPose(): Pose {
+      const { xStart, m, g } = this.config;
+      return { x: xStart, y: 0, heading: 0, N: m * g, phi: null, airborne: false };
+    }
+
+    protected evaluate(values: Values): LoopOutcome {
+      return evaluateLoop(values.v, this.config);
+    }
+
+    protected play(values: Values, outcome: LoopOutcome, done: () => void) {
+      const v = values.v;
+      const cfg = this.config;
+      const total = runDuration(v, outcome, cfg);
+      const fall = fallPoints(v, outcome, cfg);
+      this.#loss = null;
+      this.#markLoss();
+      // Tiempo real, salvo recorridos muy lentos (se aceleran) o muy rápidos (cámara lenta).
+      const speed = total > 4.5 ? total / 4.5 : total < 1.5 ? total / 1.5 : 1;
+      this.runTimeline(
+        total,
+        (t) => {
+          this.#place(poseAt(t, v, outcome, cfg), v);
+          if (fall && !this.#loss && t >= fall.tLoss) {
+            this.#loss = fall.loss;
+            this.#markLoss();
+          }
+        },
+        done,
+        speed,
+      );
+    }
+
+    protected afterAttempt(_attempt: Attempt<LoopOutcome>) {
+      this.#drawGhosts();
+    }
+
+    #place(p: Pose, v: number | null) {
+      this.#pose = p;
+      this.#poseV = v;
+      const { X, Y } = this.#stage;
+      const { bodyH, wheelR, arrow } = this.#size;
+      const el = this.#el;
+      const px = X(p.x);
+      const py = Y(p.y);
+      el.cart.setAttribute('transform', `translate(${px} ${py}) rotate(${-p.heading * DEG})`);
+
+      // Centro del carrito (las flechas salen de ahí).
+      const c = 2 * wheelR + bodyH / 2 - 1;
+      const cx = px - c * Math.sin(p.heading);
+      const cy = py - c * Math.cos(p.heading);
+      const weight = this.config.m * this.config.g;
+
+      const wy = cy + arrow;
+      setArrow(el.vecW, cx, cy, cx, wy);
+      setAttrs(el.labelW, { x: cx - 14, y: wy + 2 });
+
+      // La normal apunta hacia el centro del rizo (en los tramos rectos, hacia arriba).
+      const dir = p.phi ?? 0;
+      const nLen = Math.min((p.N / weight) * arrow, 0.8 * this.config.R * this.#stage.scale);
+      const hasN = !p.airborne && nLen >= 6;
+      const nx = cx - nLen * Math.sin(dir);
+      const ny = cy - nLen * Math.cos(dir);
+      if (hasN) setArrow(el.vecN, cx, cy, nx, ny);
+      show(el.vecN, hasN);
+      show(el.labelN, hasN);
+      setAttrs(el.labelN, { x: nx - 11 * Math.sin(dir), y: ny - 11 * Math.cos(dir) + 4 });
+
+      const vText = v === null ? '' : `v = ${formatNumber(v)} m/s · `;
+      el.readout.textContent = p.airborne ? `${vText}N = 0 (en el aire)` : `${vText}N = ${formatNumber(p.N)} N`;
+    }
+
+    /** Punto donde la normal se anuló en el último intento (si cayó). */
+    #markLoss() {
+      if (!this.#loss) {
+        this.#el.marks.replaceChildren();
+        return;
+      }
+      const { X, Y } = this.#stage;
+      const x = X(this.#loss.x);
+      const y = Y(this.#loss.y);
+      this.#el.marks.replaceChildren(
+        svgEl('circle', { class: 'loop-loss', cx: x, cy: y, r: 4.5 }),
+        svgEl('text', { class: 'loop-loss-label', x: x + 9, y: y - 8 }, 'N = 0'),
+      );
+    }
+
+    #drawTrack() {
+      const { X, Y, scale } = this.#stage;
+      const { R, xLoop, view } = this.config;
+      const cx = X(xLoop);
+      const cy = Y(R);
+      const r = R * scale;
+      const nodes: SVGElement[] = [
+        // Patas por fuera del rizo, hasta los costados.
+        svgEl('line', { class: 'loop-support', x1: cx - 1.25 * r, y1: Y(0), x2: cx - r, y2: cy }),
+        svgEl('line', { class: 'loop-support', x1: cx + 1.25 * r, y1: Y(0), x2: cx + r, y2: cy }),
+        svgEl('line', { class: 'loop-top', x1: cx - 0.35 * r, y1: Y(2 * R), x2: cx + 0.35 * r, y2: Y(2 * R) }),
+        svgEl('circle', { class: 'loop-rail', cx, cy, r }),
+        svgEl('line', { class: 'loop-rail', x1: X(0), y1: Y(0), x2: X(view.xMax), y2: Y(0) }),
+        svgEl('text', { class: 'chal-label', x: cx, y: Y(2 * R) - 8 }, 'cima'),
+      ];
+      this.#el.track.replaceChildren(...nodes);
+    }
+
+    /** Rastros de los intentos: caídas (parábola y choque) y aciertos (marca en la cima). */
+    #drawGhosts() {
+      const { X, Y } = this.#stage;
+      const cfg = this.config;
+      const nodes: SVGElement[] = [];
+      for (const a of this.attempts.slice(-MAX_GHOSTS)) {
+        const v = a.values.v;
+        const o = a.outcome;
+        if (o.kind === 'hit') {
+          nodes.push(svgEl('circle', { class: 'chal-hit-mark', cx: X(cfg.xLoop), cy: Y(2 * cfg.R), r: 4 }));
+          continue;
+        }
+        const fall = fallPoints(v, o, cfg);
+        if (!fall) continue;
+        // Parábola exacta como Bézier cuadrática: control en P0 + V0·T/2.
+        const T = o.tFlight;
+        const ctl = { x: fall.loss.x + fall.vx * (T / 2), y: fall.loss.y + fall.vy * (T / 2) };
+        nodes.push(
+          svgEl('circle', { class: 'loop-loss is-ghost', cx: X(fall.loss.x), cy: Y(fall.loss.y), r: 3 }),
+          svgEl('path', {
+            class: 'chal-ghost is-miss',
+            d: `M${X(fall.loss.x)} ${Y(fall.loss.y)} Q${X(ctl.x)} ${Y(ctl.y)} ${X(fall.land.x)} ${Y(fall.land.y)}`,
+          }),
+          svgEl('text', { class: 'chal-miss-mark', x: X(fall.land.x), y: Y(fall.land.y) + 5 }, '✕'),
+        );
+      }
+      this.#el.ghosts.replaceChildren(...nodes);
+    }
+  }
+
+  if (!customElements.get('loop-challenge')) customElements.define('loop-challenge', LoopChallenge);
+</script>

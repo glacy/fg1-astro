@@ -1,0 +1,382 @@
+---
+/**
+ * PrizeWheelChallenge — reto de cinemática rotacional con aceleración angular constante (semana 12).
+ *
+ * Una ruleta gira a ω₀ cuando se activa el freno; la incógnita es la magnitud de la
+ * aceleración angular que la detiene con el premio bajo la flecha después de un número
+ * dado de vueltas. Reglas en ./prize-wheel.ts; marco común en ChallengeFrame.astro.
+ *
+ *   <PrizeWheelChallenge title="Reto · La ruleta" rpm={72} turns={3} prize={3} />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { WheelConfig } from './prize-wheel';
+import { formatNumber } from './format';
+
+interface Props {
+  title: string;
+  /** Rapidez angular cuando se activa el freno (r.p.m). */
+  rpm: number;
+  /** Veces que el premio debe pasar bajo la flecha antes de detenerse en él. */
+  turns: number;
+  /** Sector del premio, contado desde el que está bajo la flecha, en el sentido de giro. */
+  prize?: number;
+  sectors?: number;
+  /** Eje de tiempo de la gráfica ω(t) (s). */
+  graphT?: number;
+  successText?: string;
+}
+
+const { title, rpm, turns, prize = 3, sectors = 12, graphT = 10, successText = '¡Premio mayor!' } = Astro.props;
+
+if (prize <= 0 || prize >= sectors) throw new Error(`PrizeWheelChallenge "${title}": el premio debe estar entre 1 y ${sectors - 1} sectores de la flecha.`);
+
+const others = ['🍬', '🎈', '🧸', '🍭', '🎁', '⭐', '🍫', '🪁', '🎲', '🍿', '🥤', '🪀', '🧃', '🍪', '🎀'];
+const labels = Array.from({ length: sectors }, (_, k) => (k === prize ? '🏆' : others[(k < prize ? k : k - 1) % others.length]));
+const width = 360 / sectors;
+
+const config: WheelConfig & { graphT: number } = {
+  omega0: (rpm * 2 * Math.PI) / 60,
+  turns,
+  offsetDeg: prize * width,
+  sectors,
+  prize,
+  toleranceDeg: width / 2,
+  labels,
+  maxRealTime: 9,
+  graphT,
+  successText,
+};
+
+const inputs: ChallengeInput[] = [
+  { key: 'alpha', label: 'Magnitud de <i>α</i>', symbol: '|α|', name: 'la magnitud de la aceleración angular', unit: 'rad/s²', min: 0.01, max: 200 },
+];
+
+const givens = [
+  `ω₀ = ${formatNumber(rpm, 0)} r.p.m`,
+  `🏆 a ${formatNumber(prize * width, 0)}° de la flecha`,
+  `el 🏆 pasa ${turns} veces y se detiene a la ${turns + 1}.ª`,
+  `margen: ±${formatNumber(width / 2, 0)}°`,
+];
+---
+
+<ChallengeFrame
+  tag="prize-wheel-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro="Calcula la aceleración angular del freno, escríbela y gira la ruleta."
+  successText={successText}
+  actionLabel="🎡 Girar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: escena del reto`} focusable="false">
+    <g class="pwh-wheel-wrap">
+      <circle class="pwh-frame"></circle>
+      <g class="pwh-wheel"></g>
+      <g class="pwh-marks"></g>
+      <rect class="pwh-brake"></rect>
+      <polygon class="pwh-pointer"></polygon>
+      <text class="pwh-dir"></text>
+    </g>
+    <text class="pwh-readout pwh-readout--1"></text>
+    <text class="pwh-readout pwh-readout--2"></text>
+    <g class="pwh-graph">
+      <g class="pwh-axes"></g>
+      <g class="pwh-ghosts"></g>
+      <polygon class="pwh-area"></polygon>
+      <polyline class="pwh-line"></polyline>
+      <text class="pwh-area-label">área = θ</text>
+    </g>
+  </svg>
+</ChallengeFrame>
+
+<style is:global>
+  prize-wheel-challenge .pwh-frame { fill: none; stroke: var(--sl-color-gray-4); stroke-width: 4; }
+  prize-wheel-challenge .pwh-sector { stroke: var(--sl-color-gray-5); stroke-width: 1; }
+  prize-wheel-challenge .pwh-c0 { fill: var(--sl-color-blue-low); }
+  prize-wheel-challenge .pwh-c1 { fill: var(--sl-color-purple-low); }
+  prize-wheel-challenge .pwh-c2 { fill: var(--sl-color-green-low); }
+  prize-wheel-challenge .pwh-c3 { fill: var(--sl-color-red-low); }
+  prize-wheel-challenge .pwh-prize { fill: var(--sl-color-orange); }
+  prize-wheel-challenge .pwh-sector.is-landed { stroke: var(--sl-color-white); stroke-width: 3; }
+  prize-wheel-challenge .pwh-emoji { text-anchor: middle; dominant-baseline: central; }
+  prize-wheel-challenge .pwh-rim { fill: none; stroke: var(--sl-color-gray-3); stroke-width: 3; }
+  prize-wheel-challenge .pwh-hub { fill: var(--sl-color-gray-4); stroke: var(--sl-color-gray-2); stroke-width: 1.5; }
+  prize-wheel-challenge .pwh-pointer { fill: var(--sl-color-red); stroke: var(--sl-color-bg); stroke-width: 1.5; stroke-linejoin: round; }
+  prize-wheel-challenge .pwh-brake { fill: var(--sl-color-gray-4); }
+  prize-wheel-challenge .pwh-brake.is-on { fill: var(--sl-color-red); }
+  prize-wheel-challenge .pwh-dir { fill: var(--sl-color-gray-3); font-size: 11px; }
+  prize-wheel-challenge .pwh-readout { fill: var(--sl-color-gray-2); font-size: 12px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+  prize-wheel-challenge .pwh-area { fill: var(--sl-color-text-accent); opacity: 0.18; }
+  prize-wheel-challenge .pwh-line { fill: none; stroke: var(--sl-color-white); stroke-width: 2.5; stroke-linecap: round; }
+  prize-wheel-challenge .pwh-area-label { fill: var(--sl-color-text-accent); font-size: 11px; font-style: italic; text-anchor: middle; }
+</style>
+
+<script>
+  import { ChallengeBase, type Attempt, type Values } from './challenge-base';
+  import { angleAt, evaluateWheel, omegaAt, type WheelConfig, type WheelOutcome } from './prize-wheel';
+  import { formatNumber } from './format';
+  import { niceStep } from './projectile';
+  import { setAttrs, show, svgEl } from './stage';
+
+  type Config = WheelConfig & { graphT: number };
+
+  const MAX_GHOSTS = 6;
+  const DEG = 180 / Math.PI;
+  const TAU = 2 * Math.PI;
+
+  /** Punto a distancia r del centro, a `deg` grados del tope medidos en sentido horario. */
+  const polar = (r: number, deg: number) => ({ x: r * Math.sin(deg / DEG), y: -r * Math.cos(deg / DEG) });
+
+  class PrizeWheelChallenge extends ChallengeBase<Config, WheelOutcome> {
+    #R = 100;
+    #cx = 0;
+    #cy = 0;
+    /** Área de la gráfica (px) y transformaciones t → x, ω → y. */
+    #plot = { l: 0, r: 0, t: 0, b: 0 };
+    #el!: {
+      svg: SVGSVGElement;
+      wrap: SVGGElement;
+      frame: SVGCircleElement;
+      wheel: SVGGElement;
+      marks: SVGGElement;
+      brake: SVGRectElement;
+      pointer: SVGPolygonElement;
+      dir: SVGTextElement;
+      read1: SVGTextElement;
+      read2: SVGTextElement;
+      axes: SVGGElement;
+      ghosts: SVGGElement;
+      area: SVGPolygonElement;
+      line: SVGPolylineElement;
+      areaLabel: SVGTextElement;
+    };
+    #sectors: SVGPathElement[] = [];
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      this.#el = {
+        svg: q('.psim-svg'),
+        wrap: q('.pwh-wheel-wrap'),
+        frame: q('.pwh-frame'),
+        wheel: q('.pwh-wheel'),
+        marks: q('.pwh-marks'),
+        brake: q('.pwh-brake'),
+        pointer: q('.pwh-pointer'),
+        dir: q('.pwh-dir'),
+        read1: q('.pwh-readout--1'),
+        read2: q('.pwh-readout--2'),
+        axes: q('.pwh-axes'),
+        ghosts: q('.pwh-ghosts'),
+        area: q('.pwh-area'),
+        line: q('.pwh-line'),
+        areaLabel: q('.pwh-area-label'),
+      };
+    }
+
+    protected layout(w: number) {
+      const wide = w >= 560;
+      const col = wide ? Math.min(300, Math.round(0.44 * w)) : w;
+      const R = Math.max(70, Math.min(wide ? 118 : 104, (col - 64) / 2));
+      this.#R = R;
+      this.#cx = col / 2;
+      this.#cy = 26 + R;
+      const readY = this.#cy + R + 34;
+      const leftH = readY + 24;
+      let height: number;
+      if (wide) {
+        height = leftH;
+        this.#plot = { l: col + 52, r: w - 12, t: 22, b: height - 34 };
+      } else {
+        height = leftH + 210;
+        this.#plot = { l: 50, r: w - 12, t: leftH + 26, b: height - 34 };
+      }
+      setAttrs(this.#el.svg, { viewBox: `0 0 ${w} ${height}`, width: w, height });
+      setAttrs(this.#el.read1, { x: this.#cx, y: readY });
+      setAttrs(this.#el.read2, { x: this.#cx, y: readY + 17 });
+
+      this.#drawWheel();
+      this.#drawAxes();
+      this.#drawGhosts();
+      const last = this.attempts.at(-1)?.outcome;
+      if (last) this.#frame(last, last.tStop, 1);
+      else this.#idle();
+    }
+
+    protected evaluate(values: Values): WheelOutcome {
+      return evaluateWheel(values.alpha, this.config);
+    }
+
+    protected play(_values: Values, o: WheelOutcome, done: () => void) {
+      const speed = Math.max(1, o.tStop / this.config.maxRealTime);
+      this.#landed(null);
+      this.#el.brake.classList.add('is-on');
+      this.runTimeline(o.tStop, (t) => this.#frame(o, t, speed), () => {
+        this.#el.brake.classList.remove('is-on');
+        done();
+      }, speed);
+    }
+
+    protected afterAttempt(a: Attempt<WheelOutcome>) {
+      this.#drawGhosts();
+      this.#landed(a.outcome.landed);
+    }
+
+    // ── Ruleta ──────────────────────────────────────────────────────────
+
+    #drawWheel() {
+      const cfg = this.config;
+      const R = this.#R;
+      const n = cfg.sectors;
+      const half = 180 / n;
+      const nodes: SVGElement[] = [];
+      this.#sectors = [];
+      let color = 0;
+      for (let k = 0; k < n; k++) {
+        const c = k * 2 * half;
+        const a = polar(R, c - half);
+        const b = polar(R, c + half);
+        const cls = k === cfg.prize ? 'pwh-prize' : `pwh-c${color++ % 4}`;
+        const path = svgEl('path', { class: `pwh-sector ${cls}`, d: `M0 0 L${a.x} ${a.y} A${R} ${R} 0 0 1 ${b.x} ${b.y} Z` });
+        this.#sectors.push(path);
+        nodes.push(path);
+      }
+      const fs = Math.round(Math.max(13, Math.min(22, 0.17 * R)));
+      cfg.labels.forEach((label, k) => {
+        const c = k * 2 * half;
+        const p = polar(0.72 * R, c);
+        nodes.push(svgEl('text', { class: 'pwh-emoji', x: p.x, y: p.y, 'font-size': fs, transform: `rotate(${c} ${p.x} ${p.y})` }, label));
+      });
+      nodes.push(svgEl('circle', { class: 'pwh-rim', r: R }), svgEl('circle', { class: 'pwh-hub', r: Math.max(7, 0.1 * R) }));
+      this.#el.wheel.replaceChildren(...nodes);
+
+      const { cx, cy } = { cx: this.#cx, cy: this.#cy };
+      this.#el.wrap.setAttribute('transform', `translate(${cx} ${cy})`);
+      setAttrs(this.#el.frame, { r: R + 6 });
+      setAttrs(this.#el.pointer, { points: `0,${-R + 12} -10,${-R - 14} 10,${-R - 14}` });
+      setAttrs(this.#el.brake, { x: -16, y: R + 3, width: 32, height: 8, rx: 2 });
+      setAttrs(this.#el.dir, { x: R * 0.62 + 6, y: -R * 0.9, 'text-anchor': 'start' });
+      this.#el.dir.textContent = '↺ giro';
+    }
+
+    #rotate(theta: number) {
+      this.#el.wheel.setAttribute('transform', `rotate(${(-theta * DEG) % 360})`);
+    }
+
+    #landed(k: number | null) {
+      this.#sectors.forEach((s, i) => s.classList.toggle('is-landed', i === k));
+    }
+
+    #idle() {
+      this.#rotate(0);
+      this.#landed(null);
+      this.#readout(0, this.config.omega0, 0, 1);
+      this.#el.line.setAttribute('points', '');
+      this.#el.area.setAttribute('points', '');
+      show(this.#el.areaLabel, false);
+    }
+
+    #frame(o: WheelOutcome, t: number, speed: number) {
+      const cfg = this.config;
+      const theta = angleAt(cfg, o.alpha, t);
+      const omega = omegaAt(cfg, o.alpha, t);
+      this.#rotate(theta);
+      this.#readout(t, omega, theta, speed);
+      if (t >= o.tStop) this.#landed(o.landed);
+
+      // Recta ω(t) y área bajo ella (= ángulo girado), recortadas al eje de tiempo.
+      const T = this.#T;
+      const W = this.#W;
+      const tc = Math.min(t, cfg.graphT);
+      const wc = omegaAt(cfg, o.alpha, tc);
+      this.#el.line.setAttribute('points', `${T(0)},${W(cfg.omega0)} ${T(tc)},${W(wc)}`);
+      this.#el.area.setAttribute('points', `${T(0)},${W(0)} ${T(0)},${W(cfg.omega0)} ${T(tc)},${W(wc)} ${T(tc)},${W(0)}`);
+      const big = T(tc) - T(0) > 70;
+      show(this.#el.areaLabel, big);
+      if (big) setAttrs(this.#el.areaLabel, { x: T(tc / 2), y: W((cfg.omega0 + wc) / 4) + 4 });
+    }
+
+    #readout(t: number, omega: number, theta: number, speed: number) {
+      const fast = speed > 1.05 ? ` · ⏩ ×${formatNumber(speed, 0)}` : '';
+      this.#el.read1.textContent = `t = ${formatNumber(t, 2)} s · ω = ${formatNumber(omega, 2)} rad/s${fast}`;
+      this.#el.read2.textContent = `θ = ${formatNumber(theta, 1)} rad = ${formatNumber(theta / TAU, 2)} vueltas`;
+    }
+
+    // ── Gráfica ω(t) ────────────────────────────────────────────────────
+
+    #T = (t: number) => this.#plot.l + (t / this.config.graphT) * (this.#plot.r - this.#plot.l);
+    #W = (w: number) => this.#plot.b - (w / this.#wMax()) * (this.#plot.b - this.#plot.t);
+    #wMax() {
+      const w0 = this.config.omega0;
+      const step = niceStep(w0 / 5);
+      return Math.ceil((1.08 * w0) / step) * step;
+    }
+
+    #drawAxes() {
+      const { l, r, t, b } = this.#plot;
+      const cfg = this.config;
+      const T = this.#T;
+      const W = this.#W;
+      const nodes: SVGElement[] = [];
+      const tStep = niceStep(cfg.graphT / Math.max(2, Math.floor((r - l) / 45)));
+      for (let i = 0; i * tStep <= cfg.graphT + 1e-9; i++) {
+        const x = T(i * tStep);
+        nodes.push(
+          svgEl('line', { class: 'psim-gridline', x1: x, y1: t, x2: x, y2: b }),
+          svgEl('text', { class: 'psim-tick', x, y: b + 15, 'text-anchor': 'middle' }, formatNumber(i * tStep, 0)),
+        );
+      }
+      const wMax = this.#wMax();
+      const wStep = niceStep(wMax / 5);
+      for (let i = 1; i * wStep <= wMax + 1e-9; i++) {
+        const y = W(i * wStep);
+        nodes.push(
+          svgEl('line', { class: 'psim-gridline', x1: l, y1: y, x2: r, y2: y }),
+          svgEl('text', { class: 'psim-tick', x: l - 6, y: y + 4, 'text-anchor': 'end' }, formatNumber(i * wStep, 0)),
+        );
+      }
+      const midY = (t + b) / 2;
+      nodes.push(
+        svgEl('line', { class: 'psim-axis', x1: l, y1: t, x2: l, y2: b }),
+        svgEl('line', { class: 'psim-ground', x1: l, y1: b, x2: r, y2: b }),
+        svgEl('text', { class: 'psim-axis-title', x: r, y: b + 30, 'text-anchor': 'end' }, 't (s)'),
+        svgEl('text', { class: 'psim-axis-title', x: l - 34, y: midY, 'text-anchor': 'middle', transform: `rotate(-90 ${l - 34} ${midY})` }, 'ω (rad/s)'),
+      );
+      this.#el.axes.replaceChildren(...nodes);
+    }
+
+    /** Rectas de los intentos anteriores y, en la ruleta, dónde quedó el centro del premio. */
+    #drawGhosts() {
+      const cfg = this.config;
+      const T = this.#T;
+      const W = this.#W;
+      const lines: SVGElement[] = [];
+      const marks: SVGElement[] = [];
+      const ring = this.#R + 16;
+      for (const a of this.attempts.slice(-MAX_GHOSTS)) {
+        const o = a.outcome;
+        const cls = o.hit ? 'is-hit' : 'is-miss';
+        const tc = Math.min(o.tStop, cfg.graphT);
+        lines.push(svgEl('polyline', { class: `chal-ghost ${cls}`, points: `${T(0)},${W(cfg.omega0)} ${T(tc)},${W(omegaAt(cfg, o.alpha, tc))}` }));
+        if (o.tStop <= cfg.graphT) {
+          lines.push(
+            o.hit
+              ? svgEl('circle', { class: 'chal-hit-mark', cx: T(o.tStop), cy: W(0), r: 4 })
+              : svgEl('text', { class: 'chal-miss-mark', x: T(o.tStop), y: W(0) + 5 }, '✕'),
+          );
+        }
+        // El centro del premio quedó missDeg grados antes (−) o después (+) de la flecha.
+        const p = polar(ring, -o.missDeg);
+        marks.push(
+          o.hit
+            ? svgEl('circle', { class: 'chal-hit-mark', cx: p.x, cy: p.y, r: 4 })
+            : svgEl('text', { class: 'chal-miss-mark', x: p.x, y: p.y + 5 }, '✕'),
+        );
+      }
+      this.#el.ghosts.replaceChildren(...lines);
+      this.#el.marks.replaceChildren(...marks);
+    }
+  }
+
+  if (!customElements.get('prize-wheel-challenge')) customElements.define('prize-wheel-challenge', PrizeWheelChallenge);
+</script>

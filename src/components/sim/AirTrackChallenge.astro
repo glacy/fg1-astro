@@ -1,0 +1,451 @@
+---
+/**
+ * AirTrackChallenge — reto de choque perfectamente inelástico en un riel de aire (semana 11).
+ *
+ * El carrito A se lanza contra B, que viene en sentido contrario; quedan pegados con velcro
+ * y el conjunto debe cruzar la fotocompuerta con la velocidad pedida. La incógnita es la
+ * rapidez de lanzamiento de A. Reglas en ./air-track.ts; marco común en ChallengeFrame.astro.
+ *
+ *   <AirTrackChallenge title="Reto · Acople" mA={0.3} mB={0.5} vB={-0.36} target={0.2} />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { AirTrackConfig } from './air-track';
+import { formatNumber } from './format';
+
+interface Props {
+  title: string;
+  /** Masas de los carritos (kg). */
+  mA: number;
+  mB: number;
+  /** Velocidad inicial de B con signo (m/s); negativa = hacia A. */
+  vB: number;
+  /** Velocidad pedida para el conjunto (m/s, hacia la derecha). */
+  target: number;
+  /** Tolerancia relativa en la velocidad del conjunto. */
+  tolerance?: number;
+  successText?: string;
+}
+
+const { title, mA, mB, vB, target, tolerance = 0.02, successText = '¡Acoplados!' } = Astro.props;
+
+if (!(vB < 0 && target > 0)) throw new Error(`AirTrackChallenge "${title}": B debe acercarse (vB < 0) y el conjunto debe ir a la derecha (target > 0).`);
+
+const config: AirTrackConfig = {
+  mA,
+  mB,
+  vB,
+  target,
+  tolerance,
+  track: 2,
+  glider: 0.2,
+  xA0: 0.1,
+  gap: 1,
+  gate: 1.7,
+  successText,
+};
+
+const inputs: ChallengeInput[] = [
+  { key: 'vA', label: 'Rapidez de A, <i>v</i><sub>A</sub>', symbol: 'vA', name: 'la rapidez de lanzamiento de A', unit: 'm/s', min: 0.01, max: 10 },
+];
+
+const givens = [
+  `carrito A: ${formatNumber(mA, 3)} kg`,
+  `carrito B: ${formatNumber(mB, 3)} kg, se acerca a ${formatNumber(-vB, 3)} m/s`,
+  `conjunto: ${formatNumber(target, 3)} m/s ± ${formatNumber(tolerance * 100, 0)} %`,
+];
+---
+
+<ChallengeFrame
+  tag="air-track-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro="Calcula la rapidez de lanzamiento de A, escríbela y lanza."
+  successText={successText}
+  actionLabel="🚀 Lanzar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: escena del reto`} focusable="false">
+    <svg class="atk-track" overflow="visible">
+      <g class="atk-rail"></g>
+      <g class="atk-gate">
+        <line class="atk-gate-post atk-gate-back"></line>
+        <line class="atk-gate-post atk-gate-front"></line>
+        <line class="atk-gate-top"></line>
+        <line class="atk-gate-beam"></line>
+        <circle class="atk-gate-led" r="4"></circle>
+        <text class="atk-gate-text"></text>
+      </g>
+      <g class="atk-glider atk-glider--a">
+        <rect class="atk-body"></rect>
+        <rect class="atk-velcro"></rect>
+        <text class="atk-name">A</text>
+      </g>
+      <g class="atk-glider atk-glider--b">
+        <rect class="atk-body"></rect>
+        <rect class="atk-velcro"></rect>
+        <text class="atk-name">B</text>
+      </g>
+      <g class="atk-vel atk-vel--a"><line></line><polygon></polygon></g>
+      <g class="atk-vel atk-vel--b"><line></line><polygon></polygon></g>
+      <text class="atk-vel-text atk-vel-text--a"></text>
+      <text class="atk-vel-text atk-vel-text--b"></text>
+      <text class="atk-bang">💥</text>
+    </svg>
+    <g class="atk-gauge"></g>
+    <g class="atk-bars"></g>
+  </svg>
+</ChallengeFrame>
+
+<style is:global>
+  air-track-challenge .atk-rail-bar { fill: var(--sl-color-gray-5); stroke: var(--sl-color-gray-4); stroke-width: 1; }
+  air-track-challenge .atk-holes { stroke: var(--sl-color-gray-3); stroke-width: 1.5; stroke-dasharray: 1 5; }
+  air-track-challenge .atk-stop { fill: var(--sl-color-gray-3); }
+  air-track-challenge .atk-ruler { stroke: var(--sl-color-gray-4); stroke-width: 1; }
+  air-track-challenge .atk-body { stroke-width: 1.5; }
+  air-track-challenge .atk-glider--a .atk-body { fill: var(--sl-color-blue-low); stroke: var(--sl-color-blue); }
+  air-track-challenge .atk-glider--b .atk-body { fill: var(--sl-color-orange-low); stroke: var(--sl-color-orange); }
+  air-track-challenge .atk-velcro { fill: var(--sl-color-gray-3); }
+  air-track-challenge .atk-name { fill: var(--sl-color-white); font-size: 12px; font-weight: 700; text-anchor: middle; }
+  air-track-challenge .atk-vel line { stroke-width: 2.5; }
+  air-track-challenge .atk-vel--a line { stroke: var(--sl-color-blue); }
+  air-track-challenge .atk-vel--a polygon { fill: var(--sl-color-blue); }
+  air-track-challenge .atk-vel--b line { stroke: var(--sl-color-orange); }
+  air-track-challenge .atk-vel--b polygon { fill: var(--sl-color-orange); }
+  air-track-challenge .atk-vel-text { fill: var(--sl-color-gray-2); font-size: 11px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+  air-track-challenge .atk-gate-post { stroke: var(--sl-color-gray-3); stroke-width: 3; }
+  air-track-challenge .atk-gate-top { stroke: var(--sl-color-gray-3); stroke-width: 3; stroke-linecap: round; }
+  air-track-challenge .atk-gate-beam { stroke: var(--sl-color-red); stroke-width: 1; stroke-dasharray: 2 2; opacity: 0.7; }
+  air-track-challenge .atk-gate-led { fill: var(--sl-color-gray-5); stroke: var(--sl-color-gray-3); }
+  air-track-challenge .atk-gate.is-on .atk-gate-led { fill: var(--sl-color-green); }
+  air-track-challenge .atk-gate-text { fill: var(--sl-color-gray-2); font-size: 11px; text-anchor: end; font-variant-numeric: tabular-nums; }
+  air-track-challenge .atk-gate.is-on .atk-gate-text { fill: var(--sl-color-white); font-weight: 600; }
+  air-track-challenge .atk-bang { font-size: 18px; text-anchor: middle; }
+  air-track-challenge .atk-title { fill: var(--sl-color-gray-2); font-size: 12px; }
+  air-track-challenge .atk-band { fill: var(--sl-color-green); opacity: 0.35; }
+  air-track-challenge .atk-row { fill: var(--sl-color-gray-3); font-size: 11px; }
+  air-track-challenge .atk-value { fill: var(--sl-color-gray-2); font-size: 11px; text-anchor: end; font-variant-numeric: tabular-nums; }
+  air-track-challenge .atk-track-bg { fill: var(--sl-color-gray-6); }
+  air-track-challenge .atk-seg--a { fill: var(--sl-color-blue); }
+  air-track-challenge .atk-seg--b { fill: var(--sl-color-orange); }
+  air-track-challenge .atk-zero { stroke: var(--sl-color-gray-2); stroke-width: 1.5; }
+  @container (max-width: 480px) {
+    air-track-challenge .atk-name { font-size: 9px; }
+  }
+  air-track-challenge .atk-net { stroke: var(--sl-color-white); stroke-width: 2; stroke-dasharray: 3 2; }
+</style>
+
+<script>
+  import { ChallengeBase, type Values } from './challenge-base';
+  import { evaluateCollision, tailA, tailB, type AirTrackConfig, type CollisionOutcome } from './air-track';
+  import { formatNumber, formatValue } from './format';
+  import { Stage, setArrow, setAttrs, show, svgEl } from './stage';
+
+  const MAX_MARKS = 8;
+  /** Alto del carrito (m) y espacio sobre él para flechas y rótulos (px). */
+  const GLIDER_H = 0.07;
+  const HEADROOM = 46;
+  /** Escala de las flechas de velocidad: metros de dibujo por cada m/s. */
+  const ARROW_M_PER_MS = 0.22;
+  /** Rango del indicador de la fotocompuerta, en múltiplos de la velocidad pedida. */
+  const GAUGE_LO = 0;
+  const GAUGE_HI = 2;
+
+  type Row = { a: number; b: number } | null;
+
+  class AirTrackChallenge extends ChallengeBase<AirTrackConfig, CollisionOutcome> {
+    #stage = new Stage();
+    #gaugeH = 0;
+    #gaugeTop = 0;
+    #barsTop = 0;
+    #el!: {
+      svg: SVGSVGElement;
+      track: SVGSVGElement;
+      rail: SVGGElement;
+      gate: SVGGElement;
+      gliders: [SVGGElement, SVGGElement];
+      vel: [SVGGElement, SVGGElement];
+      velText: [SVGTextElement, SVGTextElement];
+      bang: SVGTextElement;
+      gauge: SVGGElement;
+      bars: SVGGElement;
+    };
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      this.#el = {
+        svg: q('.psim-svg'),
+        track: q('.atk-track'),
+        rail: q('.atk-rail'),
+        gate: q('.atk-gate'),
+        gliders: [q('.atk-glider--a'), q('.atk-glider--b')],
+        vel: [q('.atk-vel--a'), q('.atk-vel--b')],
+        velText: [q('.atk-vel-text--a'), q('.atk-vel-text--b')],
+        bang: q('.atk-bang'),
+        gauge: q('.atk-gauge'),
+        bars: q('.atk-bars'),
+      };
+    }
+
+    protected layout(w: number) {
+      const el = this.#el;
+      const stage = this.#stage;
+      const cfg = this.config;
+      // El margen izquierdo de Stage (para el eje y) no hace falta aquí: se recorta.
+      const shift = stage.pad.l - 10;
+      const xLo = -0.04;
+      const xHi = cfg.track + 0.04;
+      const scale = (w + shift - stage.pad.l - stage.pad.r) / (xHi - xLo);
+      const yHi = GLIDER_H + HEADROOM / scale;
+      const trackH = Math.ceil(stage.pad.t + stage.pad.b + yHi * scale);
+      stage.fit(el.track, w + shift, trackH, xLo, xHi, yHi);
+      setAttrs(el.track, { x: -shift, y: 0 });
+
+      this.#gaugeTop = trackH + 6;
+      this.#gaugeH = 48;
+      this.#barsTop = this.#gaugeTop + this.#gaugeH + 14;
+      const wide = w >= 600;
+      const barsH = wide ? 74 : 152;
+      const height = this.#barsTop + barsH;
+      setAttrs(el.svg, { viewBox: `0 0 ${w} ${height}`, width: w, height });
+
+      this.#drawRail();
+      this.#drawGauge();
+      const last = this.attempts.at(-1)?.outcome;
+      if (last) this.#frame(last, last.tEnd);
+      else this.#idle();
+    }
+
+    protected evaluate(values: Values): CollisionOutcome {
+      return evaluateCollision(values.vA, this.config);
+    }
+
+    protected play(_values: Values, outcome: CollisionOutcome, done: () => void) {
+      this.runTimeline(outcome.tEnd, (t) => this.#frame(outcome, t), done);
+    }
+
+    protected afterAttempt() {
+      this.#drawGauge();
+    }
+
+    // ── Escena ──────────────────────────────────────────────────────────
+
+    #drawRail() {
+      const { X, Y, scale } = this.#stage;
+      const cfg = this.config;
+      const railH = Math.max(5, 0.03 * scale);
+      const y0 = Y(0);
+      const nodes: SVGElement[] = [
+        svgEl('rect', { class: 'atk-rail-bar', x: X(-0.03), y: y0, width: X(cfg.track + 0.03) - X(-0.03), height: railH, rx: 2 }),
+        svgEl('line', { class: 'atk-holes', x1: X(0.02), y1: y0 + 1, x2: X(cfg.track - 0.02), y2: y0 + 1 }),
+        svgEl('rect', { class: 'atk-stop', x: X(0) - 4, y: Y(0.05), width: 4, height: y0 - Y(0.05) }),
+        svgEl('rect', { class: 'atk-stop', x: X(cfg.track), y: Y(0.05), width: 4, height: y0 - Y(0.05) }),
+      ];
+      // Regla bajo el riel: marcas cada 10 cm, números cada 50 cm.
+      const ty = y0 + railH + 2;
+      for (let i = 0; i <= Math.round(cfg.track * 10); i++) {
+        const x = X(i / 10);
+        const major = i % 5 === 0;
+        nodes.push(svgEl('line', { class: 'atk-ruler', x1: x, y1: ty, x2: x, y2: ty + (major ? 6 : 3) }));
+        if (major) nodes.push(svgEl('text', { class: 'psim-tick', x, y: ty + 18, 'text-anchor': 'middle' }, formatNumber(i / 10, 1)));
+      }
+      nodes.push(svgEl('text', { class: 'psim-axis-title', x: X(cfg.track), y: ty + 32, 'text-anchor': 'end' }, 'x (m)'));
+      this.#el.rail.replaceChildren(...nodes);
+
+      // Fotocompuerta: un arco sobre el riel con su haz a media altura del carrito.
+      const gx = X(cfg.gate);
+      const half = Math.max(5, 0.025 * scale);
+      const top = Y(GLIDER_H) - 5;
+      const gate = this.#el.gate;
+      setAttrs(gate.querySelector('.atk-gate-back')!, { x1: gx - half, y1: y0, x2: gx - half, y2: top });
+      setAttrs(gate.querySelector('.atk-gate-front')!, { x1: gx + half, y1: y0, x2: gx + half, y2: top });
+      setAttrs(gate.querySelector('.atk-gate-top')!, { x1: gx - half, y1: top, x2: gx + half, y2: top });
+      setAttrs(gate.querySelector('.atk-gate-beam')!, { x1: gx - half, y1: Y(GLIDER_H / 2), x2: gx + half, y2: Y(GLIDER_H / 2) });
+      setAttrs(gate.querySelector('.atk-gate-led')!, { cx: gx + half + 7, cy: top });
+      // La lectura va arriba a la derecha, lejos de las flechas de los carritos.
+      setAttrs(gate.querySelector('.atk-gate-text')!, { x: X(cfg.track) + 4, y: Y(GLIDER_H) - 38 });
+
+      for (const g of this.#el.gliders) {
+        const w = 0.2 * scale;
+        const h = GLIDER_H * scale;
+        setAttrs(g.querySelector('.atk-body')!, { x: 0, y: -h, width: w, height: h, rx: Math.min(4, h / 3) });
+        setAttrs(g.querySelector('.atk-name')!, { x: w / 2, y: -h / 2 + 4 });
+      }
+      const pad = Math.max(2, 0.012 * scale);
+      const padH = GLIDER_H * scale * 0.6;
+      setAttrs(this.#el.gliders[0].querySelector('.atk-velcro')!, { x: 0.2 * scale - 1, y: -GLIDER_H * scale * 0.8, width: pad, height: padH });
+      setAttrs(this.#el.gliders[1].querySelector('.atk-velcro')!, { x: 1 - pad, y: -GLIDER_H * scale * 0.8, width: pad, height: padH });
+    }
+
+    /** Estado inicial: A en reposo con su rapidez desconocida; B ya se acerca. */
+    #idle() {
+      const cfg = this.config;
+      this.#place(cfg.xA0, cfg.xA0 + cfg.glider + cfg.gap);
+      this.#arrow(0, cfg.xA0, 0, 'v = ?');
+      this.#arrow(1, cfg.xA0 + cfg.glider + cfg.gap, cfg.vB, `← ${formatNumber(-cfg.vB, 3)} m/s`);
+      this.#gateReading(null);
+      show(this.#el.bang, false);
+      this.#drawBars({ a: NaN, b: cfg.mB * cfg.vB }, null, { a: NaN, b: 0.5 * cfg.mB * cfg.vB * cfg.vB }, null);
+    }
+
+    #frame(o: CollisionOutcome, t: number) {
+      const cfg = this.config;
+      const xa = tailA(o, cfg, t);
+      const xb = tailB(o, cfg, t);
+      this.#place(xa, xb);
+      const joined = t >= o.tHit;
+      if (joined) {
+        this.#arrow(0, xa + cfg.glider / 2, o.vf, `${o.vf < 0 ? '← ' : ''}${formatNumber(Math.abs(o.vf), 3)} m/s`);
+        show(this.#el.vel[1], false);
+        show(this.#el.velText[1], false);
+      } else {
+        this.#arrow(0, xa, o.vA, `${formatValue(o.vA)} m/s`);
+        this.#arrow(1, xb, cfg.vB, `← ${formatNumber(-cfg.vB, 3)} m/s`);
+      }
+      const { X, Y } = this.#stage;
+      const bang = joined && t - o.tHit < 0.4;
+      show(this.#el.bang, bang);
+      if (bang) setAttrs(this.#el.bang, { x: X(o.xHit + cfg.glider), y: Y(GLIDER_H) - 4 });
+      this.#gateReading(o.tGate !== null && t >= o.tGate ? o.vf : null);
+      const b = o.before;
+      const a = o.after;
+      this.#drawBars({ a: b.pA, b: b.pB }, joined ? { a: a.pA, b: a.pB } : null, { a: b.kA, b: b.kB }, joined ? { a: a.kA, b: a.kB } : null);
+    }
+
+    #place(xa: number, xb: number) {
+      const { X, Y } = this.#stage;
+      this.#el.gliders[0].setAttribute('transform', `translate(${X(xa)} ${Y(0)})`);
+      this.#el.gliders[1].setAttribute('transform', `translate(${X(xb)} ${Y(0)})`);
+    }
+
+    /** Flecha de velocidad sobre el carrito i (cola en `tail`), con su rótulo. */
+    #arrow(i: 0 | 1, tail: number, v: number, text: string) {
+      const { X, Y, scale } = this.#stage;
+      const cx = X(tail + this.config.glider / 2);
+      const y = Y(GLIDER_H) - 13;
+      const len = Math.sign(v) * Math.min(Math.abs(v) * ARROW_M_PER_MS * scale, 0.45 * scale);
+      setArrow(this.#el.vel[i], cx, y, cx + len, y);
+      const label = this.#el.velText[i];
+      show(label, true);
+      label.textContent = text;
+      setAttrs(label, { x: cx + len / 2, y: y - 7 });
+    }
+
+    #gateReading(v: number | null) {
+      this.#el.gate.classList.toggle('is-on', v !== null);
+      this.#el.gate.querySelector('.atk-gate-text')!.textContent = `fotocompuerta: ${v === null ? '—' : `${formatNumber(v, 3)} m/s`}`;
+    }
+
+    // ── Indicador de la fotocompuerta con los intentos ─────────────────
+
+    #drawGauge() {
+      const w = this.stageWidth;
+      const cfg = this.config;
+      const top = this.#gaugeTop;
+      const left = 14;
+      const right = w - 14;
+      const lo = GAUGE_LO * cfg.target;
+      const hi = GAUGE_HI * cfg.target;
+      const V = (v: number) => left + ((Math.min(Math.max(v, lo), hi) - lo) / (hi - lo)) * (right - left);
+      const axisY = top + 30;
+      const nodes: SVGElement[] = [
+        svgEl('text', { class: 'atk-title', x: left, y: top + 10 }, 'Velocidad del conjunto en la fotocompuerta, v′ (m/s)'),
+        svgEl('rect', { class: 'atk-band', x: V(cfg.target * (1 - cfg.tolerance)), y: axisY - 9, width: Math.max(3, V(cfg.target * (1 + cfg.tolerance)) - V(cfg.target * (1 - cfg.tolerance))), height: 9 }),
+        svgEl('line', { class: 'psim-axis', x1: left, y1: axisY, x2: right, y2: axisY }),
+      ];
+      const step = cfg.target / 4;
+      for (let i = 0; i * step <= hi - lo + 1e-9; i++) {
+        const v = lo + i * step;
+        const x = V(v);
+        nodes.push(svgEl('line', { class: 'psim-axis', x1: x, y1: axisY, x2: x, y2: axisY + (i % 2 === 0 ? 5 : 3) }));
+        if (i % 2 === 0) nodes.push(svgEl('text', { class: 'psim-tick', x, y: axisY + 16, 'text-anchor': i === 0 ? 'start' : x > right - 12 ? 'end' : 'middle' }, formatNumber(v, 1)));
+      }
+      for (const a of this.attempts.slice(-MAX_MARKS)) {
+        const o = a.outcome;
+        const x = V(o.vf);
+        const y = axisY - 5;
+        if (o.hit) nodes.push(svgEl('circle', { class: 'chal-hit-mark', cx: x, cy: y, r: 4 }));
+        else if (o.vf < lo || o.vf > hi) {
+          // Fuera de escala: triángulo en el extremo, apuntando hacia afuera.
+          const d = o.vf < lo ? -1 : 1;
+          nodes.push(svgEl('polygon', { class: 'chal-miss-mark', points: `${x + 6 * d},${y} ${x},${y - 5} ${x},${y + 5}` }));
+        } else nodes.push(svgEl('text', { class: 'chal-miss-mark', x, y: y + 5 }, '✕'));
+      }
+      this.#el.gauge.replaceChildren(...nodes);
+    }
+
+    // ── Barras de cantidad de movimiento y energía cinética ─────────────
+
+    #drawBars(pBefore: Row, pAfter: Row, kBefore: Row, kAfter: Row) {
+      const w = this.stageWidth;
+      const wide = w >= 600;
+      const top = this.#barsTop;
+      const colW = wide ? (w - 40) / 2 : w - 28;
+      const nodes: SVGElement[] = [];
+      const known = (r: Row) => (r ? [r.a, r.b].filter((x) => Number.isFinite(x)) : []);
+
+      // Cantidad de movimiento: barras con signo alrededor del cero.
+      const sums = [pBefore, pAfter].map((r) => {
+        const xs = known(r);
+        return { pos: xs.filter((x) => x > 0).reduce((s, x) => s + x, 0), neg: xs.filter((x) => x < 0).reduce((s, x) => s + x, 0) };
+      });
+      let lo = Math.min(0, ...sums.map((s) => s.neg));
+      let hi = Math.max(0, ...sums.map((s) => s.pos));
+      if (hi - lo < 1e-9) hi = 1;
+      if (!Number.isFinite(pBefore?.a ?? NaN)) hi = Math.max(hi, -lo);
+      lo -= 0.04 * (hi - lo);
+      hi += 0.04 * (hi - lo);
+      this.#barGroup(nodes, 14, top, colW, 'Cantidad de movimiento, p (kg·m/s)', [pBefore, pAfter], lo, hi, 'kg·m/s');
+
+      // Energía cinética: barras apiladas desde cero.
+      const kMax = Math.max(1e-9, ...[kBefore, kAfter].map((r) => known(r).reduce((s, x) => s + x, 0)));
+      const ox = wide ? 26 + colW : 14;
+      const oy = wide ? top : top + 78;
+      this.#barGroup(nodes, ox, oy, colW, 'Energía cinética, K (J)', [kBefore, kAfter], 0, kMax * 1.04, 'J');
+      this.#el.bars.replaceChildren(...nodes);
+    }
+
+    #barGroup(nodes: SVGElement[], x0: number, y0: number, width: number, title: string, rows: Row[], lo: number, hi: number, unit: string) {
+      const labelW = 54;
+      const valueW = 96;
+      const bx = x0 + labelW;
+      const bw = Math.max(40, width - labelW - valueW);
+      const B = (v: number) => bx + ((v - lo) / (hi - lo)) * bw;
+      nodes.push(svgEl('text', { class: 'atk-title', x: x0, y: y0 + 10 }, title));
+      const signed = lo < 0;
+      ['antes', 'después'].forEach((name, i) => {
+        const y = y0 + 20 + i * 24;
+        const r = rows[i];
+        nodes.push(
+          svgEl('text', { class: 'atk-row', x: x0, y: y + 11 }, name),
+          svgEl('rect', { class: 'atk-track-bg', x: bx, y, width: bw, height: 14, rx: 2 }),
+        );
+        let total = 0;
+        let pos = 0;
+        let neg = 0;
+        let complete = r !== null;
+        for (const key of ['a', 'b'] as const) {
+          const v = r ? r[key] : NaN;
+          if (!Number.isFinite(v)) {
+            complete = false;
+            continue;
+          }
+          total += v;
+          const from = v >= 0 ? pos : neg;
+          const to = from + v;
+          if (v >= 0) pos = to;
+          else neg = to;
+          const xa = B(Math.min(from, to));
+          const xb = B(Math.max(from, to));
+          if (xb - xa > 0.5) nodes.push(svgEl('rect', { class: `atk-seg--${key}`, x: xa, y: y + 2, width: xb - xa, height: 10 }));
+        }
+        if (signed) nodes.push(svgEl('line', { class: 'atk-zero', x1: B(0), y1: y - 2, x2: B(0), y2: y + 16 }));
+        if (signed && complete) nodes.push(svgEl('line', { class: 'atk-net', x1: B(total), y1: y - 3, x2: B(total), y2: y + 17 }));
+        const text = complete ? `${formatNumber(total, 3)} ${unit}` : r === null ? '—' : '?';
+        nodes.push(svgEl('text', { class: 'atk-value', x: x0 + width, y: y + 11 }, text));
+      });
+    }
+  }
+
+  if (!customElements.get('air-track-challenge')) customElements.define('air-track-challenge', AirTrackChallenge);
+</script>

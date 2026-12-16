@@ -5,6 +5,7 @@ keywords: ["equilibrio estático", "condiciones de equilibrio", "equilibrio tras
 draft: false
 ---
 import { Aside } from '@astrojs/starlight/components';
+import PlankWalkChallenge from '@/components/sim/PlankWalkChallenge.astro';
 
 <Aside type="note" icon="pencil" title="Ejercicio 1 — 🎯 El letrero de la feria">
 Un letrero que pesa $$240\,\mathrm{N}$$ cuelga de un nudo del que salen dos cables hacia lados opuestos, cada uno formando $$45^\circ$$ con la horizontal.
@@ -83,7 +84,7 @@ m = M\,\frac{D}{L-D} = (40)\,\frac{2{,}0}{4{,}0-2{,}0} = 40\,\mathrm{kg}
 x = 1{,}0\left(1 + \frac{40}{60}\right) \approx 1{,}67\,\mathrm{m}
 $$
 
-Triplique la masa admisible en el extremo y casi duplique el avance permitido. **Separar los apoyos** acerca el umbral del vuelco hacia los extremos: es la diferencia entre una tabla en equilibrio precario y una plataforma confiable — y la razón por la que los andamios reparten sus apoyos.
+Se triplica la masa admisible en el extremo y se duplica exactamente el avance permitido ($$x$$ es proporcional a $$D$$). **Separar los apoyos** acerca el umbral del vuelco hacia los extremos: es la diferencia entre una tabla en equilibrio precario y una plataforma confiable — y la razón por la que los andamios reparten sus apoyos.
 
 </details>
 </Aside>
@@ -332,6 +333,54 @@ $$
 $$
 
 El bíceps tira con casi **ocho veces** el peso sostenido, y el codo soporta más de $$950\,\mathrm{N}$$ para manejar $$147$$. El responsable es el diseño de palancas del cuerpo: el tendón se ancla a $$5{,}0\,\mathrm{cm}$$ del eje, mientras la carga está a $$35\,\mathrm{cm}$$ — un brazo de palanca siete veces más corto. Es el mismo principio del cascanueces al revés: fuerza enorme, desplazamiento pequeño. El cuerpo humano sacrifica economía de fuerza a cambio de velocidad y rango de movimiento — y cada pesa en el gimnasio factura esa decisión evolutiva.
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 8 — 🪵 Reto: ¿hasta dónde camina Throcky?">
+Throcky vuelve a las andadas, ahora con una mochila: entre los dos suman $$m = 70\,\mathrm{kg}$$. Esta vez camina sobre una tabla uniforme de $$M = 45\,\mathrm{kg}$$ y $$L = 4{,}8\,\mathrm{m}$$ que descansa sobre dos caballetes separados $$D = 1{,}8\,\mathrm{m}$$, equidistantes del centro de la tabla. Throcky parte del centro y camina hacia el extremo derecho.
+
+¿A qué distancia máxima **del centro** puede detenerse sin que la tabla vuelque?
+
+Calcule su respuesta y compruébela en el simulador: Throcky caminará hasta la distancia que escriba. Para el reto, cuenta como «al límite» detenerse a menos de $$4{,}5\,\mathrm{cm}$$ antes del punto crítico; si lo pasa por más de $$1{,}5\,\mathrm{cm}$$, ni echándose hacia atrás logra evitar el vuelco.
+
+<PlankWalkChallenge title="Reto · Throcky al límite" M={45} L={4.8} D={1.8} m={70} />
+
+<details>
+<summary>Ver solución</summary>
+
+**Diagrama de cuerpo libre de la tabla**
+
+Sobre la tabla actúan su peso, $$Mg = (45)(9{,}8) = 441\,\mathrm{N}$$, en el centro; el empuje de Throcky, $$mg = (70)(9{,}8) = 686\,\mathrm{N}$$, a la distancia $$x$$ del centro; y las normales $$N_A$$ y $$N_B$$ de los caballetes izquierdo y derecho, a $$D/2 = 0{,}90\,\mathrm{m}$$ a cada lado del centro.
+
+**El umbral del vuelco**
+
+Mientras Throcky avanza, $$N_A$$ disminuye. La tabla está a punto de volcar sobre el caballete derecho cuando el izquierdo deja de empujar: $$N_A = 0$$. Torcas respecto al caballete derecho (ahí se anula $$N_B$$): el peso de la tabla actúa a $$0{,}90\,\mathrm{m}$$ a la izquierda del eje, y Throcky, a $$x - 0{,}90$$ a la derecha:
+
+$$
+Mg\,\frac{D}{2} = mg\left(x - \frac{D}{2}\right)
+\quad\Rightarrow\quad
+x = \frac{D}{2}\left(1 + \frac{M}{m}\right) = 0{,}90\left(1 + \frac{45}{70}\right) \approx 1{,}48\,\mathrm{m}
+$$
+
+Throcky puede llegar a **$$1{,}48\,\mathrm{m}$$** del centro: $$0{,}58\,\mathrm{m}$$ más allá del caballete derecho. Como el extremo está a $$2{,}4\,\mathrm{m}$$, le quedan $$0{,}92\,\mathrm{m}$$ de tabla que no puede pisar.
+
+**Comprobación con el centro de gravedad**
+
+En el umbral, el centro de gravedad del conjunto debe quedar justo sobre el caballete derecho:
+
+$$
+x_{\text{cg}} = \frac{M(0) + m\,x}{M + m} = \frac{(70)(1{,}48)}{115} \approx 0{,}90\,\mathrm{m} = \frac{D}{2} \;\checkmark
+$$
+
+**Las normales**
+
+Con Throcky en el centro, cada caballete sostiene la mitad del peso total: $$N_A = N_B = \frac{(45 + 70)(9{,}8)}{2} \approx 564\,\mathrm{N}$$. En el límite, $$N_A = 0$$ y la suma vertical da $$N_B = (M + m)g = 1127\,\mathrm{N}$$: todo el peso descansa sobre un solo caballete. En el simulador se ve cómo $$N_A$$ se agota a medida que Throcky avanza.
+
+**Errores típicos**
+
+- Medir el brazo de Throcky desde el centro y no desde el eje ($$Mg\,\frac{D}{2} = mg\,x$$) da $$x \approx 0{,}58\,\mathrm{m}$$: es la distancia que puede avanzar **más allá del caballete**, no desde el centro. Se queda corto.
+- Pensar que el límite es el propio caballete ($$x = 0{,}90\,\mathrm{m}$$) también se queda corto: más allá del apoyo, el peso de la tabla todavía compensa a Throcky.
 
 </details>
 </Aside>

@@ -1,0 +1,612 @@
+---
+/**
+ * ProjectileSim — simulador interactivo de tiro parabólico (sin resistencia del aire).
+ *
+ * Uso en MDX:
+ *   import ProjectileSim from '@/components/sim/ProjectileSim.astro';
+ *   <ProjectileSim v0={20} angle={30} />
+ *   <ProjectileSim v0={12.5} angle={30} h0={91.44} showHeight hMax={120} />
+ *
+ * Los valores mostrados usan 2 decimales (ángulos: 1) para poder compararlos
+ * con las soluciones de la práctica.
+ */
+import { liveTexts, resultTexts, stateAt, summarize } from './projectile';
+import './sim.css';
+
+interface Props {
+  /** Rapidez inicial (m/s). */
+  v0?: number;
+  /** Ángulo de elevación inicial (grados). */
+  angle?: number;
+  /** Altura del punto de lanzamiento sobre el suelo (m). */
+  h0?: number;
+  /** Aceleración de la gravedad (m/s²). */
+  g?: number;
+  /** Máximo del control de rapidez (m/s). */
+  vMax?: number;
+  /** Mínimo del control de ángulo (grados); negativo permite lanzar hacia abajo. */
+  angleMin?: number;
+  /** Muestra el control de altura inicial. */
+  showHeight?: boolean;
+  /** Máximo del control de altura (m). */
+  hMax?: number;
+  /** Activa de entrada la comparación con el ángulo complementario (90° − α). */
+  showComplementary?: boolean;
+  title?: string;
+}
+
+const {
+  v0 = 20,
+  angle = 30,
+  h0 = 0,
+  g = 9.8,
+  vMax = 30,
+  angleMin = 0,
+  showHeight = false,
+  hMax = 100,
+  showComplementary = false,
+  title = 'Simulador: tiro parabólico',
+} = Astro.props;
+
+const uid = `psim-${Math.random().toString(36).slice(2, 9)}`;
+const vTop = Math.max(vMax, v0);
+const hTop = Math.max(hMax, h0);
+const tall = showHeight || h0 > 0;
+
+const params = { v0, angleDeg: angle, h0, g };
+const summary = summarize(params);
+const results = resultTexts(summary);
+const live = liveTexts(stateAt(params, 0), 0);
+const gText = g.toLocaleString('es-CR');
+---
+
+<projectile-sim
+  class="psim not-content"
+  data-v0={v0}
+  data-angle={angle}
+  data-h0={h0}
+  data-g={g}
+  data-tall={tall ? '' : undefined}
+>
+  <p class="psim-title">{title}</p>
+
+  <div class="psim-stage">
+    <svg class="psim-svg" role="img" aria-label="Trayectoria del proyectil" focusable="false">
+      <g class="psim-grid"></g>
+      <rect class="psim-platform"></rect>
+      <line class="psim-ref"></line>
+      <path class="psim-arc"></path>
+      <text class="psim-alpha">α</text>
+      <path class="psim-comp"></path>
+      <text class="psim-comp-label"></text>
+      <path class="psim-pred"></path>
+      <path class="psim-trace"></path>
+      <line class="psim-drop"></line>
+      <circle class="psim-marker psim-apex" r="4.5"></circle>
+      <circle class="psim-marker psim-land" r="4.5"></circle>
+      <g class="psim-vec psim-vec--vx"><line></line><polygon></polygon></g>
+      <g class="psim-vec psim-vec--vy"><line></line><polygon></polygon></g>
+      <g class="psim-vec psim-vec--v"><line></line><polygon></polygon></g>
+      <circle class="psim-ball" r="6"></circle>
+    </svg>
+  </div>
+
+  <p class="psim-legend" aria-hidden="true">
+    <span class="psim-key psim-key--v"><i>v</i></span>
+    <span class="psim-key psim-key--vx"><i>v</i><sub>x</sub></span>
+    <span class="psim-key psim-key--vy"><i>v</i><sub>y</sub></span>
+  </p>
+
+  <div class="psim-fields">
+    <div class="psim-field">
+      <label for={`${uid}-v0`}>Rapidez inicial, <i>v</i><sub>0</sub></label>
+      <input id={`${uid}-v0`} type="range" data-param="v0" min="1" max={vTop} step="0.1" value={v0} />
+      <span class="psim-num">
+        <input type="number" data-num="v0" min="1" max={vTop} step="any" value={v0} aria-label="Rapidez inicial (m/s)" />
+        <span class="psim-unit">m/s</span>
+      </span>
+    </div>
+    <div class="psim-field">
+      <label for={`${uid}-angle`}>Ángulo de elevación, <i>α</i></label>
+      <input id={`${uid}-angle`} type="range" data-param="angle" min={angleMin} max="90" step="1" value={angle} />
+      <span class="psim-num">
+        <input type="number" data-num="angle" min={angleMin} max="90" step="any" value={angle} aria-label="Ángulo de elevación (grados)" />
+        <span class="psim-unit">°</span>
+      </span>
+    </div>
+    {
+      showHeight && (
+        <div class="psim-field">
+          <label for={`${uid}-h0`}>Altura inicial, <i>h</i><sub>0</sub></label>
+          <input id={`${uid}-h0`} type="range" data-param="h0" min="0" max={hTop} step="0.5" value={h0} />
+          <span class="psim-num">
+            <input type="number" data-num="h0" min="0" max={hTop} step="any" value={h0} aria-label="Altura inicial (m)" />
+            <span class="psim-unit">m</span>
+          </span>
+        </div>
+      )
+    }
+  </div>
+
+  <div class="psim-playback">
+    <button type="button" class="psim-btn psim-btn--primary" data-action="play">▶︎ Lanzar</button>
+    <button type="button" class="psim-btn" data-action="reset">↺ Reiniciar</button>
+    <label class="psim-time">
+      <span>Instante</span>
+      <input type="range" data-time min="0" max={summary.tFlight} step="any" value="0" />
+    </label>
+  </div>
+
+  <div class="psim-options">
+    <label><input type="checkbox" data-opt="vectors" checked /> Vectores velocidad</label>
+    <label><input type="checkbox" data-opt="complementary" checked={showComplementary} /> Comparar con 90° − <i>α</i></label>
+  </div>
+
+  <dl class="psim-live">
+    <div><dt><i>t</i></dt><dd><span data-live="t">{live.t}</span> s</dd></div>
+    <div><dt><i>x</i></dt><dd><span data-live="x">{live.x}</span> m</dd></div>
+    <div><dt><i>y</i></dt><dd><span data-live="y">{live.y}</span> m</dd></div>
+    <div><dt><i>v</i><sub>x</sub></dt><dd><span data-live="vx">{live.vx}</span> m/s</dd></div>
+    <div><dt><i>v</i><sub>y</sub></dt><dd><span data-live="vy">{live.vy}</span> m/s</dd></div>
+    <div><dt>|<i>v</i>|</dt><dd><span data-live="speed">{live.speed}</span> m/s</dd></div>
+  </dl>
+
+  <details class="psim-results">
+    <summary>Ver resultados del simulador</summary>
+    <dl>
+      <div>
+        <dt>Componentes de la velocidad inicial</dt>
+        <dd>
+          <i>v</i><sub>0x</sub> = <span data-out="v0x">{results.v0x}</span> m/s;
+          <i>v</i><sub>0y</sub> = <span data-out="v0y">{results.v0y}</span> m/s
+        </dd>
+      </div>
+      <div>
+        <dt>Tiempo hasta la altura máxima, <i>t</i>*</dt>
+        <dd><span data-out="tApex">{results.tApex}</span> s</dd>
+      </div>
+      <div>
+        <dt>Altura máxima sobre el punto de lanzamiento, <i>H</i></dt>
+        <dd><span data-out="rise">{results.rise}</span> m</dd>
+      </div>
+      <div data-if-height hidden={!(h0 > 0)}>
+        <dt>Altura máxima sobre el suelo, <i>y</i><sub>máx</sub></dt>
+        <dd><span data-out="yMax">{results.yMax}</span> m</dd>
+      </div>
+      <div>
+        <dt>Tiempo de vuelo (hasta <i>y</i> = 0)</dt>
+        <dd><span data-out="tFlight">{results.tFlight}</span> s</dd>
+      </div>
+      <div>
+        <dt>Alcance horizontal, <i>R</i></dt>
+        <dd><span data-out="range">{results.range}</span> m</dd>
+      </div>
+      <div>
+        <dt>Velocidad al llegar al suelo</dt>
+        <dd>
+          <span data-out="speedImpact">{results.speedImpact}</span> m/s a
+          <span data-out="impactAngleDeg">{results.impactAngleDeg}</span>° de la horizontal
+        </dd>
+      </div>
+    </dl>
+    <p class="psim-note">Sin resistencia del aire, con <i>g</i> = {gText} m/s².</p>
+  </details>
+</projectile-sim>
+
+<style is:global>
+  /* Estilos propios del simulador libre; los comunes están en ./sim.css. */
+  projectile-sim .psim-platform { fill: var(--sl-color-gray-6); stroke: var(--sl-color-gray-4); }
+  projectile-sim .psim-ref { stroke: var(--sl-color-gray-4); stroke-dasharray: 3 3; }
+  projectile-sim .psim-arc { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 1.25; }
+  projectile-sim .psim-alpha { fill: var(--sl-color-gray-2); font-size: 13px; font-style: italic; text-anchor: middle; }
+  projectile-sim .psim-pred { fill: none; stroke: var(--sl-color-gray-3); stroke-width: 1.5; stroke-dasharray: 6 5; }
+  projectile-sim .psim-comp { fill: none; stroke: var(--sl-color-purple); stroke-width: 1.5; stroke-dasharray: 2 4; }
+  projectile-sim .psim-comp-label { fill: var(--sl-color-purple); font-size: 12px; text-anchor: middle; }
+  projectile-sim .psim-drop { stroke: var(--sl-color-gray-3); stroke-dasharray: 3 3; }
+  projectile-sim .psim-vec line { stroke-width: 2.5; stroke-linecap: round; }
+  projectile-sim .psim-vec--v { --psim-c: var(--sl-color-orange); }
+  projectile-sim .psim-vec--vx { --psim-c: var(--sl-color-blue); }
+  projectile-sim .psim-vec--vy { --psim-c: var(--sl-color-green); }
+  projectile-sim .psim-vec line { stroke: var(--psim-c); }
+  projectile-sim .psim-vec polygon { fill: var(--psim-c); }
+
+  projectile-sim .psim-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0.25rem 0 0;
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+  }
+  projectile-sim .psim-legend[hidden] { display: none; }
+  projectile-sim .psim-key::before {
+    content: '';
+    display: inline-block;
+    width: 1.1rem;
+    height: 3px;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+    border-radius: 2px;
+    background: var(--psim-c);
+  }
+  projectile-sim .psim-key--v { --psim-c: var(--sl-color-orange); }
+  projectile-sim .psim-key--vx { --psim-c: var(--sl-color-blue); }
+  projectile-sim .psim-key--vy { --psim-c: var(--sl-color-green); }
+
+  projectile-sim .psim-fields { display: grid; gap: 0.5rem; margin-top: 0.875rem; }
+  projectile-sim .psim-field {
+    display: grid;
+    grid-template-columns: minmax(9rem, 13rem) 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  projectile-sim .psim-num { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+
+  projectile-sim .psim-playback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-top: 0.875rem;
+  }
+  projectile-sim .psim-time {
+    display: flex;
+    flex: 1 1 12rem;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  projectile-sim .psim-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.625rem;
+    color: var(--sl-color-gray-2);
+  }
+  projectile-sim .psim-options label { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+
+  projectile-sim .psim-live {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0.875rem 0 0;
+  }
+  projectile-sim .psim-live > div {
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.5rem;
+    background: var(--sl-color-gray-6);
+  }
+  projectile-sim .psim-live dt { color: var(--sl-color-gray-3); font-size: var(--sl-text-xs); }
+  projectile-sim .psim-live dd {
+    margin: 0;
+    color: var(--sl-color-white);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  projectile-sim .psim-results { margin-top: 0.875rem; }
+  projectile-sim .psim-results summary {
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  projectile-sim .psim-results dl { margin: 0.5rem 0 0; }
+  projectile-sim .psim-results dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+  projectile-sim .psim-results dl > div[hidden] { display: none; }
+  projectile-sim .psim-results dd {
+    margin: 0;
+    color: var(--sl-color-white);
+    font-variant-numeric: tabular-nums;
+  }
+  projectile-sim .psim-note { margin: 0.5rem 0 0; color: var(--sl-color-gray-3); font-size: var(--sl-text-xs); }
+
+  @container (max-width: 36rem) {
+    projectile-sim .psim-field { grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; }
+    projectile-sim .psim-field input[type='range'] { grid-column: 1 / -1; order: 1; }
+    projectile-sim .psim-live { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @container (max-width: 22rem) {
+    projectile-sim .psim-live { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+
+<script>
+  import {
+    angleIndependentBounds,
+    formatAngle,
+    formatNumber,
+    liveTexts,
+    resultTexts,
+    stateAt,
+    summarize,
+    type LaunchParams,
+    type LaunchSummary,
+  } from './projectile';
+  import { Stage, setArrow, setAttrs, show } from './stage';
+
+  const ARC_R = 34;
+  const EPS = 1e-9;
+
+  type Param = 'v0' | 'angle' | 'h0';
+  const PARAM_KEY: Record<Param, keyof LaunchParams> = { v0: 'v0', angle: 'angleDeg', h0: 'h0' };
+
+  function queryElements(root: HTMLElement) {
+    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    return {
+      stage: q<HTMLElement>('.psim-stage'),
+      svg: q<SVGSVGElement>('.psim-svg'),
+      grid: q<SVGGElement>('.psim-grid'),
+      platform: q<SVGRectElement>('.psim-platform'),
+      ref: q<SVGLineElement>('.psim-ref'),
+      arc: q<SVGPathElement>('.psim-arc'),
+      alpha: q<SVGTextElement>('.psim-alpha'),
+      comp: q<SVGPathElement>('.psim-comp'),
+      compLabel: q<SVGTextElement>('.psim-comp-label'),
+      pred: q<SVGPathElement>('.psim-pred'),
+      trace: q<SVGPathElement>('.psim-trace'),
+      drop: q<SVGLineElement>('.psim-drop'),
+      apex: q<SVGCircleElement>('.psim-apex'),
+      land: q<SVGCircleElement>('.psim-land'),
+      vecV: q<SVGGElement>('.psim-vec--v'),
+      vecX: q<SVGGElement>('.psim-vec--vx'),
+      vecY: q<SVGGElement>('.psim-vec--vy'),
+      ball: q<SVGCircleElement>('.psim-ball'),
+      legend: q<HTMLElement>('.psim-legend'),
+      play: q<HTMLButtonElement>('[data-action="play"]'),
+      reset: q<HTMLButtonElement>('[data-action="reset"]'),
+      time: q<HTMLInputElement>('[data-time]'),
+      vectors: q<HTMLInputElement>('[data-opt="vectors"]'),
+      complementary: q<HTMLInputElement>('[data-opt="complementary"]'),
+      heightRow: q<HTMLElement>('[data-if-height]'),
+    };
+  }
+
+  class ProjectileSim extends HTMLElement {
+    #el!: ReturnType<typeof queryElements>;
+    #params!: LaunchParams;
+    #sum!: LaunchSummary;
+    #stage = new Stage();
+    #t = 0;
+    #playing = false;
+    #raf = 0;
+    #lastFrame = 0;
+    #vecScale = 1;
+    #resize?: ResizeObserver;
+
+    connectedCallback() {
+      if (!this.#el) this.#init();
+      this.#resize?.observe(this.#el.stage);
+    }
+
+    disconnectedCallback() {
+      this.#stop();
+      this.#resize?.disconnect();
+    }
+
+    #init() {
+      this.#el = queryElements(this);
+      const d = this.dataset;
+      this.#params = { v0: Number(d.v0), angleDeg: Number(d.angle), h0: Number(d.h0), g: Number(d.g) };
+
+      for (const range of this.querySelectorAll<HTMLInputElement>('input[data-param]')) {
+        const param = range.dataset.param as Param;
+        const num = this.querySelector<HTMLInputElement>(`input[data-num="${param}"]`)!;
+        range.addEventListener('input', () => {
+          num.value = range.value;
+          this.#setParam(param, range.valueAsNumber);
+        });
+        num.addEventListener('input', () => {
+          const v = num.valueAsNumber;
+          if (!Number.isFinite(v)) return;
+          const clamped = Math.min(Number(num.max), Math.max(Number(num.min), v));
+          range.value = String(clamped);
+          this.#setParam(param, clamped);
+        });
+        // Al confirmar, muestra el valor realmente aplicado (ya acotado).
+        num.addEventListener('change', () => {
+          num.value = String(this.#params[PARAM_KEY[param]]);
+        });
+      }
+
+      const { play, reset, time, vectors, complementary } = this.#el;
+      play.addEventListener('click', () => (this.#playing ? this.#stop() : this.#play()));
+      reset.addEventListener('click', () => {
+        this.#stop();
+        this.#t = 0;
+        this.#frame();
+      });
+      time.addEventListener('input', () => {
+        this.#stop();
+        this.#t = time.valueAsNumber;
+        this.#frame();
+      });
+      vectors.addEventListener('change', () => this.#frame());
+      complementary.addEventListener('change', () => this.#layout());
+
+      this.#resize = new ResizeObserver(() => {
+        // Solo el ancho importa: la altura del SVG se deriva de él.
+        if (Math.round(this.#el.stage.clientWidth) === this.#stage.width) return;
+        this.#layout();
+        this.#frame();
+      });
+
+      this.#recompute();
+    }
+
+    #setParam(param: Param, value: number) {
+      this.#params = { ...this.#params, [PARAM_KEY[param]]: value };
+      this.#recompute();
+    }
+
+    #recompute() {
+      this.#stop();
+      this.#t = 0;
+      this.#sum = summarize(this.#params);
+
+      const texts = resultTexts(this.#sum);
+      for (const el of this.querySelectorAll<HTMLElement>('[data-out]')) {
+        el.textContent = texts[el.dataset.out!] ?? '';
+      }
+      this.#el.heightRow.hidden = !(this.#params.h0 > 0);
+      this.#el.time.max = String(this.#sum.tFlight);
+
+      this.#layout();
+      this.#frame();
+    }
+
+    /** Elementos que solo dependen de los parámetros y del tamaño. */
+    #layout() {
+      const el = this.#el;
+      const stage = this.#stage;
+      const w = Math.round(el.stage.clientWidth);
+      if (w === 0) return;
+
+      const tall = this.dataset.tall !== undefined;
+      const h = Math.round(Math.min(tall ? 480 : 380, Math.max(tall ? 280 : 220, w * (tall ? 0.7 : 0.5))));
+      const p = this.#params;
+      const sum = this.#sum;
+
+      // Marco fijo respecto al ángulo: mover α no reescala el dibujo.
+      const bounds = angleIndependentBounds(p.v0, p.h0, p.g);
+      const xHi = bounds.xMax * 1.06;
+      stage.fit(el.svg, w, h, p.h0 > 0 ? -0.08 * xHi : 0, xHi, bounds.yMax * 1.1);
+      stage.drawGrid(el.grid);
+      this.#vecScale = (0.22 * Math.min(stage.plotW, stage.plotH)) / Math.max(p.v0, sum.speedImpact);
+      const { X, Y } = stage;
+
+      show(el.platform, p.h0 > 0);
+      if (p.h0 > 0) {
+        setAttrs(el.platform, { x: stage.pad.l, y: Y(p.h0), width: X(0) - stage.pad.l, height: Y(0) - Y(p.h0) });
+      }
+
+      // Ángulo de lanzamiento.
+      const lx = X(0);
+      const ly = Y(p.h0);
+      const rad = (p.angleDeg * Math.PI) / 180;
+      setAttrs(el.ref, { x1: lx, y1: ly, x2: lx + ARC_R + 14, y2: ly });
+      const hasArc = Math.abs(p.angleDeg) >= 2;
+      show(el.arc, hasArc);
+      show(el.alpha, hasArc);
+      if (hasArc) {
+        const sweep = p.angleDeg > 0 ? 0 : 1;
+        el.arc.setAttribute(
+          'd',
+          `M${lx + ARC_R} ${ly} A${ARC_R} ${ARC_R} 0 0 ${sweep} ${lx + ARC_R * Math.cos(rad)} ${ly - ARC_R * Math.sin(rad)}`,
+        );
+        setAttrs(el.alpha, {
+          x: lx + (ARC_R + 11) * Math.cos(rad / 2),
+          y: ly - (ARC_R + 11) * Math.sin(rad / 2) + 4,
+        });
+      }
+
+      // Trayectoria prevista y marcadores (se revelan en #frame()).
+      el.pred.setAttribute('d', stage.arcPath(p, 0, sum.tFlight));
+      setAttrs(el.drop, { x1: X(sum.xApex), y1: Y(sum.yMax), x2: X(sum.xApex), y2: Y(p.h0) });
+      setAttrs(el.apex, { cx: X(sum.xApex), cy: Y(sum.yMax) });
+      setAttrs(el.land, { cx: X(sum.range), cy: Y(0) });
+
+      // Comparación con el ángulo complementario.
+      const compAngle = 90 - p.angleDeg;
+      const showComp = el.complementary.checked && compAngle >= 0 && compAngle <= 90;
+      show(el.comp, showComp);
+      show(el.compLabel, showComp);
+      if (showComp) {
+        const pc = { ...p, angleDeg: compAngle };
+        const sc = summarize(pc);
+        el.comp.setAttribute('d', stage.arcPath(pc, 0, sc.tFlight));
+        setAttrs(el.compLabel, { x: X(sc.xApex), y: Y(sc.yMax) - 8 });
+        el.compLabel.textContent = `90° − α = ${formatAngle(compAngle)}°`;
+      }
+
+      el.svg.setAttribute(
+        'aria-label',
+        `Trayectoria de un proyectil lanzado a ${formatNumber(p.v0, 1)} m/s con ${formatAngle(p.angleDeg)}° de elevación` +
+          (p.h0 > 0 ? ` desde ${formatNumber(p.h0)} m de altura` : ''),
+      );
+    }
+
+    /** Elementos que dependen del instante t. */
+    #frame() {
+      const stage = this.#stage;
+      if (!stage.width) return;
+      const el = this.#el;
+      const p = this.#params;
+      const sum = this.#sum;
+      const t = this.#t;
+      const st = stateAt(p, t);
+      const { X, Y } = stage;
+
+      el.trace.setAttribute('d', t > 0 ? stage.arcPath(p, 0, t) : '');
+      const bx = X(st.x);
+      const by = Y(st.y);
+      setAttrs(el.ball, { cx: bx, cy: by });
+
+      const passedApex = sum.tApex > 0 && t >= sum.tApex - EPS;
+      show(el.apex, passedApex);
+      show(el.drop, passedApex);
+      show(el.land, sum.tFlight > 0 && t >= sum.tFlight - EPS);
+
+      const vectors = el.vectors.checked;
+      el.legend.hidden = !vectors;
+      for (const g of [el.vecV, el.vecX, el.vecY]) show(g, vectors);
+      if (vectors) {
+        const k = this.#vecScale;
+        setArrow(el.vecX, bx, by, bx + k * st.vx, by);
+        setArrow(el.vecY, bx, by, bx, by - k * st.vy);
+        setArrow(el.vecV, bx, by, bx + k * st.vx, by - k * st.vy);
+      }
+
+      const texts = liveTexts(st, t);
+      for (const span of this.querySelectorAll<HTMLElement>('[data-live]')) {
+        span.textContent = texts[span.dataset.live!] ?? '';
+      }
+
+      el.time.value = String(t);
+      el.time.disabled = !(sum.tFlight > 0);
+      el.play.disabled = !(sum.tFlight > 0);
+      el.play.textContent = this.#playing
+        ? '⏸︎ Pausar'
+        : t > 0 && t < sum.tFlight - EPS
+          ? '▶︎ Continuar'
+          : '▶︎ Lanzar';
+    }
+
+    #play() {
+      const end = this.#sum.tFlight;
+      if (!(end > 0)) return;
+      if (this.#t >= end - EPS) this.#t = 0;
+      this.#playing = true;
+      this.#lastFrame = performance.now();
+      this.#raf = requestAnimationFrame(this.#tick);
+      this.#frame();
+    }
+
+    #stop() {
+      cancelAnimationFrame(this.#raf);
+      if (!this.#playing) return;
+      this.#playing = false;
+      this.#frame();
+    }
+
+    /** Avanza en tiempo real (1 s simulado = 1 s de reloj). */
+    #tick = (now: number) => {
+      const dt = Math.min(0.1, (now - this.#lastFrame) / 1000);
+      this.#lastFrame = now;
+      const end = this.#sum.tFlight;
+      this.#t = Math.min(this.#t + dt, end);
+      if (this.#t >= end) this.#playing = false;
+      else this.#raf = requestAnimationFrame(this.#tick);
+      this.#frame();
+    };
+  }
+
+  if (!customElements.get('projectile-sim')) customElements.define('projectile-sim', ProjectileSim);
+</script>

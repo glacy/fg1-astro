@@ -1,0 +1,123 @@
+---
+/**
+ * ChallengeFrame — marcado común de todos los retos (ver README.md).
+ *
+ * Genera el elemento `tag` (un custom element cuya clase extiende ChallengeBase)
+ * con: título y marcador, escenario (slot por defecto: el <svg class="psim-svg">
+ * y lo que la escena necesite), datos, campos de respuesta, veredicto y registro.
+ * El slot "panel" va entre el formulario y el veredicto (p. ej. lecturas o gráficas).
+ */
+import './sim.css';
+
+export interface ChallengeInput {
+  /** Clave del valor en `Values` (p. ej. 'v0'). */
+  key: string;
+  /** Etiqueta visible; admite HTML (p. ej. 'Rapidez inicial, <i>v</i><sub>0</sub>'). */
+  label: string;
+  /** Símbolo en texto plano para el registro (p. ej. 'v₀'). */
+  symbol: string;
+  /** Nombre con artículo para los mensajes de error (p. ej. 'la rapidez inicial'). */
+  name: string;
+  unit: string;
+  /** Rango aceptado (inclusive). */
+  min: number;
+  max: number;
+}
+
+interface Props {
+  /** Nombre del custom element, p. ej. 'incline-challenge'. */
+  tag: string;
+  title: string;
+  /** Datos del problema ya formateados (p. ej. 'm = 10 kg'). */
+  givens?: string[];
+  inputs: ChallengeInput[];
+  /** Configuración serializable de la escena; llega al cliente como `this.config`. */
+  config: unknown;
+  intro?: string;
+  successText?: string;
+  /** Cuántas soluciones distintas hay que encontrar. */
+  solutions?: number;
+  actionLabel?: string;
+}
+
+const {
+  tag,
+  title,
+  givens = [],
+  inputs,
+  config,
+  intro = 'Haz el cálculo, escribe tu respuesta y pruébala.',
+  successText = '¡Acertaste!',
+  solutions = 1,
+  actionLabel = '▶︎ Probar',
+} = Astro.props;
+
+if (!tag.includes('-')) throw new Error(`ChallengeFrame: "${tag}" no es un nombre válido de custom element.`);
+if (inputs.length === 0) throw new Error(`ChallengeFrame "${title}": el reto necesita al menos una incógnita.`);
+
+// Custom element con nombre dinámico; para el tipado JSX se trata como un elemento HTML genérico.
+const Tag = tag as unknown as 'div';
+const uid = `chal-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<Tag
+  class="psim not-content"
+  data-config={JSON.stringify(config)}
+  data-success={successText}
+  data-solutions={solutions}
+>
+  <div class="chal-head">
+    <p class="psim-title">{title}</p>
+    <p class="chal-score">
+      Intentos: <span data-attempts>0</span><span class="chal-stars" data-stars hidden></span>
+    </p>
+  </div>
+
+  <div class="psim-stage">
+    <slot />
+  </div>
+
+  {
+    givens.length > 0 && (
+      <ul class="chal-givens" aria-label="Datos">
+        {givens.map((g) => (
+          <li class="chal-chip">{g}</li>
+        ))}
+      </ul>
+    )
+  }
+
+  <form class="chal-form" novalidate>
+    {
+      inputs.map((i) => (
+        <span class="chal-field">
+          <label for={`${uid}-${i.key}`} set:html={i.label} />
+          <input
+            id={`${uid}-${i.key}`}
+            type="text"
+            inputmode="decimal"
+            placeholder="?"
+            autocomplete="off"
+            spellcheck="false"
+            data-input={i.key}
+            data-min={i.min}
+            data-max={i.max}
+            data-unit={i.unit}
+            data-name={i.name}
+            data-symbol={i.symbol}
+          />
+          {i.unit && <span class="psim-unit">{i.unit}</span>}
+        </span>
+      ))
+    }
+    <span class="chal-actions">
+      <button type="submit" class="psim-btn psim-btn--primary" data-action="launch">{actionLabel}</button>
+      <button type="button" class="psim-btn" data-action="restart">↺ Reiniciar reto</button>
+    </span>
+  </form>
+
+  <slot name="panel" />
+
+  <p class="chal-verdict" role="status" data-state="idle" data-intro={intro}>{intro}</p>
+  <ol class="chal-log" aria-label="Registro de intentos"></ol>
+</Tag>

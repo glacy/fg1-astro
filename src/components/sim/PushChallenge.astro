@@ -1,0 +1,430 @@
+---
+/**
+ * PushChallenge — reto del empujón que se debilita (semana 10): distancia de empuje con
+ * una fuerza F(x) = F0 − kx para que el carrito salga con una rapidez dada.
+ *
+ * Reglas y movimiento en ./push.ts; marcado y lógica comunes de los retos en
+ * ChallengeFrame.astro y ./challenge-base.ts. Debajo de la escena, la gráfica F–x
+ * (con la misma escala en x) va sombreando el trabajo realizado.
+ *
+ *   import PushChallenge from '@/components/sim/PushChallenge.astro';
+ *   <PushChallenge title="Reto · El empujón" F0={180} k={50} m={40} vTarget={3} tol={0.03} />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { PushConfig } from './push';
+import { formatNumber } from './format';
+
+interface Props {
+  title: string;
+  /** Empuje inicial (N). */
+  F0: number;
+  /** Cuánto disminuye el empuje por metro (N/m). */
+  k: number;
+  /** Masa del carrito con su piloto (kg). */
+  m: number;
+  /** Rapidez pedida (m/s) y margen aceptado por el radar (m/s). */
+  vTarget: number;
+  tol: number;
+  successText?: string;
+}
+
+const { title, F0, k, m, vTarget, tol, successText = '¡Acertaste!' } = Astro.props;
+
+const limit = F0 / k;
+const config: PushConfig = {
+  F0,
+  k,
+  m,
+  vTarget,
+  tol,
+  xRadar: limit + 0.7,
+  xEnd: limit + 0.3,
+  view: { xMin: -1.0, xMax: limit + 1.2 },
+  successText,
+};
+
+const inputs: ChallengeInput[] = [
+  { key: 'd', label: 'Distancia de empuje, <i>d</i>', symbol: 'd', name: 'la distancia de empuje', unit: 'm', min: 0.05, max: 10 },
+];
+
+const givens = [
+  `F(x) = ${formatNumber(F0, 0)} − ${formatNumber(k, 0)}x (N, con x en m)`,
+  `m = ${formatNumber(m, 0)} kg`,
+  `meta: ${formatNumber(vTarget)} ± ${formatNumber(tol)} m/s`,
+  'parte del reposo, sin fricción',
+];
+---
+
+<ChallengeFrame
+  tag="push-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro="Calcula hasta dónde empujar, escríbelo y arranca."
+  successText={successText}
+  actionLabel="💪 Empujar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: escena del reto`} focusable="false">
+    <g class="push-grid"></g>
+    <g class="push-graph"></g>
+    <path class="push-area"></path>
+    <text class="push-wlabel"></text>
+    <g class="push-ghosts"></g>
+    <line class="push-preview"></line>
+    <g class="push-scene"></g>
+    <g class="push-radar">
+      <line class="push-radar-pole"></line>
+      <rect class="push-radar-box" rx="4"></rect>
+      <text class="push-radar-text"></text>
+    </g>
+    <line class="push-release"></line>
+    <g class="push-person">
+      <circle class="push-head"></circle>
+      <polyline class="push-limb"></polyline>
+    </g>
+    <g class="push-cart">
+      <rect class="push-plank"></rect>
+      <line class="push-handle"></line>
+      <circle class="push-wheel"></circle>
+      <circle class="push-wheel"></circle>
+      <line class="push-pilot"></line>
+      <circle class="push-pilot-head"></circle>
+    </g>
+    <g class="push-vec"><line></line><polygon></polygon></g>
+    <text class="push-flabel"></text>
+    <text class="push-readout"></text>
+    <circle class="push-dot" r="4"></circle>
+  </svg>
+</ChallengeFrame>
+
+<style is:global>
+  push-challenge .push-gridline { stroke: var(--sl-color-gray-6); stroke-width: 1; }
+  push-challenge .push-floor,
+  push-challenge .push-axis { stroke: var(--sl-color-gray-3); stroke-width: 1.5; }
+  push-challenge .push-line { fill: none; stroke: var(--sl-color-white); stroke-width: 2.5; stroke-linecap: round; }
+  push-challenge .push-line-ghost { fill: none; stroke: var(--sl-color-gray-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  push-challenge .push-note { fill: var(--sl-color-gray-3); font-size: 10.5px; }
+  push-challenge .push-limit { fill: var(--sl-color-white); stroke: var(--sl-color-bg); stroke-width: 1.5; }
+  push-challenge .push-area { fill: var(--sl-color-accent); opacity: 0.4; }
+  push-challenge .push-wlabel { fill: var(--sl-color-white); font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: var(--sl-color-bg); stroke-width: 3px; }
+  push-challenge .push-preview { stroke: var(--sl-color-gray-2); stroke-width: 1.5; stroke-dasharray: 3 4; }
+  push-challenge .push-release { stroke: var(--sl-color-text-accent); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  push-challenge .push-relmark { stroke-width: 1.5; stroke-dasharray: 4 3; }
+  push-challenge .push-relmark.is-miss { stroke: var(--sl-color-red); opacity: 0.7; }
+  push-challenge .push-relmark.is-hit { stroke: var(--sl-color-green); }
+  push-challenge .push-limb { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  push-challenge .push-head { fill: var(--sl-color-gray-2); }
+  push-challenge .push-plank { fill: var(--sl-color-orange); stroke: var(--sl-color-orange-high); stroke-width: 1; }
+  push-challenge .push-handle { stroke: var(--sl-color-orange-high); stroke-width: 3; stroke-linecap: round; }
+  push-challenge .push-wheel { fill: var(--sl-color-gray-1); stroke: var(--sl-color-bg); stroke-width: 1.5; }
+  push-challenge .push-pilot { stroke: var(--sl-color-blue); stroke-width: 4; stroke-linecap: round; }
+  push-challenge .push-pilot-head { fill: var(--sl-color-blue); }
+  push-challenge .push-vec line { stroke: var(--sl-color-purple); stroke-width: 2.5; stroke-linecap: round; }
+  push-challenge .push-vec polygon { fill: var(--sl-color-purple); }
+  push-challenge .push-flabel { fill: var(--sl-color-purple-high); font-size: 11.5px; font-weight: 600; paint-order: stroke; stroke: var(--sl-color-bg); stroke-width: 3px; }
+  push-challenge .push-readout { fill: var(--sl-color-gray-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+  push-challenge .push-dot { fill: var(--sl-color-white); stroke: var(--sl-color-bg); stroke-width: 1.5; }
+  push-challenge .push-radar-pole { stroke: var(--sl-color-gray-3); stroke-width: 3; }
+  push-challenge .push-radar-box { fill: var(--sl-color-gray-6); stroke: var(--sl-color-gray-3); }
+  push-challenge .push-radar-text { fill: var(--sl-color-white); font-size: 12px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+  push-challenge .push-radar.is-hit .push-radar-box { stroke: var(--sl-color-green); fill: var(--sl-color-green-low); }
+  push-challenge .push-radar.is-miss .push-radar-box { stroke: var(--sl-color-red); fill: var(--sl-color-red-low); }
+</style>
+
+<script>
+  import { ChallengeBase, type Attempt, type Values } from './challenge-base';
+  import { cartAt, evaluatePush, forceAt, pushLimit, runDuration, workUpTo, type PushConfig, type PushOutcome } from './push';
+  import { formatNumber } from './format';
+  import { Stage, setArrow, setAttrs, show, svgEl } from './stage';
+
+  const MAX_GHOSTS = 6;
+  /** Alto del escenario (m): la persona que empuja mide unos 1,6 m. */
+  const SCENE_H = 1.75;
+  /** Medidas del carrito (m), con x en su parte trasera, donde se empuja. */
+  const CART = { len: 0.9, wheel: 0.09, deck: 0.2, handle: 0.55 };
+
+  class PushChallenge extends ChallengeBase<PushConfig, PushOutcome> {
+    #stage = new Stage();
+    #el!: {
+      svg: SVGSVGElement;
+      grid: SVGGElement;
+      graph: SVGGElement;
+      area: SVGPathElement;
+      wLabel: SVGTextElement;
+      ghosts: SVGGElement;
+      preview: SVGLineElement;
+      scene: SVGGElement;
+      radar: SVGGElement;
+      radarPole: SVGLineElement;
+      radarBox: SVGRectElement;
+      radarText: SVGTextElement;
+      release: SVGLineElement;
+      head: SVGCircleElement;
+      limbs: SVGPolylineElement;
+      cart: SVGGElement;
+      plank: SVGRectElement;
+      handle: SVGLineElement;
+      wheels: SVGCircleElement[];
+      pilot: SVGLineElement;
+      pilotHead: SVGCircleElement;
+      vec: SVGGElement;
+      fLabel: SVGTextElement;
+      readout: SVGTextElement;
+      dot: SVGCircleElement;
+    };
+    /** Gráfica F–x: borde superior e inferior (px) y rango de F (N). */
+    #graph = { top: 0, bottom: 0, fMin: 0, fMax: 1 };
+    /** Intento que se está mostrando y su instante (s), para redibujar al cambiar el ancho. */
+    #shown: { outcome: PushOutcome; t: number } | null = null;
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      this.#el = {
+        svg: q('.psim-svg'),
+        grid: q('.push-grid'),
+        graph: q('.push-graph'),
+        area: q('.push-area'),
+        wLabel: q('.push-wlabel'),
+        ghosts: q('.push-ghosts'),
+        preview: q('.push-preview'),
+        scene: q('.push-scene'),
+        radar: q('.push-radar'),
+        radarPole: q('.push-radar-pole'),
+        radarBox: q('.push-radar-box'),
+        radarText: q('.push-radar-text'),
+        release: q('.push-release'),
+        head: q('.push-head'),
+        limbs: q('.push-limb'),
+        cart: q('.push-cart'),
+        plank: q('.push-plank'),
+        handle: q('.push-handle'),
+        wheels: [...this.querySelectorAll<SVGCircleElement>('.push-wheel')],
+        pilot: q('.push-pilot'),
+        pilotHead: q('.push-pilot-head'),
+        vec: q('.push-vec'),
+        fLabel: q('.push-flabel'),
+        readout: q('.push-readout'),
+        dot: q('.push-dot'),
+      };
+    }
+
+    /** F (N) → y (px) en la gráfica. */
+    #FY = (F: number) => {
+      const g = this.#graph;
+      return g.bottom - ((F - g.fMin) / (g.fMax - g.fMin)) * (g.bottom - g.top);
+    };
+
+    protected layout(w: number) {
+      const el = this.#el;
+      const stage = this.#stage;
+      const { view, F0, k } = this.config;
+      const scale = (w - stage.pad.l - stage.pad.r) / (view.xMax - view.xMin);
+      const sceneH = SCENE_H * scale;
+      const graphH = Math.round(Math.max(100, Math.min(150, 0.22 * w)));
+      const gap = 22;
+      stage.pad.b = gap + graphH + 38;
+      const height = Math.round(stage.pad.t + sceneH + stage.pad.b);
+      stage.fit(el.svg, w, height, view.xMin, view.xMax, SCENE_H);
+      const top = stage.yBase + gap;
+      const fLow = Math.min(0, F0 - k * view.xMax);
+      this.#graph = { top, bottom: top + graphH, fMin: fLow * 1.08, fMax: F0 * 1.15 };
+
+      this.#drawStatic(w);
+      this.#drawGhosts();
+      this.#render();
+    }
+
+    protected evaluate(values: Values): PushOutcome {
+      return evaluatePush(values.d, this.config);
+    }
+
+    protected play(_values: Values, outcome: PushOutcome, done: () => void) {
+      const total = runDuration(outcome, this.config);
+      show(this.#el.preview, false);
+      this.#shown = { outcome, t: 0 };
+      this.runTimeline(
+        total,
+        (t) => {
+          this.#shown = { outcome, t };
+          this.#render();
+        },
+        done,
+        total > 5 ? total / 5 : 1,
+      );
+    }
+
+    protected afterAttempt(_attempt: Attempt<PushOutcome>) {
+      this.#drawGhosts();
+    }
+
+    protected onRestart() {
+      this.#shown = null;
+    }
+
+    /** Marca dónde se soltaría el carrito (no dice nada de la rapidez). */
+    protected preview(values: Partial<Values>) {
+      const { X } = this.#stage;
+      const d = values.d;
+      const visible = d !== undefined && d <= this.config.view.xMax && !this.#isBusy();
+      show(this.#el.preview, visible);
+      if (visible) setAttrs(this.#el.preview, { x1: X(d), x2: X(d), y1: this.#stage.yBase, y2: this.#graph.bottom });
+    }
+
+    #isBusy() {
+      return this.querySelector<HTMLButtonElement>('[data-action="launch"]')?.disabled ?? false;
+    }
+
+    /** Dibuja el estado: carrito, persona, fuerza, área bajo la recta, lecturas y radar. */
+    #render() {
+      const { X, Y, scale } = this.#stage;
+      const el = this.#el;
+      const cfg = this.config;
+      const cur = this.#shown;
+      const st = cur ? cartAt(cur.t, cur.outcome, cfg) : { x: 0, v: 0, F: cfg.F0, pushing: true };
+      const handX = cur && !st.pushing ? cur.outcome.release : st.x;
+
+      // Carrito con su piloto.
+      const cx = X(st.x);
+      const y0 = Y(0);
+      el.cart.setAttribute('transform', `translate(${cx} ${y0})`);
+      const s = scale;
+      setAttrs(el.plank, { x: 0, y: -CART.deck * s, width: CART.len * s, height: 0.07 * s, rx: 2 });
+      setAttrs(el.handle, { x1: 2, y1: -CART.deck * s, x2: 2, y2: -CART.handle * s });
+      el.wheels.forEach((c, i) => setAttrs(c, { cx: (i ? 0.75 : 0.15) * CART.len * s, cy: -CART.wheel * s, r: CART.wheel * s }));
+      setAttrs(el.pilot, { x1: 0.5 * CART.len * s, y1: -(CART.deck + 0.05) * s, x2: 0.55 * CART.len * s, y2: -0.5 * s });
+      setAttrs(el.pilotHead, { cx: 0.57 * CART.len * s, cy: -0.62 * s, r: 0.1 * s });
+
+      // Persona que empuja: manos en la manija mientras empuja; luego se queda donde soltó.
+      this.#drawPerson(handX);
+
+      // Fuerza sobre el carrito, proporcional a F.
+      const fy = Y(0.95);
+      const fLen = (cur && st.pushing ? st.F / cfg.F0 : 0) * 0.9 * s;
+      setArrow(el.vec, cx, fy, cx + fLen, fy);
+      show(el.vec, fLen >= 6);
+      show(el.fLabel, fLen >= 6);
+      setAttrs(el.fLabel, { x: cx + 4, y: fy - 7 });
+      el.fLabel.textContent = `F = ${formatNumber(st.F, 0)} N`;
+
+      // Área bajo la recta hasta donde ha empujado (o hasta donde soltó).
+      const xa = cur ? Math.min(st.pushing ? st.x : cur.outcome.release, pushLimit(cfg)) : 0;
+      const FY = this.#FY;
+      if (xa > 0) {
+        el.area.setAttribute('d', `M${X(0)} ${FY(0)} L${X(0)} ${FY(cfg.F0)} L${X(xa)} ${FY(forceAt(xa, cfg))} L${X(xa)} ${FY(0)}Z`);
+        const W = workUpTo(xa, cfg);
+        el.wLabel.textContent = `W = ${formatNumber(W, 0)} J`;
+        // Centrado en el área, sin tapar los números del eje F.
+        setAttrs(el.wLabel, { x: Math.max(X(xa / 2), X(0) + 34), y: FY(forceAt(xa / 2, cfg) / 2) + 4 });
+      } else {
+        el.area.setAttribute('d', '');
+        el.wLabel.textContent = '';
+      }
+      show(el.dot, cur !== null && st.pushing);
+      setAttrs(el.dot, { cx: X(st.x), cy: FY(st.F) });
+
+      // Línea donde soltó.
+      const released = cur !== null && !st.pushing;
+      show(el.release, released);
+      if (released) setAttrs(el.release, { x1: X(cur.outcome.release), x2: X(cur.outcome.release), y1: Y(1.2), y2: FY(0) });
+
+      el.readout.textContent = cur
+        ? `x = ${formatNumber(st.x)} m · F = ${formatNumber(st.pushing ? st.F : 0, 0)} N · v = ${formatNumber(st.v)} m/s`
+        : '';
+
+      // El radar mide cuando pasa la parte delantera del carrito.
+      const passed = cur !== null && st.x + CART.len >= cfg.xRadar;
+      el.radarText.textContent = passed ? `${formatNumber(cur.outcome.v)} m/s` : '— m/s';
+      el.radar.classList.toggle('is-hit', passed && cur.outcome.hit);
+      el.radar.classList.toggle('is-miss', passed && !cur.outcome.hit);
+    }
+
+    #drawPerson(hand: number) {
+      const { X, Y, scale } = this.#stage;
+      const s = scale;
+      const hx = X(hand) - 1;
+      const hy = Y(CART.handle);
+      // Postura inclinada hacia adelante; las piernas se alternan según lo avanzado.
+      const sh = { x: hx - 0.38 * s, y: Y(1.22) };
+      const hip = { x: hx - 0.72 * s, y: Y(0.86) };
+      const phase = Math.sin((2 * Math.PI * hand) / 0.9);
+      const f1 = { x: hip.x + (-0.25 + 0.18 * phase) * s, y: Y(0) };
+      const f2 = { x: hip.x + (0.22 - 0.18 * phase) * s, y: Y(0) };
+      const k1 = { x: (hip.x + f1.x) / 2 - 0.05 * s, y: Y(0.45) };
+      const k2 = { x: (hip.x + f2.x) / 2 + 0.08 * s, y: Y(0.45) };
+      const pts = [f1, k1, hip, k2, f2, k2, hip, sh, { x: hx, y: hy }]
+        .map((p) => `${p.x},${p.y}`)
+        .join(' ');
+      this.#el.limbs.setAttribute('points', pts);
+      setAttrs(this.#el.head, { cx: sh.x + 0.1 * s, cy: Y(1.42), r: 0.11 * s });
+    }
+
+    #drawStatic(w: number) {
+      const { X, Y, pad, yBase, scale } = this.#stage;
+      const el = this.#el;
+      const cfg = this.config;
+      const { view, F0, k, xRadar } = cfg;
+      const FY = this.#FY;
+      const g = this.#graph;
+      const a = pushLimit(cfg);
+      const right = w - pad.r;
+
+      // Rejilla vertical cada metro, común a la escena y a la gráfica.
+      const grid: SVGElement[] = [];
+      for (let x = Math.ceil(view.xMin); x <= view.xMax + 1e-9; x++) {
+        grid.push(svgEl('line', { class: 'push-gridline', x1: X(x), y1: pad.t, x2: X(x), y2: x < 0 ? yBase : g.bottom }));
+        if (x >= 0) grid.push(svgEl('text', { class: 'psim-tick', x: X(x), y: g.bottom + 16, 'text-anchor': 'middle' }, String(x)));
+      }
+      for (let F = Math.ceil(g.fMin / 50) * 50; F <= g.fMax; F += 50) {
+        grid.push(svgEl('line', { class: 'push-gridline', x1: X(0), y1: FY(F), x2: right, y2: FY(F) }));
+        grid.push(svgEl('text', { class: 'psim-tick', x: X(0) - 6, y: FY(F) + 4, 'text-anchor': 'end' }, formatNumber(F, 0)));
+      }
+      el.grid.replaceChildren(...grid);
+
+      const midG = (g.top + g.bottom) / 2;
+      const nodes: SVGElement[] = [
+        svgEl('line', { class: 'push-floor', x1: pad.l, y1: yBase, x2: right, y2: yBase }),
+        svgEl('line', { class: 'push-axis', x1: X(0), y1: g.top, x2: X(0), y2: g.bottom }),
+        svgEl('line', { class: 'push-axis', x1: X(0), y1: FY(0), x2: right, y2: FY(0) }),
+        svgEl('text', { class: 'psim-axis-title', x: right, y: g.bottom + 34, 'text-anchor': 'end' }, 'x (m)'),
+        svgEl('text', { class: 'psim-axis-title', x: X(0) - 34, y: midG, 'text-anchor': 'middle', transform: `rotate(-90 ${X(0) - 34} ${midG})` }, 'F (N)'),
+        // La recta del empujón hasta x = F0/k; más allá la fórmula daría F < 0 (jalar), que no ocurre.
+        svgEl('line', { class: 'push-line-ghost', x1: X(a), y1: FY(0), x2: X(view.xMax), y2: FY(F0 - k * view.xMax) }),
+        svgEl('line', { class: 'push-line', x1: X(0), y1: FY(F0), x2: X(a), y2: FY(0) }),
+        svgEl('circle', { class: 'push-limit', cx: X(a), cy: FY(0), r: 3.5 }),
+        svgEl('text', { class: 'push-note', x: X(a) + 6, y: FY(0) - 6 }, 'F = 0'),
+      ];
+      if (scale >= 60) {
+        nodes.push(svgEl('text', { class: 'push-note', x: right, y: FY(0) + 13, 'text-anchor': 'end' }, 'no puede jalar'));
+      }
+      el.scene.replaceChildren(...nodes);
+
+      // Radar.
+      const rx = X(xRadar);
+      const boxW = 64;
+      const boxH = 20;
+      const boxY = Y(1.15) - boxH;
+      setAttrs(el.radarPole, { x1: rx, y1: yBase, x2: rx, y2: boxY + boxH });
+      setAttrs(el.radarBox, { x: Math.min(rx - boxW / 2, right - boxW), y: boxY, width: boxW, height: boxH });
+      setAttrs(el.radarText, { x: Math.min(rx, right - boxW / 2), y: boxY + 14 });
+      el.readout.setAttribute('x', String(pad.l));
+      el.readout.setAttribute('y', String(pad.t + 2));
+    }
+
+    /** Dónde se soltó el carrito en cada intento: rayas en la gráfica, verdes si acertó. */
+    #drawGhosts() {
+      const { X } = this.#stage;
+      const FY = this.#FY;
+      const nodes: SVGElement[] = [];
+      for (const a of this.attempts.slice(-MAX_GHOSTS)) {
+        const o = a.outcome;
+        const x = X(o.release);
+        nodes.push(svgEl('line', { class: `push-relmark ${o.hit ? 'is-hit' : 'is-miss'}`, x1: x, y1: FY(0), x2: x, y2: FY(forceAt(o.release, this.config)) - 10 }));
+        if (!o.hit) nodes.push(svgEl('text', { class: 'chal-miss-mark', x, y: FY(forceAt(o.release, this.config)) - 12 }, '✕'));
+      }
+      this.#el.ghosts.replaceChildren(...nodes);
+    }
+  }
+
+  if (!customElements.get('push-challenge')) customElements.define('push-challenge', PushChallenge);
+</script>

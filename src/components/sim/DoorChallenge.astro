@@ -1,0 +1,502 @@
+---
+/**
+ * DoorChallenge — reto "La puerta pesada" (semana 2): torque τ = r F sen θ.
+ *
+ * Puerta vista desde arriba con un cierrapuertas que exige un torque mínimo τ₀.
+ * La incógnita es la fuerza mínima para abrirla empujando a una distancia r de la
+ * bisagra con un ángulo θ respecto a la puerta. Reglas en ./door.ts.
+ *
+ *   import DoorChallenge from '@/components/sim/DoorChallenge.astro';
+ *   <DoorChallenge title="Reto · La puerta pesada" r={0.75} angle={55} tau0={21} gentle={0.02} />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { DoorConfig } from './door';
+import { formatAngle, formatNumber } from './format';
+
+interface Props {
+  title: string;
+  /** Distancia de la bisagra al punto de empuje (m). */
+  r: number;
+  /** Ángulo entre la fuerza y la puerta (grados). */
+  angle: number;
+  /** Torque mínimo del cierrapuertas (N·m). */
+  tau0: number;
+  /** Exceso relativo máximo para que se abra suavemente (p. ej. 0,02 = 2 %). */
+  gentle?: number;
+  /** Ancho de la puerta (m). */
+  width?: number;
+  successText?: string;
+}
+
+const { title, r, angle, tau0, gentle = 0.02, width = 0.9, successText = '¡Acertaste!' } = Astro.props;
+
+if (!(r > 0 && r <= width)) throw new Error(`DoorChallenge "${title}": r debe estar entre 0 y el ancho de la puerta.`);
+
+const config: DoorConfig = { r, angle, tau0, gentle, width };
+
+const inputs: ChallengeInput[] = [
+  { key: 'force', label: 'Fuerza mínima, <i>F</i>', symbol: 'F', name: 'la fuerza', unit: 'N', min: 0.1, max: 500 },
+];
+
+const givens = [
+  `r = ${formatNumber(r)} m`,
+  `θ = ${formatAngle(angle)}° (entre F y la puerta)`,
+  `τ₀ = ${formatNumber(tau0, 1)} N·m`,
+  `suave: hasta ${formatNumber(100 * gentle, 0)} % más que τ₀`,
+];
+---
+
+<ChallengeFrame
+  tag="door-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro="Calcula la fuerza mínima, escríbela y empuja."
+  successText={successText}
+  actionLabel="🚪 Empujar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: puerta vista desde arriba y medidor de torque`} focusable="false">
+    <svg class="dchal-scene">
+      <g class="dchal-room"></g>
+      <line class="dchal-arm"></line>
+      <g class="dchal-door"></g>
+      <g class="dchal-labels"></g>
+      <text class="dchal-status"></text>
+    </svg>
+    <svg class="dchal-gauge">
+      <rect class="dchal-panel"></rect>
+      <text class="dchal-readout" x="10" y="16"></text>
+      <g class="dchal-scale"></g>
+      <g class="dchal-marks"></g>
+      <g class="dchal-needle">
+        <line></line>
+        <polygon></polygon>
+      </g>
+    </svg>
+  </svg>
+</ChallengeFrame>
+
+<style is:global>
+  door-challenge .dchal-wall { fill: var(--sl-color-gray-5); stroke: var(--sl-color-gray-4); stroke-width: 1; }
+  door-challenge .dchal-swing { fill: none; stroke: var(--sl-color-gray-5); stroke-width: 1; stroke-dasharray: 4 4; }
+  door-challenge .dchal-leaf { fill: var(--sl-color-orange-low); stroke: var(--sl-color-orange); stroke-width: 1.5; }
+  door-challenge .dchal-handle { fill: var(--sl-color-gray-2); }
+  door-challenge .dchal-hinge { fill: var(--sl-color-gray-2); stroke: var(--sl-color-bg); stroke-width: 1.5; }
+  door-challenge .dchal-closer { fill: var(--sl-color-gray-4); }
+  door-challenge .dchal-arm { stroke: var(--sl-color-gray-3); stroke-width: 3; stroke-linecap: round; }
+  door-challenge .dchal-stop { fill: var(--sl-color-gray-3); }
+  door-challenge .dchal-text { fill: var(--sl-color-gray-3); font-size: 11px; }
+  door-challenge .dchal-vec line { stroke-width: 2.5; stroke-linecap: round; }
+  door-challenge .dchal-vec.is-r line { stroke: var(--sl-color-blue); }
+  door-challenge .dchal-vec.is-r polygon { fill: var(--sl-color-blue); }
+  door-challenge .dchal-vec.is-f line { stroke: var(--sl-color-red); }
+  door-challenge .dchal-vec.is-f polygon { fill: var(--sl-color-red); }
+  door-challenge .dchal-vec.is-f.is-unknown { opacity: 0.35; }
+  door-challenge .dchal-label { font-size: 12px; font-style: italic; }
+  door-challenge .dchal-label.is-r { fill: var(--sl-color-blue); }
+  door-challenge .dchal-label.is-f { fill: var(--sl-color-red); }
+  door-challenge .dchal-label.is-perp { fill: var(--sl-color-gray-2); }
+  door-challenge .dchal-label tspan.sub { font-size: 9px; font-style: normal; }
+  door-challenge .dchal-action { stroke: var(--sl-color-gray-3); stroke-width: 1; stroke-dasharray: 2 3; }
+  door-challenge .dchal-perp { stroke: var(--sl-color-gray-2); stroke-width: 1.2; stroke-dasharray: 5 3; }
+  door-challenge .dchal-arc { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 1.2; }
+  door-challenge .dchal-point { fill: var(--sl-color-white); }
+  door-challenge .dchal-box { font-size: 18px; text-anchor: middle; }
+  door-challenge .dchal-status { font-size: 13px; font-weight: 700; text-anchor: middle; }
+  door-challenge .dchal-status.is-stuck { fill: var(--sl-color-red-high); }
+  door-challenge .dchal-status.is-slam { fill: var(--sl-color-orange); font-size: 16px; }
+  door-challenge .dchal-status.is-smooth { fill: var(--sl-color-green-high); }
+  door-challenge .dchal-panel { fill: none; stroke: var(--sl-color-gray-5); stroke-width: 1; }
+  door-challenge .dchal-readout { fill: var(--sl-color-gray-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+  door-challenge .dchal-zone-stuck { fill: var(--sl-color-gray-5); }
+  door-challenge .dchal-zone-smooth { fill: var(--sl-color-green); }
+  door-challenge .dchal-zone-slam { fill: var(--sl-color-orange-low); stroke: var(--sl-color-orange); stroke-width: 1; }
+  door-challenge .dchal-zone-text { fill: var(--sl-color-gray-2); font-size: 11px; text-anchor: middle; }
+  door-challenge .dchal-tick { stroke: var(--sl-color-gray-3); stroke-width: 1; }
+  door-challenge .dchal-needle line { stroke: var(--sl-color-white); stroke-width: 2; }
+  door-challenge .dchal-needle polygon { fill: var(--sl-color-white); }
+  door-challenge .chal-miss-mark.dchal-small { font-size: 12px; }
+</style>
+
+<script>
+  import { ChallengeBase, type Attempt, type Values } from './challenge-base';
+  import { evaluateDoor, torque, type DoorConfig, type DoorOutcome } from './door';
+  import { formatNumber } from './format';
+  import { Stage, setArrow, setAttrs, show, svgEl } from './stage';
+
+  const GAP = 8;
+  const GAUGE_H = 84;
+  const DEG = Math.PI / 180;
+  /** Largo de la flecha de fuerza por newton (m/N) y largo máximo (m). */
+  const ARROW_PER_N = 0.012;
+  const ARROW_MAX = 0.75;
+  /** Ángulo y radio del tope de la puerta en la pared (grados, m). */
+  const STOP_ANGLE = 100;
+  const STOP_R = 0.72;
+  /** Ángulo al que llega la puerta: abierta con suavidad o detenida por el tope. */
+  const OPEN_ANGLE = 80;
+  const SLAM_ANGLE = 96;
+  /** Región visible relativa a la bisagra (m). */
+  const VIEW = { x0: -0.5, x1: 1.25, y0: -0.62, y1: 1.0 };
+  /** Fracción de τ₀ que abarca el medidor. */
+  const GAUGE_MAX = 1.5;
+
+  function arrow(cls: string): SVGGElement {
+    const g = svgEl('g', { class: cls });
+    g.append(svgEl('line', {}), svgEl('polygon', {}));
+    return g;
+  }
+
+  const easeInOut = (u: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, u)));
+
+  /** Ángulo final de la puerta según el resultado. */
+  function finalAngle(o: DoorOutcome): number {
+    return o.result === 'stuck' ? 0 : o.result === 'smooth' ? OPEN_ANGLE : SLAM_ANGLE;
+  }
+
+  class DoorChallenge extends ChallengeBase<DoorConfig, DoorOutcome> {
+    #stage = new Stage();
+    #el!: {
+      svg: SVGSVGElement;
+      scene: SVGSVGElement;
+      room: SVGGElement;
+      arm: SVGLineElement;
+      door: SVGGElement;
+      labels: SVGGElement;
+      status: SVGTextElement;
+      gauge: SVGSVGElement;
+      readout: SVGTextElement;
+      scale: SVGGElement;
+      marks: SVGGElement;
+      needle: SVGGElement;
+    };
+    /** Desplazamiento vertical del mundo: la bisagra está en (0, Y0) para el Stage. */
+    #y0 = 0;
+    /** Medidor: extremos de la barra (px) y su fila. */
+    #g = { x0: 0, x1: 1, top: 40 };
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      this.#el = {
+        svg: q('.psim-svg'),
+        scene: q('.dchal-scene'),
+        room: q('.dchal-room'),
+        arm: q('.dchal-arm'),
+        door: q('.dchal-door'),
+        labels: q('.dchal-labels'),
+        status: q('.dchal-status'),
+        gauge: q('.dchal-gauge'),
+        readout: q('.dchal-readout'),
+        scale: q('.dchal-scale'),
+        marks: q('.dchal-marks'),
+        needle: q('.dchal-needle'),
+      };
+      Object.assign(this.#stage.pad, { l: 8, r: 8, t: 8, b: 8 });
+    }
+
+    /** Punto relativo a la bisagra (m) → px. */
+    #P(x: number, y: number) {
+      return { x: this.#stage.X(x), y: this.#stage.Y(y + this.#y0) };
+    }
+
+    // ── Distribución ──────────────────────────────────────────────────
+
+    protected layout(w: number) {
+      const el = this.#el;
+      const sceneH = w >= 560 ? 320 : 270;
+      const H = sceneH + GAP + GAUGE_H;
+      setAttrs(el.svg, { viewBox: `0 0 ${w} ${H}`, width: w, height: H });
+
+      // Escena 1:1, centrada.
+      const stage = this.#stage;
+      const plotW = w - stage.pad.l - stage.pad.r;
+      const plotH = sceneH - stage.pad.t - stage.pad.b;
+      const s = Math.min(plotW / (VIEW.x1 - VIEW.x0), plotH / (VIEW.y1 - VIEW.y0));
+      const xc = (VIEW.x0 + VIEW.x1) / 2;
+      const yHi = plotH / s;
+      this.#y0 = yHi / 2 - (VIEW.y0 + VIEW.y1) / 2;
+      stage.fit(el.scene, w, sceneH, xc - plotW / (2 * s), xc + plotW / (2 * s), yHi);
+      setAttrs(el.scene, { x: 0, y: 0 });
+      this.#drawRoom();
+
+      setAttrs(el.gauge, { x: 0, y: sceneH + GAP, width: w, height: GAUGE_H, viewBox: `0 0 ${w} ${GAUGE_H}` });
+      setAttrs(el.gauge.querySelector('.dchal-panel')!, { x: 0.5, y: 0.5, width: w - 1, height: GAUGE_H - 1, rx: 8 });
+      this.#g = { x0: 14, x1: w - 30, top: 38 };
+      this.#drawScale();
+      this.#drawMarks();
+      this.#showRest();
+    }
+
+    #drawRoom() {
+      const { config: cfg } = this;
+      const s = this.#stage.scale;
+      const P = (x: number, y: number) => this.#P(x, y);
+      const wallT = 0.12;
+      const left = P(-3, wallT / 2);
+      const jambL = P(-0.012, -wallT / 2);
+      const jambR = P(cfg.width + 0.012, wallT / 2);
+      const right = P(cfg.width + 3, -wallT / 2);
+      const hinge = P(0, 0);
+      const stop = P(STOP_R * Math.cos(STOP_ANGLE * DEG), STOP_R * Math.sin(STOP_ANGLE * DEG));
+      const closer = P(0.03, 0.125);
+      const swing = cfg.width * s;
+      const swingEnd = P(cfg.width * Math.cos(SLAM_ANGLE * DEG), cfg.width * Math.sin(SLAM_ANGLE * DEG));
+      const room = P(VIEW.x1 - 0.02, VIEW.y1 - 0.08);
+      const hall = P(VIEW.x0 + 0.03, VIEW.y0 + 0.05);
+      this.#el.room.replaceChildren(
+        svgEl('rect', { class: 'dchal-wall', x: left.x, y: left.y, width: jambL.x - left.x, height: jambL.y - left.y }),
+        svgEl('rect', { class: 'dchal-wall', x: jambR.x, y: jambR.y, width: right.x - jambR.x, height: right.y - jambR.y }),
+        svgEl('path', {
+          class: 'dchal-swing',
+          d: `M${hinge.x + swing} ${hinge.y}A${swing} ${swing} 0 0 0 ${swingEnd.x} ${swingEnd.y}`,
+        }),
+        svgEl('circle', { class: 'dchal-stop', cx: stop.x, cy: stop.y, r: Math.max(3, 0.025 * s) }),
+        svgEl('text', { class: 'dchal-text', x: stop.x - 8, y: stop.y + 4, 'text-anchor': 'end' }, 'tope'),
+        svgEl('rect', { class: 'dchal-closer', x: closer.x, y: closer.y, width: 0.18 * s, height: 0.045 * s, rx: 2 }),
+        svgEl('text', { class: 'dchal-text', x: room.x, y: room.y, 'text-anchor': 'end' }, 'laboratorio'),
+        svgEl('text', { class: 'dchal-text', x: hall.x, y: hall.y }, 'pasillo (vista desde arriba)'),
+        svgEl('text', { class: 'dchal-text', x: hinge.x - 6, y: hinge.y + 0.06 * s + 14, 'text-anchor': 'end' }, 'bisagra'),
+      );
+    }
+
+    // ── Puerta ────────────────────────────────────────────────────────
+
+    /** Dibuja la puerta abierta un ángulo `phi` (grados) con la fuerza `force` aplicada (o null si falta). */
+    #drawDoor(phi: number, force: number | null, showForce = true) {
+      const cfg = this.config;
+      const s = this.#stage.scale;
+      const hinge = this.#P(0, 0);
+      const t = 0.045 * s;
+      const W = cfg.width * s;
+      const rx = cfg.r * s;
+      const th = cfg.angle * DEG;
+      const nodes: SVGElement[] = [];
+      // Los textos van fuera del grupo que gira, para que queden derechos.
+      const labels: SVGElement[] = [];
+      const c = Math.cos(phi * DEG);
+      const sn = Math.sin(phi * DEG);
+      /** Punto del marco de la puerta (px, y hacia el pasillo) → escena. */
+      const toScene = (x: number, y: number) => ({ x: hinge.x + x * c + y * sn, y: hinge.y - x * sn + y * c });
+      const label = (cls: string, x: number, y: number, text: string) => {
+        const p = toScene(x, y);
+        const el = svgEl('text', { class: cls, x: p.x, y: p.y + 4, 'text-anchor': 'middle' }, text);
+        labels.push(el);
+        return el;
+      };
+
+      // Brazo de palanca r⊥ y línea de acción (en el marco de la puerta, y hacia abajo = pasillo).
+      const qx = rx * Math.sin(th) ** 2;
+      const qy = rx * Math.sin(th) * Math.cos(th);
+      const head = { x: rx, y: t / 2 };
+      const back = { x: -Math.cos(th), y: Math.sin(th) };
+      if (showForce) {
+        nodes.push(
+          svgEl('line', { class: 'dchal-action', x1: head.x, y1: head.y, x2: qx + 14 * back.x, y2: qy + 14 * back.y }),
+          svgEl('line', { class: 'dchal-perp', x1: 0, y1: 0, x2: qx, y2: qy }),
+        );
+        // Etiqueta al lado del segmento r⊥, por fuera del triángulo bisagra–punto–pie.
+        const perp = label('dchal-label is-perp', qx / 2 - 12 * Math.cos(th), qy / 2 + 12 * Math.sin(th), '');
+        perp.append(svgEl('tspan', {}, 'r'), svgEl('tspan', { class: 'sub', dy: 3 }, '⊥'));
+      }
+
+      nodes.push(
+        svgEl('rect', { class: 'dchal-leaf', x: 0, y: -t / 2, width: W, height: t, rx: 2 }),
+        svgEl('rect', { class: 'dchal-handle', x: W - 0.13 * s, y: t / 2, width: 0.08 * s, height: 3.5, rx: 1.5 }),
+        svgEl('rect', { class: 'dchal-handle', x: W - 0.13 * s, y: -t / 2 - 3.5, width: 0.08 * s, height: 3.5, rx: 1.5 }),
+      );
+
+      // Vector r⃗: de la bisagra al punto donde se empuja.
+      const gr = arrow('dchal-vec is-r');
+      setArrow(gr, 0, 0, rx, 0);
+      nodes.push(gr);
+      label('dchal-label is-r', rx * 0.6, -t / 2 - 10, 'r');
+
+      if (showForce) {
+        // Fuerza: termina en la cara de la puerta, formando θ con ella.
+        const len = Math.min(ARROW_MAX, ARROW_PER_N * (force ?? 34)) * s;
+        const tail = { x: head.x + len * back.x, y: head.y + len * back.y };
+        const gf = arrow(`dchal-vec is-f${force === null ? ' is-unknown' : ''}`);
+        setArrow(gf, tail.x, tail.y, head.x, head.y);
+        const R = 24;
+        const a = { x: head.x - R, y: head.y };
+        const b = { x: head.x + R * back.x, y: head.y + R * back.y };
+        nodes.push(gf, svgEl('path', { class: 'dchal-arc', d: `M${a.x} ${a.y}A${R} ${R} 0 0 0 ${b.x} ${b.y}` }));
+        label('dchal-label is-perp', head.x - (R + 10) * Math.cos(th / 2), head.y + (R + 10) * Math.sin(th / 2), 'θ');
+        label('dchal-label is-f', (tail.x + head.x) / 2 + 13 * Math.sin(th), (tail.y + head.y) / 2 + 13 * Math.cos(th), 'F');
+        label('dchal-box', tail.x + 20 * back.x, tail.y + 20 * back.y, '📦');
+      }
+      nodes.push(
+        svgEl('circle', { class: 'dchal-point', cx: head.x, cy: 0, r: 2.5 }),
+        svgEl('circle', { class: 'dchal-hinge', cx: 0, cy: 0, r: 4.5 }),
+      );
+      const door = this.#el.door;
+      door.setAttribute('transform', `translate(${hinge.x} ${hinge.y}) rotate(${-phi})`);
+      door.replaceChildren(...nodes);
+      this.#el.labels.replaceChildren(...labels);
+
+      // Brazo del cierrapuertas: del cuerpo fijo a un punto de la puerta.
+      const rad = phi * DEG;
+      const ax = 0.3;
+      const ay = 0.03;
+      const end = this.#P(ax * Math.cos(rad) - ay * Math.sin(rad), ax * Math.sin(rad) + ay * Math.cos(rad));
+      const body = this.#P(0.19, 0.105);
+      setAttrs(this.#el.arm, { x1: body.x, y1: body.y, x2: end.x, y2: end.y });
+    }
+
+    #setStatus(o: DoorOutcome | null) {
+      const st = this.#el.status;
+      if (!o) {
+        show(st, false);
+        return;
+      }
+      show(st, true);
+      st.setAttribute('class', `dchal-status is-${o.result}`);
+      const cfg = this.config;
+      // ¡PUM! junto al tope; los otros letreros, en la zona libre a la derecha de la puerta.
+      const pos =
+        o.result === 'slam'
+          ? this.#P(STOP_R * Math.cos(STOP_ANGLE * DEG) - 0.2, STOP_R * Math.sin(STOP_ANGLE * DEG) + 0.18)
+          : this.#P(cfg.width, 0.45);
+      setAttrs(st, { x: pos.x, y: pos.y });
+      st.textContent = o.result === 'slam' ? '¡PUM!' : o.result === 'stuck' ? 'no se mueve' : 'se abre suave';
+    }
+
+    // ── Medidor de torque ─────────────────────────────────────────────
+
+    #gx(tau: number) {
+      const { x0, x1 } = this.#g;
+      const max = GAUGE_MAX * this.config.tau0;
+      return x0 + (Math.min(Math.max(tau, 0), max) / max) * (x1 - x0);
+    }
+
+    #drawScale() {
+      const { tau0, gentle } = this.config;
+      const { x0, x1, top } = this.#g;
+      const h = 12;
+      const g = this.#gx.bind(this);
+      const nodes: SVGElement[] = [
+        svgEl('rect', { class: 'dchal-zone-stuck', x: x0, y: top, width: g(tau0) - x0, height: h }),
+        svgEl('rect', { class: 'dchal-zone-slam', x: g(tau0 * (1 + gentle)), y: top + 0.5, width: x1 - g(tau0 * (1 + gentle)), height: h - 1 }),
+        svgEl('rect', { class: 'dchal-zone-smooth', x: g(tau0), y: top - 3, width: Math.max(3, g(tau0 * (1 + gentle)) - g(tau0)), height: h + 6 }),
+        svgEl('text', { class: 'dchal-zone-text', x: (x0 + g(tau0)) / 2, y: top - 5 }, 'no se mueve'),
+        svgEl('text', { class: 'dchal-zone-text', x: (g(tau0 * (1 + gentle)) + x1) / 2, y: top - 5 }, 'portazo'),
+        svgEl('text', { class: 'dchal-zone-text', x: g(tau0), y: top + h + 26 }, `τ₀ = ${formatNumber(tau0, 1)}`),
+      ];
+      const step = tau0 * GAUGE_MAX > 40 ? 10 : 5;
+      for (let v = 0; v <= tau0 * GAUGE_MAX + 1e-9; v += step) {
+        const x = g(v);
+        // Sin marcas que choquen con el rótulo de τ₀.
+        if (Math.abs(x - g(tau0)) < 38) continue;
+        nodes.push(
+          svgEl('line', { class: 'dchal-tick', x1: x, y1: top + h, x2: x, y2: top + h + 4 }),
+          svgEl('text', { class: 'dchal-zone-text', x, y: top + h + 26 }, formatNumber(v, 0)),
+        );
+      }
+      nodes.push(svgEl('text', { class: 'dchal-zone-text', x: x1 + 14, y: top + h + 26 }, 'N·m'));
+      this.#el.scale.replaceChildren(...nodes);
+    }
+
+    #drawMarks() {
+      const { top } = this.#g;
+      const y = top + 12 + 11;
+      const nodes = this.attempts.map((a) =>
+        a.outcome.hit
+          ? svgEl('circle', { class: 'chal-hit-mark', cx: this.#gx(a.outcome.tau), cy: y - 3, r: 3.5 })
+          : svgEl('text', { class: 'chal-miss-mark dchal-small', x: this.#gx(a.outcome.tau), y: y + 2 }, '✕'),
+      );
+      this.#el.marks.replaceChildren(...nodes);
+    }
+
+    #setNeedle(tau: number | null) {
+      const needle = this.#el.needle;
+      if (tau === null) {
+        show(needle, false);
+        return;
+      }
+      show(needle, true);
+      const x = this.#gx(tau);
+      const { top } = this.#g;
+      setAttrs(needle.querySelector('line')!, { x1: x, y1: top - 4, x2: x, y2: top + 16 });
+      needle.querySelector('polygon')!.setAttribute('points', `${x - 5},${top - 10} ${x + 5},${top - 10} ${x},${top - 3}`);
+    }
+
+    #setReadout(tau: number | null) {
+      this.#el.readout.textContent = tau === null ? 'Torque aplicado: τ = r F sen θ' : `Torque aplicado: τ = r F sen θ = ${formatNumber(tau)} N·m`;
+    }
+
+    /** Estado en reposo: el último intento (si sigue escrito) o la vista previa de la fuerza escrita. */
+    #showRest(typed?: number) {
+      const last = this.attempts.at(-1);
+      if (last && (typed === undefined || typed === last.values.force)) {
+        const o = last.outcome;
+        this.#drawDoor(finalAngle(o), last.values.force, o.result !== 'slam');
+        this.#setNeedle(o.tau);
+        this.#setReadout(o.tau);
+        this.#setStatus(o);
+        return;
+      }
+      this.#drawDoor(0, typed ?? null);
+      this.#setNeedle(null);
+      this.#setReadout(null);
+      this.#setStatus(null);
+    }
+
+    // ── Ganchos ───────────────────────────────────────────────────────
+
+    protected evaluate(values: Values): DoorOutcome {
+      return evaluateDoor(values.force, this.config);
+    }
+
+    protected preview(values: Partial<Values>) {
+      this.#showRest(values.force);
+    }
+
+    protected play(values: Values, o: DoorOutcome, done: () => void) {
+      const F = values.force;
+      const tau = torque(F, this.config);
+      const rise = 0.6;
+      this.#setStatus(null);
+      let duration: number;
+      let phiAt: (t: number) => number;
+      if (o.result === 'stuck') {
+        duration = rise + 0.8;
+        phiAt = (t) => (t < rise ? 0 : 0.7 * Math.sin(2 * Math.PI * 6 * (t - rise)) * (1 - (t - rise) / 0.8));
+      } else if (o.result === 'smooth') {
+        duration = rise + 2.2;
+        phiAt = (t) => OPEN_ANGLE * easeInOut((t - rise) / 2.2);
+      } else {
+        // Cuanto mayor el exceso de torque, más rápido llega al tope; luego rebota.
+        const tHit = Math.max(0.22, 0.55 * Math.sqrt(0.03 / Math.max(o.excess, 0.03)));
+        duration = rise + tHit + 0.6;
+        phiAt = (t) => {
+          const u = t - rise;
+          if (u <= 0) return 0;
+          if (u < tHit) return SLAM_ANGLE * (u / tHit) ** 2;
+          const b = u - tHit;
+          return SLAM_ANGLE - 9 * Math.abs(Math.sin(Math.PI * b / 0.3)) * Math.exp(-4 * b);
+        };
+      }
+      this.runTimeline(
+        duration,
+        (t) => {
+          const k = Math.min(1, t / rise);
+          this.#setNeedle(tau * easeInOut(k));
+          this.#setReadout(tau * easeInOut(k));
+          const phi = phiAt(t);
+          // La mano deja de empujar cuando la puerta sale disparada.
+          this.#drawDoor(phi, F, !(o.result === 'slam' && phi > 25));
+          if (o.result === 'slam' && t > rise + 0.2 && phi > SLAM_ANGLE - 10) this.#setStatus(o);
+        },
+        done,
+      );
+    }
+
+    protected afterAttempt(_attempt: Attempt<DoorOutcome>) {
+      this.#drawMarks();
+      this.#showRest();
+    }
+  }
+
+  if (!customElements.get('door-challenge')) customElements.define('door-challenge', DoorChallenge);
+</script>

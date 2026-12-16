@@ -5,6 +5,7 @@ keywords: ["momento angular", "momentum angular", "trabajo rotacional", "potenci
 draft: false
 ---
 import { Aside } from '@astrojs/starlight/components';
+import CarouselChallenge from '@/components/sim/CarouselChallenge.astro';
 
 <Aside type="note" icon="pencil" title="Ejercicio 1 — 🎯 El motor de la bomba">
 Un motor eléctrico ejerce una torca constante de $$30\,\mathrm{N}\cdot\mathrm{m}$$ sobre el eje de una bomba.
@@ -130,7 +131,7 @@ La única fuerza significativa es la gravitacional solar, que es **central**: ap
 </Aside>
 
 <Aside type="note" icon="pencil" title="Ejercicio 4 — 🏒 El disco que aterriza sobre otro">
-Un disco de acero gira sin fricción sobre un eje vertical con momento de inercia $$I_A = 0{,}40\,\mathrm{kg}\cdot\mathrm{m^2}$$ y velocidad angular $$15\,\mathrm{rad/s}$$. Un segundo disco idéntico, en reposo, se deja caer sobre el primero; al tocar, la fricción entre ambos hace que giran juntos.
+Un disco de acero gira sin fricción sobre un eje vertical con momento de inercia $$I_A = 0{,}40\,\mathrm{kg}\cdot\mathrm{m^2}$$ y velocidad angular $$15\,\mathrm{rad/s}$$. Un segundo disco idéntico, en reposo, se deja caer sobre el primero; al tocar, la fricción entre ambos hace que giren juntos.
 
 1. ¿Cuál es la velocidad angular final del conjunto?
 2. Verifique la conservación del momento angular.
@@ -202,7 +203,7 @@ Los músculos hicieron unos $$82\,\mathrm{J}$$ de trabajo jalando las masas cont
 
 **3. Salir de la pirueta**
 
-Al extender los brazos, $$I$$ vuelve a crecer y $$\omega$$ cae al valor original ($$I\omega$$ se conserva en cada paso). Bajar los brazos cuesta energía — $$K$$ retorna a $$57{,}5\,\mathrm{J}$$ — pero esta vez la energía **sale** del sistema: los brazos frenan masas que "quieren" seguir girando, disipándola como calor en los músculos. Por eso las piernas de los patinadores queman tanto en una rutina: cada entrada y salida de pirueta es un ciclo de trabajo muscular gobernado por $$I\omega = \text{constante}$$.
+Al extender los brazos, $$I$$ vuelve a crecer y $$\omega$$ cae al valor original ($$I\omega$$ se conserva en cada paso). Extender los brazos también cambia la energía — $$K$$ retorna a $$57{,}5\,\mathrm{J}$$ — pero esta vez la energía **sale** del sistema: los brazos frenan masas que "quieren" seguir girando, disipándola como calor en los músculos. Por eso los brazos de los patinadores trabajan tanto en una rutina: cada entrada y salida de pirueta es un ciclo de trabajo muscular gobernado por $$I\omega = \text{constante}$$.
 
 </details>
 </Aside>
@@ -241,7 +242,7 @@ Se perdió el $$80\%$$ (unos $$160\,\mathrm{J}$$): el aterrizaje sobre el carrus
 
 **3. Dos niños en sentidos contrarios**
 
-Cada uno llega con $$L = 200\,\mathrm{kg}\cdot\mathrm{m^2/s}$$, pero en **sentidos opuestos**: el momento angular total que aportan es cero. El carrusel queda en reposo, con la inercia total ($$700\,\mathrm{kg}\cdot\mathrm{m^2}$$) y cero giro — aunque toda la energía de ambos niños se disipa igual en los aterrizajes. Es la versión rotacional de dos corredores que chocan frontalmente: momentum total cero, energía en calor.
+Cada uno llega con $$L = 200\,\mathrm{kg}\cdot\mathrm{m^2/s}$$, pero en **sentidos opuestos**: el momento angular total que aportan es cero. El carrusel queda en reposo, con la inercia total ($$400 + 2(100) = 600\,\mathrm{kg}\cdot\mathrm{m^2}$$) y cero giro — aunque toda la energía de ambos niños se disipa igual en los aterrizajes. Es la versión rotacional de dos corredores que chocan frontalmente: momentum total cero, energía en calor.
 
 </details>
 </Aside>
@@ -296,7 +297,7 @@ Una bala de $$10\,\mathrm{g}$$ viaja horizontalmente a $$400\,\mathrm{m/s}$$ e i
 La velocidad es perpendicular al brazo (extremo de la varilla):
 
 $$
-L = m\,v\,L = (0{,}010)(400)(0{,}80) = 3{,}2\,\mathrm{kg}\cdot\mathrm{m^2/s}
+L_{\text{bala}} = m\,v\,L = (0{,}010)(400)(0{,}80) = 3{,}2\,\mathrm{kg}\cdot\mathrm{m^2/s}
 $$
 
 **2. Velocidad angular final**
@@ -306,7 +307,7 @@ El eje no ejerce torca respecto a sí mismo, así que el momento angular se cons
 $$
 I_f = 0{,}2624\,\mathrm{kg}\cdot\mathrm{m^2}
 \quad\Rightarrow\quad
-\omega_f = \frac{L}{I_f} = \frac{3{,}2}{0{,}2624} \approx 12{,}2\,\mathrm{rad/s}
+\omega_f = \frac{L_{\text{bala}}}{I_f} = \frac{3{,}2}{0{,}2624} \approx 12{,}2\,\mathrm{rad/s}
 $$
 
 **3. Balance de energía**
@@ -318,6 +319,73 @@ K_f = \frac{1}{2}I_f\,\omega_f^2 = \frac{1}{2}(0{,}2624)(12{,}2)^2 \approx 19{,}
 $$
 
 Sobrevive apenas $$19{,}5/800 \approx 2{,}4\%$$: el $$98\%$$ se disipa deformando la madera y el plomo. No es sorpresa: incrustar la bala es un choque **perfectamente inelástico** — la versión rotacional de la bala que se aloja en un bloque de la semana 11. En ambos mundos la misma regla de oro: el momentum (lineal o angular) se conserva en el choque; la energía cinética solo se conserva si el choque es elástico, y este no lo es. Con esto, el diccionario traslación–rotación queda completo hasta su última entrada.
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 9 — 🎠 Reto: subirse al carrusel">
+Un carrusel de parque, que puede modelarse como un disco uniforme de $$M = 180\,\mathrm{kg}$$ y radio $$R = 1{,}5\,\mathrm{m}$$, gira sin fricción a $$\omega_0 = 0{,}20\,\mathrm{rad/s}$$. Una niña de $$m = 32\,\mathrm{kg}$$ corre en línea recta, tangente al borde y en el mismo sentido en que este se mueve, y salta al borde, donde se queda.
+
+¿Con qué rapidez $$v$$ debe correr para que el carrusel quede girando al **triple** de rápido, $$\omega_f = 0{,}60\,\mathrm{rad/s}$$? Trate a la niña como una partícula.
+
+Calcule su respuesta y compruébela en el simulador. El tacómetro del carrusel distingue diferencias del $$2\%$$: cuenta como acierto que el carrusel quede girando entre $$0{,}588$$ y $$0{,}612\,\mathrm{rad/s}$$.
+
+<CarouselChallenge title="Reto · Subirse al carrusel" M={180} R={1.5} m={32} omega0={0.2} omegaTarget={0.6} />
+
+<details>
+<summary>Ver solución</summary>
+
+**Momento angular de la niña antes del salto**
+
+Corre en línea recta, tangente al borde: su distancia perpendicular al eje es $$R$$ durante toda la carrera, así que su momento angular respecto al eje es constante y vale $$L_{\text{niña}} = m\,v\,R$$. (Una partícula en línea recta también tiene momento angular respecto a un punto fuera de su trayectoria.)
+
+**Conservación del momento angular**
+
+El eje no tiene fricción y los pesos y normales son verticales, paralelos al eje: no hay torca externa respecto al eje vertical. Durante el salto, el momento angular del sistema carrusel–niña se conserva:
+
+$$
+I\,\omega_0 + m\,v\,R = \left(I + mR^2\right)\omega_f
+$$
+
+Los momentos de inercia son:
+
+$$
+I = \frac{1}{2}MR^2 = \frac{1}{2}(180)(1{,}5)^2 = 202{,}5\,\mathrm{kg}\cdot\mathrm{m^2}
+\qquad
+mR^2 = (32)(1{,}5)^2 = 72\,\mathrm{kg}\cdot\mathrm{m^2}
+$$
+
+Antes y después:
+
+$$
+L_0 = I\,\omega_0 = (202{,}5)(0{,}20) = 40{,}5\,\mathrm{kg}\cdot\mathrm{m^2/s}
+\qquad
+L_f = (202{,}5 + 72)(0{,}60) = 164{,}7\,\mathrm{kg}\cdot\mathrm{m^2/s}
+$$
+
+La niña debe aportar la diferencia:
+
+$$
+v = \frac{L_f - L_0}{m\,R} = \frac{164{,}7 - 40{,}5}{(32)(1{,}5)} = \frac{124{,}2}{48} \approx 2{,}59\,\mathrm{m/s}
+$$
+
+La niña debe correr a **$$2{,}59\,\mathrm{m/s}$$** (unos $$9{,}3\,\mathrm{km/h}$$). En el simulador, la barra de $$L$$ muestra cómo el total se conserva: antes del salto, $$40{,}5$$ del carrusel más $$124{,}2$$ de la niña; después, $$(202{,}5)(0{,}60) = 121{,}5$$ del carrusel más $$(72)(0{,}60) = 43{,}2$$ de la niña.
+
+**Errores típicos**
+
+- Olvidar el giro inicial del carrusel ($$m\,v\,R = L_f$$) da $$v \approx 3{,}43\,\mathrm{m/s}$$, y el carrusel termina un $$25\%$$ más rápido de lo pedido.
+- Olvidar que la niña también gira al final ($$I_f = I$$) da $$v \approx 1{,}69\,\mathrm{m/s}$$: se queda en $$0{,}44\,\mathrm{rad/s}$$.
+- Usar $$I = MR^2$$ (un aro) para el disco da $$v \approx 4{,}3\,\mathrm{m/s}$$.
+
+**¿Y la energía?**
+
+$$
+K_i = \frac{1}{2}(202{,}5)(0{,}20)^2 + \frac{1}{2}(32)(2{,}59)^2 \approx 4{,}1 + 107 \approx 111\,\mathrm{J}
+\qquad
+K_f = \frac{1}{2}(274{,}5)(0{,}60)^2 \approx 49{,}4\,\mathrm{J}
+$$
+
+Se pierde más de la mitad, unos $$62\,\mathrm{J}$$: como en el Ejercicio 6, subirse al carrusel es un choque perfectamente inelástico rotacional. La niña llega a $$2{,}59\,\mathrm{m/s}$$ y queda moviéndose con el borde a $$\omega_f R = 0{,}90\,\mathrm{m/s}$$; la diferencia se disipa en el aterrizaje.
 
 </details>
 </Aside>

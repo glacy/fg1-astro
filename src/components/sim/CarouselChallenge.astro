@@ -1,0 +1,433 @@
+---
+/**
+ * CarouselChallenge — reto de momento angular (semana 16): un carrusel ya gira con ω₀;
+ * una niña corre tangente al borde y salta a él. Hay que calcular con qué rapidez debe
+ * correr para que el conjunto quede girando con la velocidad angular pedida.
+ * Vista desde arriba, a escala; lecturas de ω y del momento angular (que se conserva).
+ *
+ * Reglas en ./carousel.ts; marcado y lógica comunes en ChallengeFrame.astro y
+ * ./challenge-base.ts (ver README.md).
+ *
+ *   import CarouselChallenge from '@/components/sim/CarouselChallenge.astro';
+ *   <CarouselChallenge title="Reto · Subirse al carrusel" M={180} R={1.5} m={32} omega0={0.2} omegaTarget={0.6} />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { CarouselConfig } from './carousel';
+import { formatNumber } from './format';
+
+interface Props {
+  title: string;
+  /** Masa (kg) y radio (m) del carrusel, un disco uniforme. */
+  M: number;
+  R: number;
+  /** Masa de la niña (kg). */
+  m: number;
+  /** Velocidad angular inicial y la que se pide al final (rad/s). */
+  omega0: number;
+  omegaTarget: number;
+  /** Tolerancia relativa en la velocidad angular final. */
+  tolerance?: number;
+  successText?: string;
+}
+
+const { title, M, R, m, omega0, omegaTarget, tolerance = 0.02, successText = '¡A girar! 🎠' } = Astro.props;
+
+const config: CarouselConfig = { M, R, m, omega0, omegaTarget, tolerance, successText };
+
+const inputs: ChallengeInput[] = [
+  { key: 'v', label: 'Rapidez de la niña, <i>v</i>', symbol: 'v', name: 'la rapidez de la niña', unit: 'm/s', min: 0.1, max: 10 },
+];
+
+const givens = [
+  `carrusel: ${formatNumber(M, 0)} kg, R = ${formatNumber(R, 1)} m`,
+  `ω₀ = ${formatNumber(omega0)} rad/s`,
+  `niña: ${formatNumber(m, 0)} kg`,
+  `objetivo: ω = ${formatNumber(omegaTarget)} rad/s ± ${formatNumber(tolerance * 100, 0)} %`,
+];
+---
+
+<ChallengeFrame
+  tag="carousel-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro="Calcula la rapidez, escríbela y haz que la niña corra y salte."
+  successText={successText}
+  actionLabel="🏃 Correr"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: escena del reto, vista desde arriba`} focusable="false">
+    <g class="psim-grid"></g>
+    <g class="crc-scenery"></g>
+    <g class="crc-disk"></g>
+    <g class="crc-kid">
+      <g class="crc-arrow"><line></line><polygon></polygon></g>
+      <text class="crc-vlabel">v</text>
+      <circle class="crc-kid-body"></circle>
+    </g>
+  </svg>
+  <div slot="panel" class="crc-panel" role="group" aria-label="Velocidad angular y momento angular">
+    <div class="crc-row" data-row="omega">
+      <span class="crc-name"><i>ω</i></span>
+      <span class="crc-track" aria-hidden="true">
+        <span class="crc-band"></span>
+        <span class="crc-fill"></span>
+        <span class="crc-ticks"></span>
+      </span>
+      <span class="crc-read">—</span>
+    </div>
+    <div class="crc-row" data-row="L">
+      <span class="crc-name"><i>L</i></span>
+      <span class="crc-track" aria-hidden="true">
+        <span class="crc-seg crc-seg--disk"></span>
+        <span class="crc-seg crc-seg--kid"></span>
+      </span>
+      <span class="crc-read">—</span>
+    </div>
+    <p class="crc-legend">
+      <span class="crc-swatch crc-swatch--disk" aria-hidden="true"></span> carrusel
+      <span class="crc-swatch crc-swatch--kid" aria-hidden="true"></span> niña
+      <span class="crc-swatch crc-swatch--band" aria-hidden="true"></span> objetivo
+    </p>
+  </div>
+</ChallengeFrame>
+
+<style is:global>
+  carousel-challenge .crc-track-line { stroke: var(--sl-color-gray-4); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  carousel-challenge .crc-spot { stroke: var(--sl-color-gray-2); stroke-width: 1.5; }
+  carousel-challenge .crc-sense { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 1.5; }
+  carousel-challenge .crc-sense-head { fill: var(--sl-color-gray-2); }
+  carousel-challenge .crc-sense-label { fill: var(--sl-color-gray-2); font-size: 13px; font-style: italic; }
+  carousel-challenge .crc-plate { fill: var(--sl-color-gray-6); stroke: var(--sl-color-gray-3); stroke-width: 2; }
+  carousel-challenge .crc-spoke { stroke: var(--sl-color-gray-4); stroke-width: 1.5; }
+  carousel-challenge .crc-seat { fill: var(--sl-color-blue-low); stroke: var(--sl-color-blue); stroke-width: 1.5; }
+  carousel-challenge .crc-seat.is-marked { fill: var(--sl-color-blue); }
+  carousel-challenge .crc-hub { fill: var(--sl-color-gray-4); stroke: var(--sl-color-gray-2); stroke-width: 1.5; }
+  carousel-challenge .crc-kid-body { fill: var(--sl-color-orange); stroke: var(--sl-color-bg); stroke-width: 1.5; }
+  carousel-challenge .crc-kid.is-unknown { opacity: 0.4; }
+  carousel-challenge .crc-arrow line { stroke: var(--sl-color-orange); stroke-width: 2.5; }
+  carousel-challenge .crc-arrow polygon { fill: var(--sl-color-orange); }
+  carousel-challenge .crc-vlabel { fill: var(--sl-color-orange-high); font-size: 13px; font-style: italic; font-weight: 600; text-anchor: middle; }
+
+  carousel-challenge .crc-panel { display: grid; gap: 0.45rem; margin-top: 0.875rem; }
+  carousel-challenge .crc-row { display: grid; grid-template-columns: 1.25rem 1fr 15rem; align-items: center; gap: 0.75rem; }
+  carousel-challenge .crc-name { color: var(--sl-color-gray-2); font-size: var(--sl-text-base); }
+  carousel-challenge .crc-track {
+    position: relative;
+    height: 0.8rem;
+    border-radius: 999px;
+    background: var(--sl-color-gray-6);
+    overflow: hidden;
+  }
+  carousel-challenge .crc-fill,
+  carousel-challenge .crc-seg {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0;
+  }
+  carousel-challenge .crc-fill { border-radius: 999px; background: var(--sl-color-gray-2); }
+  carousel-challenge .crc-band { position: absolute; top: 0; bottom: 0; z-index: 1; background: var(--sl-color-green); opacity: 0.75; }
+  carousel-challenge .crc-ticks { position: absolute; inset: 0; z-index: 2; }
+  carousel-challenge .crc-tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--sl-color-red); }
+  carousel-challenge .crc-tick.is-hit { background: var(--sl-color-green-high); }
+  carousel-challenge .crc-seg--disk { background: var(--sl-color-blue); }
+  carousel-challenge .crc-seg--kid { background: var(--sl-color-orange); }
+  carousel-challenge .crc-read { color: var(--sl-color-white); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  carousel-challenge .crc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; margin: 0; color: var(--sl-color-gray-3); font-size: var(--sl-text-xs); }
+  carousel-challenge .crc-swatch { display: inline-block; width: 0.75rem; height: 0.55rem; border-radius: 2px; }
+  carousel-challenge .crc-swatch + .crc-swatch { margin-left: 0.5rem; }
+  carousel-challenge .crc-swatch--disk { background: var(--sl-color-blue); }
+  carousel-challenge .crc-swatch--kid { background: var(--sl-color-orange); }
+  carousel-challenge .crc-swatch--band { background: var(--sl-color-green); }
+  @container (max-width: 30rem) {
+    carousel-challenge .crc-row { grid-template-columns: 1.25rem 1fr; gap: 0.25rem 0.75rem; }
+    carousel-challenge .crc-track { grid-column: 1 / -1; grid-row: 2; }
+    carousel-challenge .crc-read { text-align: left; }
+  }
+</style>
+
+<script>
+  import { ChallengeBase, type Attempt, type Values } from './challenge-base';
+  import { evaluateJump, momenta, type CarouselConfig, type JumpOutcome } from './carousel';
+  import { formatNumber } from './format';
+  import { Stage, setArrow, setAttrs, show, svgEl } from './stage';
+
+  /** Carrera: dura RUN_TIME s, pero arranca a lo sumo a RUN_MAX m del punto de salto. */
+  const RUN_TIME = 1.6;
+  const RUN_MAX = 4;
+  /** Tiempo que se muestra el carrusel girando con la niña encima (s). */
+  const AFTER = 3;
+  /** Radio dibujado de la niña (m) y largo de la flecha de velocidad (m por m/s). */
+  const KID_R = 0.2;
+  const ARROW_PER = 0.3;
+  const MAX_TICKS = 8;
+  const fmt1 = (x: number) => formatNumber(x, 1);
+
+  class CarouselChallenge extends ChallengeBase<CarouselConfig, JumpOutcome> {
+    #stage = new Stage();
+    #el!: {
+      svg: SVGSVGElement;
+      grid: SVGGElement;
+      scenery: SVGGElement;
+      disk: SVGGElement;
+      kid: SVGGElement;
+      body: SVGCircleElement;
+      arrow: SVGGElement;
+      vlabel: SVGTextElement;
+      omega: { fill: HTMLElement; band: HTMLElement; ticks: HTMLElement; read: HTMLElement };
+      L: { disk: HTMLElement; kid: HTMLElement; read: HTMLElement };
+    };
+    /** Centro del carrusel (m) en el plano del piso. */
+    #c = { x: 0, y: 0 };
+    /** Ángulo girado por el carrusel (rad, antihorario visto desde arriba). */
+    #theta = 0;
+    /** 'start': la niña espera; 'run': animando; 'final': la niña ya está en el carrusel. */
+    #pose: 'start' | 'run' | 'final' = 'start';
+    #v: number | null = null;
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      const omega = q<HTMLElement>('[data-row="omega"]');
+      const L = q<HTMLElement>('[data-row="L"]');
+      const sub = (row: HTMLElement, sel: string) => row.querySelector<HTMLElement>(sel)!;
+      this.#el = {
+        svg: q('.psim-svg'),
+        grid: q('.psim-grid'),
+        scenery: q('.crc-scenery'),
+        disk: q('.crc-disk'),
+        kid: q('.crc-kid'),
+        body: q('.crc-kid-body'),
+        arrow: q('.crc-arrow'),
+        vlabel: q('.crc-vlabel'),
+        omega: { fill: sub(omega, '.crc-fill'), band: sub(omega, '.crc-band'), ticks: sub(omega, '.crc-ticks'), read: sub(omega, '.crc-read') },
+        L: { disk: sub(L, '.crc-seg--disk'), kid: sub(L, '.crc-seg--kid'), read: sub(L, '.crc-read') },
+      };
+      const c = this.config;
+      const tol = c.tolerance * c.omegaTarget;
+      setAttrs(this.#el.omega.band, { style: `left: ${this.#pctW(c.omegaTarget - tol)}%; width: ${this.#pctW(2 * tol)}%` });
+      this.solutionNoun = 'rapidez';
+    }
+
+    /** Escalas de las barras: el doble del objetivo. */
+    #pctW(w: number) {
+      return Math.max(0, Math.min(100, (50 * w) / this.config.omegaTarget));
+    }
+
+    #pctL(L: number) {
+      const { If } = momenta(this.config, 0);
+      return Math.max(0, Math.min(100, (50 * L) / (If * this.config.omegaTarget)));
+    }
+
+    protected layout(w: number) {
+      const el = this.#el;
+      const stage = this.#stage;
+      const R = this.config.R;
+      // Vista desde arriba: el piso va de x = −(RUN_MAX + 0,6) a R + 0,6 y de y = 0 a 2R + 1,4.
+      const xLo = -(RUN_MAX + 0.6);
+      const xHi = R + 0.6;
+      const yHi = 2 * R + 1.4;
+      this.#c = { x: 0, y: R + 0.8 };
+      const plotW = w - stage.pad.l - stage.pad.r;
+      const wanted = (plotW * yHi) / (xHi - xLo) + stage.pad.t + stage.pad.b;
+      stage.fit(el.svg, w, Math.round(Math.min(440, Math.max(230, wanted))), xLo, xHi, yHi);
+      stage.drawGrid(el.grid);
+      el.body.setAttribute('r', String(Math.max(6, KID_R * stage.scale)));
+      this.#drawScenery();
+      this.#drawDisk();
+      this.#drawTicks();
+      this.#render();
+    }
+
+    protected evaluate(values: Values): JumpOutcome {
+      return evaluateJump(values.v, this.config);
+    }
+
+    protected play(values: Values, o: JumpOutcome, done: () => void) {
+      const c = this.config;
+      const v = values.v;
+      const d0 = Math.min(RUN_MAX, v * RUN_TIME);
+      const tRun = d0 / v;
+      const theta0 = this.#theta;
+      this.#pose = 'run';
+      this.#v = v;
+      this.#el.kid.classList.remove('is-unknown');
+      this.runTimeline(
+        tRun + AFTER,
+        (t) => {
+          // El primer cuadro puede llegar con t apenas negativo.
+          const tt = Math.max(0, t);
+          if (tt < tRun) {
+            this.#theta = theta0 + c.omega0 * tt;
+            // Saltito al final de la carrera.
+            const hop = Math.max(0, 1 - (tRun - tt) / 0.25);
+            this.#placeRunner(-d0 + v * tt, v, 1 + 0.35 * Math.sin(Math.PI * hop));
+            this.#readouts(c.omega0, o.Ldisk, o.Lkid);
+          } else {
+            const tau = tt - tRun;
+            this.#theta = theta0 + c.omega0 * tRun + o.omegaF * tau;
+            this.#placeRider(-Math.PI / 2 + o.omegaF * tau);
+            this.#readouts(o.omegaF, o.I * o.omegaF, o.If * o.omegaF - o.I * o.omegaF);
+          }
+          this.#turnDisk();
+        },
+        done,
+      );
+    }
+
+    protected afterAttempt(attempt: Attempt<JumpOutcome>) {
+      this.#pose = 'final';
+      this.#drawTicks();
+      const o = attempt.outcome;
+      this.#readouts(o.omegaF, o.I * o.omegaF, o.If * o.omegaF - o.I * o.omegaF);
+    }
+
+    /** Al escribir otra rapidez, la niña vuelve a su punto de partida (más lejos cuanto más rápido corre). */
+    protected preview(values: Partial<Values>) {
+      const v = values.v ?? null;
+      if (this.#pose === 'run') return;
+      if (this.#pose === 'final' && v === this.attempts.at(-1)?.values.v) return;
+      this.#pose = 'start';
+      this.#v = v;
+      this.#render();
+    }
+
+    protected onRestart() {
+      this.#pose = 'start';
+      this.#v = null;
+      this.#theta = 0;
+    }
+
+    // ── Dibujo ──────────────────────────────────────────────────────────
+
+    #render() {
+      const c = this.config;
+      this.#turnDisk();
+      if (this.#pose === 'final') {
+        const last = this.attempts.at(-1);
+        if (last) {
+          const o = last.outcome;
+          // La niña subió en el punto de salto y giró con el carrusel desde entonces.
+          this.#placeRider(-Math.PI / 2 + o.omegaF * AFTER);
+          this.#readouts(o.omegaF, o.I * o.omegaF, o.If * o.omegaF - o.I * o.omegaF);
+        }
+        return;
+      }
+      const v = this.#v;
+      this.#el.kid.classList.toggle('is-unknown', v === null);
+      this.#placeRunner(-Math.min(RUN_MAX, (v ?? 1.5) * RUN_TIME), v, 1);
+      this.#readouts(c.omega0, momenta(c, 0).Ldisk, 0);
+    }
+
+    #turnDisk() {
+      const { X, Y } = this.#stage;
+      // SVG gira en sentido horario en pantalla: el antihorario del piso lleva signo menos.
+      this.#el.disk.setAttribute('transform', `rotate(${(-this.#theta * 180) / Math.PI} ${X(this.#c.x)} ${Y(this.#c.y)})`);
+    }
+
+    /** Niña corriendo sobre la tangente (y = centro − R), en la posición x relativa al punto de salto. */
+    #placeRunner(x: number, v: number | null, scale: number) {
+      const { X, Y } = this.#stage;
+      const el = this.#el;
+      const px = X(this.#c.x + x);
+      const py = Y(this.#c.y - this.config.R);
+      el.body.setAttribute('transform', `translate(${px} ${py}) scale(${scale})`);
+      const len = v === null ? 0 : Math.min(2, ARROW_PER * v) * this.#stage.scale;
+      const r = Number(el.body.getAttribute('r'));
+      show(el.arrow, len > 0);
+      show(el.vlabel, len > 0);
+      if (len > 0) {
+        setArrow(el.arrow, px + r + 2, py, px + r + 2 + len, py);
+        setAttrs(el.vlabel, { x: px + r + 2 + len / 2, y: py - 7 });
+      }
+    }
+
+    /** Niña ya subida, en el borde, al ángulo `phi` (rad, antihorario desde +x). */
+    #placeRider(phi: number) {
+      const { X, Y } = this.#stage;
+      const R = this.config.R;
+      const px = X(this.#c.x + R * Math.cos(phi));
+      const py = Y(this.#c.y + R * Math.sin(phi));
+      this.#el.body.setAttribute('transform', `translate(${px} ${py})`);
+      show(this.#el.arrow, false);
+      show(this.#el.vlabel, false);
+    }
+
+    #readouts(omega: number, Ldisk: number, Lkid: number) {
+      const el = this.#el;
+      el.omega.fill.style.width = `${this.#pctW(omega)}%`;
+      el.omega.read.textContent = `${formatNumber(omega, 3)} rad/s`;
+      const a = this.#pctL(Ldisk);
+      el.L.disk.style.width = `${a}%`;
+      el.L.kid.style.left = `${a}%`;
+      el.L.kid.style.width = `${Math.max(0, Math.min(100 - a, this.#pctL(Lkid)))}%`;
+      el.L.read.textContent = `${fmt1(Ldisk)} + ${fmt1(Lkid)} = ${fmt1(Ldisk + Lkid)} kg·m²/s`;
+    }
+
+    #drawScenery() {
+      const { X, Y, scale } = this.#stage;
+      const { x: cx, y: cy } = this.#c;
+      const R = this.config.R;
+      const yRun = Y(cy - R);
+      // Sentido de giro: arco antihorario fuera del borde, de 20° a 70°.
+      const rs = R + 0.3;
+      const a0 = (20 * Math.PI) / 180;
+      const a1 = (70 * Math.PI) / 180;
+      const p0 = { x: X(cx + rs * Math.cos(a0)), y: Y(cy + rs * Math.sin(a0)) };
+      const p1 = { x: X(cx + rs * Math.cos(a1)), y: Y(cy + rs * Math.sin(a1)) };
+      // Punta de flecha tangente al arco en p1 (dirección antihoraria).
+      const tx = -Math.sin(a1);
+      const ty = -Math.cos(a1);
+      const h = 8;
+      const head = `${p1.x + tx * h},${p1.y + ty * h} ${p1.x - ty * h * 0.5},${p1.y + tx * h * 0.5} ${p1.x + ty * h * 0.5},${p1.y - tx * h * 0.5}`;
+      const lab = { x: X(cx + (rs + 0.25) * Math.cos(Math.PI / 4)), y: Y(cy + (rs + 0.25) * Math.sin(Math.PI / 4)) };
+      this.#el.scenery.replaceChildren(
+        svgEl('line', { class: 'crc-track-line', x1: X(-(RUN_MAX + 0.4)), y1: yRun, x2: X(cx), y2: yRun }),
+        svgEl('line', { class: 'crc-spot', x1: X(cx), y1: yRun - 6, x2: X(cx), y2: yRun + 6 }),
+        svgEl('path', { class: 'crc-sense', d: `M${p0.x} ${p0.y} A${rs * scale} ${rs * scale} 0 0 0 ${p1.x} ${p1.y}` }),
+        svgEl('polygon', { class: 'crc-sense-head', points: head }),
+        svgEl('text', { class: 'crc-sense-label', x: lab.x + 4, y: lab.y }, 'ω'),
+      );
+    }
+
+    /** Plataforma con rayos, asientos (uno marcado para ver el giro) y eje. */
+    #drawDisk() {
+      const { X, Y, scale } = this.#stage;
+      const R = this.config.R;
+      const cx = X(this.#c.x);
+      const cy = Y(this.#c.y);
+      const nodes: SVGElement[] = [svgEl('circle', { class: 'crc-plate', cx, cy, r: R * scale })];
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        nodes.push(svgEl('line', { class: 'crc-spoke', x1: cx, y1: cy, x2: cx + R * scale * Math.cos(a), y2: cy - R * scale * Math.sin(a) }));
+      }
+      for (let i = 0; i < 4; i++) {
+        const a = Math.PI / 8 + (i * Math.PI) / 2;
+        nodes.push(
+          svgEl('circle', {
+            class: `crc-seat${i === 0 ? ' is-marked' : ''}`,
+            cx: cx + 0.62 * R * scale * Math.cos(a),
+            cy: cy - 0.62 * R * scale * Math.sin(a),
+            r: Math.max(4, 0.16 * scale),
+          }),
+        );
+      }
+      nodes.push(svgEl('circle', { class: 'crc-hub', cx, cy, r: Math.max(4, 0.12 * scale) }));
+      this.#el.disk.replaceChildren(...nodes);
+    }
+
+    /** Marcas de los intentos anteriores sobre la barra de ω. */
+    #drawTicks() {
+      const nodes = this.attempts.slice(-MAX_TICKS).map((a) => {
+        const t = document.createElement('span');
+        t.className = `crc-tick${a.outcome.hit ? ' is-hit' : ''}`;
+        t.style.left = `${this.#pctW(a.outcome.omegaF)}%`;
+        return t;
+      });
+      this.#el.omega.ticks.replaceChildren(...nodes);
+    }
+  }
+
+  if (!customElements.get('carousel-challenge')) customElements.define('carousel-challenge', CarouselChallenge);
+</script>

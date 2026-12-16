@@ -1,0 +1,444 @@
+---
+/**
+ * PlankWalkChallenge — reto de equilibrio (semana 15): una persona camina desde el centro
+ * de una tabla apoyada en dos caballetes; hay que calcular hasta dónde puede llegar antes
+ * de que la tabla vuelque. Se ven las dos normales y los pesos sobre la tabla.
+ *
+ * Reglas en ./plank-walk.ts; marcado y lógica comunes en ChallengeFrame.astro y
+ * ./challenge-base.ts (ver README.md).
+ *
+ *   import PlankWalkChallenge from '@/components/sim/PlankWalkChallenge.astro';
+ *   <PlankWalkChallenge title="Reto · Throcky al límite" M={45} L={4.8} D={1.8} m={70} />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { PlankConfig } from './plank-walk';
+import { formatNumber } from './format';
+
+interface Props {
+  title: string;
+  /** Masa (kg) y largo (m) de la tabla. */
+  M: number;
+  L: number;
+  /** Separación entre los caballetes (m), equidistantes del centro. */
+  D: number;
+  /** Masa de la persona (kg). */
+  m: number;
+  /** Margen antes y después del punto crítico que cuenta como acierto (m). */
+  earlyTol?: number;
+  lateTol?: number;
+  name?: string;
+  g?: number;
+  successText?: string;
+}
+
+const {
+  title,
+  M,
+  L,
+  D,
+  m,
+  earlyTol = 0.045,
+  lateTol = 0.015,
+  name = 'Throcky',
+  g = 9.8,
+  successText = '¡Al límite! ⚖️',
+} = Astro.props;
+
+const config: PlankConfig = {
+  g,
+  M,
+  L,
+  D,
+  m,
+  sawhorseH: 0.75,
+  thickness: 0.06,
+  personCg: 0.95,
+  earlyTol,
+  lateTol,
+  walkSpeed: 1,
+  name,
+  successText,
+};
+
+const inputs: ChallengeInput[] = [
+  {
+    key: 'x',
+    label: 'Distancia desde el centro, <i>x</i>',
+    symbol: 'x',
+    name: 'la distancia desde el centro',
+    unit: 'm',
+    min: 0,
+    max: L / 2,
+  },
+];
+
+const givens = [
+  `tabla: ${formatNumber(M, 0)} kg, ${formatNumber(L, 1)} m`,
+  `caballetes separados ${formatNumber(D, 1)} m`,
+  `m = ${formatNumber(m, 0)} kg (${name})`,
+  `g = ${g.toLocaleString('es-CR')} m/s²`,
+];
+
+const meters = [
+  { n: 'A', side: 'izquierdo' },
+  { n: 'B', side: 'derecho' },
+];
+---
+
+<ChallengeFrame
+  tag="plank-walk-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro={`Calcula hasta dónde puede llegar ${name}, escríbelo y hazlo caminar.`}
+  successText={successText}
+  actionLabel="🚶 Caminar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: escena del reto`} focusable="false">
+    <g class="psim-grid"></g>
+    <g class="pwc-horses"></g>
+    <g class="pwc-tilt">
+      <rect class="pwc-plank"></rect>
+      <g class="pwc-ghosts"></g>
+      <g class="pwc-person">
+        <line class="pwc-limb" data-part="leg1"></line>
+        <line class="pwc-limb" data-part="leg2"></line>
+        <line class="pwc-limb" data-part="body"></line>
+        <line class="pwc-limb" data-part="arm1"></line>
+        <line class="pwc-limb" data-part="arm2"></line>
+        <circle class="pwc-head"></circle>
+      </g>
+    </g>
+    <g class="pwc-forces">
+      <g class="pwc-arrow pwc-arrow--n" data-force="nA"><line></line><polygon></polygon></g>
+      <g class="pwc-arrow pwc-arrow--n" data-force="nB"><line></line><polygon></polygon></g>
+      <g class="pwc-arrow pwc-arrow--w" data-force="Mg"><line></line><polygon></polygon></g>
+      <g class="pwc-arrow pwc-arrow--w" data-force="mg"><line></line><polygon></polygon></g>
+      <text class="pwc-flabel pwc-flabel--n" data-label="nA">N<tspan baseline-shift="sub" font-size="9px">A</tspan></text>
+      <text class="pwc-flabel pwc-flabel--n" data-label="nB">N<tspan baseline-shift="sub" font-size="9px">B</tspan></text>
+      <text class="pwc-flabel pwc-flabel--w" data-label="Mg">Mg</text>
+      <text class="pwc-flabel pwc-flabel--w" data-label="mg">mg</text>
+    </g>
+    <text class="pwc-bang" aria-hidden="true">💥</text>
+  </svg>
+  <div slot="panel" class="pwc-panel" role="group" aria-label="Normales de los caballetes">
+    {
+      meters.map(({ n, side }) => (
+        <div class="pwc-meter" data-n={n}>
+          <span class="pwc-name">
+            <i>N</i>
+            <sub>{n}</sub> · {side}
+          </span>
+          <span class="pwc-track" aria-hidden="true">
+            <span class="pwc-fill" />
+          </span>
+          <span class="pwc-read">—</span>
+        </div>
+      ))
+    }
+    <p class="pwc-pos">{name} está a <span data-pos>0,00 m</span> del centro.</p>
+  </div>
+</ChallengeFrame>
+
+<style is:global>
+  plank-walk-challenge .pwc-horse { fill: none; stroke: var(--sl-color-gray-3); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  plank-walk-challenge .pwc-plank { fill: var(--sl-color-orange-low); stroke: var(--sl-color-orange); stroke-width: 1.5; }
+  plank-walk-challenge .pwc-limb { stroke: var(--sl-color-white); stroke-width: 3; stroke-linecap: round; }
+  plank-walk-challenge .pwc-head { fill: var(--sl-color-bg); stroke: var(--sl-color-white); stroke-width: 2.5; }
+  plank-walk-challenge .pwc-arrow line { stroke-width: 2.5; }
+  plank-walk-challenge .pwc-arrow--n line { stroke: var(--sl-color-blue); }
+  plank-walk-challenge .pwc-arrow--n polygon { fill: var(--sl-color-blue); }
+  plank-walk-challenge .pwc-arrow--w line { stroke: var(--sl-color-purple); }
+  plank-walk-challenge .pwc-arrow--w polygon { fill: var(--sl-color-purple); }
+  /* Sin text-anchor aquí: lo fija el script en cada etiqueta (la propiedad CSS anularía el atributo). */
+  plank-walk-challenge .pwc-flabel { font-size: 12px; font-style: italic; font-weight: 600; }
+  plank-walk-challenge .pwc-flabel--n { fill: var(--sl-color-blue-high); }
+  plank-walk-challenge .pwc-flabel--w { fill: var(--sl-color-purple-high); }
+  plank-walk-challenge .pwc-bang { font-size: 20px; text-anchor: middle; }
+
+  plank-walk-challenge .pwc-panel { display: grid; gap: 0.45rem; margin-top: 0.875rem; }
+  plank-walk-challenge .pwc-meter {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr 4.5rem;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  plank-walk-challenge .pwc-name { color: var(--sl-color-gray-2); white-space: nowrap; }
+  plank-walk-challenge .pwc-track {
+    position: relative;
+    height: 0.7rem;
+    border-radius: 999px;
+    background: var(--sl-color-gray-6);
+    overflow: hidden;
+  }
+  plank-walk-challenge .pwc-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: 999px;
+    background: var(--sl-color-blue);
+  }
+  plank-walk-challenge .pwc-meter.is-zero .pwc-read { color: var(--sl-color-red-high); }
+  plank-walk-challenge .pwc-read {
+    color: var(--sl-color-white);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  plank-walk-challenge .pwc-pos { margin: 0; color: var(--sl-color-gray-2); font-variant-numeric: tabular-nums; }
+  @container (max-width: 26rem) {
+    plank-walk-challenge .pwc-meter { grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; }
+    plank-walk-challenge .pwc-track { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
+
+<script>
+  import { ChallengeBase, type Attempt, type Values } from './challenge-base';
+  import { evaluateWalk, landingAngle, normals, walkTimeline, type PlankConfig, type WalkOutcome } from './plank-walk';
+  import { formatNumber } from './format';
+  import { Stage, setArrow, setAttrs, show, svgEl } from './stage';
+
+  const MAX_GHOSTS = 6;
+  /** Largo de las flechas: el peso total, (M + m) g, mide este tanto (m). */
+  const FORCE_LEN = 1.0;
+  /** Medidas de la persona (m). */
+  const BODY = { hip: 0.92, shoulder: 1.36, neck: 1.44, head: 0.12, arm: 0.6 };
+  const deg = (r: number) => (r * 180) / Math.PI;
+
+  class PlankWalkChallenge extends ChallengeBase<PlankConfig, WalkOutcome> {
+    #stage = new Stage();
+    #el!: {
+      svg: SVGSVGElement;
+      grid: SVGGElement;
+      horses: SVGGElement;
+      tilt: SVGGElement;
+      plank: SVGRectElement;
+      ghosts: SVGGElement;
+      person: SVGGElement;
+      limbs: Record<string, SVGLineElement>;
+      head: SVGCircleElement;
+      forces: SVGGElement;
+      arrows: Record<string, SVGGElement>;
+      labels: Record<string, SVGTextElement>;
+      bang: SVGTextElement;
+      meters: Record<'A' | 'B', { row: HTMLElement; fill: HTMLElement; read: HTMLElement }>;
+      pos: HTMLElement;
+    };
+    /** Estado dibujado: posición de la persona (m), inclinación (rad) y si camina. */
+    #x = 0;
+    #phi = 0;
+    #walking = false;
+    #state: 'idle' | 'walk' | 'tip' | 'fallen' = 'idle';
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      const meter = (n: 'A' | 'B') => {
+        const row = q<HTMLElement>(`.pwc-meter[data-n="${n}"]`);
+        return { row, fill: row.querySelector<HTMLElement>('.pwc-fill')!, read: row.querySelector<HTMLElement>('.pwc-read')! };
+      };
+      const byData = <T extends Element>(sel: string, attr: string) =>
+        Object.fromEntries([...this.querySelectorAll<T & HTMLOrSVGElement>(sel)].map((e) => [e.dataset[attr]!, e])) as Record<string, T>;
+      this.#el = {
+        svg: q('.psim-svg'),
+        grid: q('.psim-grid'),
+        horses: q('.pwc-horses'),
+        tilt: q('.pwc-tilt'),
+        plank: q('.pwc-plank'),
+        ghosts: q('.pwc-ghosts'),
+        person: q('.pwc-person'),
+        limbs: byData<SVGLineElement>('.pwc-limb', 'part'),
+        head: q('.pwc-head'),
+        forces: q('.pwc-forces'),
+        arrows: byData<SVGGElement>('.pwc-arrow', 'force'),
+        labels: byData<SVGTextElement>('.pwc-flabel', 'label'),
+        bang: q('.pwc-bang'),
+        meters: { A: meter('A'), B: meter('B') },
+        pos: q('[data-pos]'),
+      };
+      this.solutionNoun = 'distancia';
+    }
+
+    protected layout(w: number) {
+      const el = this.#el;
+      const stage = this.#stage;
+      const c = this.config;
+      const xHi = c.L / 2 + 0.35;
+      const yHi = c.sawhorseH + c.thickness + BODY.neck + 2 * BODY.head + 0.3;
+      const plotW = w - stage.pad.l - stage.pad.r;
+      const wanted = (plotW * yHi) / (2 * xHi) + stage.pad.t + stage.pad.b;
+      stage.fit(el.svg, w, Math.round(Math.min(420, Math.max(210, wanted))), -xHi, xHi, yHi);
+      stage.drawGrid(el.grid);
+      const { X, Y } = stage;
+      const top = c.sawhorseH + c.thickness;
+
+      // Caballetes: travesaño y dos patas abiertas.
+      const horse = (x: number) =>
+        svgEl('path', {
+          class: 'pwc-horse',
+          d: `M${X(x - 0.16)} ${Y(c.sawhorseH)} H${X(x + 0.16)} M${X(x - 0.1)} ${Y(c.sawhorseH)} L${X(x - 0.28)} ${Y(0)} M${X(x + 0.1)} ${Y(c.sawhorseH)} L${X(x + 0.28)} ${Y(0)}`,
+        });
+      el.horses.replaceChildren(horse(-c.D / 2), horse(c.D / 2));
+      setAttrs(el.plank, { x: X(-c.L / 2), y: Y(top), width: X(c.L / 2) - X(-c.L / 2), height: Math.max(4, Y(c.sawhorseH) - Y(top)) });
+      el.head.setAttribute('r', String(Math.max(4, BODY.head * stage.scale)));
+      this.#drawGhosts();
+      this.#render();
+    }
+
+    protected evaluate(values: Values): WalkOutcome {
+      return evaluateWalk(values.x, this.config);
+    }
+
+    protected play(values: Values, outcome: WalkOutcome, done: () => void) {
+      const tl = walkTimeline(values.x, this.config);
+      const last = tl.samples.length - 1;
+      this.#state = 'walk';
+      this.runTimeline(
+        last * tl.dt,
+        (t) => {
+          // El primer cuadro puede llegar con t apenas negativo.
+          const i = Math.max(0, Math.min(last, Math.round(t / tl.dt)));
+          const s = tl.samples[i];
+          this.#walking = i > 0 && s.x > tl.samples[i - 1].x;
+          this.#x = s.x;
+          this.#phi = s.phi;
+          if (tl.tTip !== null && t >= tl.tTip) this.#state = 'tip';
+          this.#render();
+        },
+        () => {
+          this.#walking = false;
+          this.#state = outcome.kind === 'tip' ? 'fallen' : 'idle';
+          if (outcome.kind === 'tip') this.#phi = landingAngle(this.config);
+          this.#render();
+          done();
+        },
+      );
+    }
+
+    protected afterAttempt(_attempt: Attempt<WalkOutcome>) {
+      this.#drawGhosts();
+    }
+
+    /** Al escribir otra distancia, la escena vuelve al inicio: tabla derecha y la persona en el centro. */
+    protected preview(values: Partial<Values>) {
+      if (this.#state === 'walk' || this.#state === 'tip') return;
+      if (this.attempts.length && values.x === this.attempts.at(-1)!.values.x) return;
+      if (this.#x === 0 && this.#phi === 0) return;
+      this.#reset();
+    }
+
+    protected onRestart() {
+      this.#reset();
+    }
+
+    #reset() {
+      this.#x = 0;
+      this.#phi = 0;
+      this.#walking = false;
+      this.#state = 'idle';
+      this.#render();
+    }
+
+    // ── Dibujo ──────────────────────────────────────────────────────────
+
+    #render() {
+      const { X, Y, scale: s } = this.#stage;
+      const c = this.config;
+      const el = this.#el;
+      const top = c.sawhorseH + c.thickness;
+
+      // La tabla (con la persona encima) gira alrededor del caballete derecho.
+      el.tilt.setAttribute('transform', `rotate(${deg(this.#phi)} ${X(c.D / 2)} ${Y(c.sawhorseH)})`);
+
+      // Persona: monigote; al caminar, piernas y brazos se cruzan como tijeras.
+      const phase = Math.sin((2 * Math.PI * this.#x) / 0.8);
+      const foot = this.#walking ? 0.24 * phase : 0.11;
+      const hand = this.#walking ? -0.2 * phase : 0.17;
+      const px = X(this.#x);
+      const py = Y(top);
+      const yHip = py - BODY.hip * s;
+      const yShoulder = py - BODY.shoulder * s;
+      const yNeck = py - BODY.neck * s;
+      const yHand = yShoulder + 0.92 * BODY.arm * s;
+      setAttrs(el.limbs.leg1, { x1: px, y1: yHip, x2: px + foot * s, y2: py });
+      setAttrs(el.limbs.leg2, { x1: px, y1: yHip, x2: px - foot * s, y2: py });
+      setAttrs(el.limbs.body, { x1: px, y1: yHip, x2: px, y2: yNeck });
+      setAttrs(el.limbs.arm1, { x1: px, y1: yShoulder, x2: px + hand * s, y2: yHand });
+      setAttrs(el.limbs.arm2, { x1: px, y1: yShoulder, x2: px - hand * s, y2: yHand });
+      setAttrs(el.head, { cx: px, cy: yNeck - Math.max(4, BODY.head * s) });
+
+      // Fuerzas sobre la tabla (equilibrio): solo mientras la tabla no vuelca.
+      const level = this.#state === 'idle' || this.#state === 'walk';
+      show(el.forces, level);
+      const total = (c.M + c.m) * c.g;
+      const k = (FORCE_LEN * s) / total;
+      const n = normals(c, this.#x);
+      const nA = Math.max(0, n.nA);
+      const nB = n.nB + Math.min(0, n.nA);
+      const yTop = Y(top);
+      const yBottom = Y(c.sawhorseH);
+      const arrows: [string, number, number, number][] = [
+        ['nA', -c.D / 2, yTop, -nA * k],
+        ['nB', c.D / 2, yTop, -nB * k],
+        ['Mg', 0, yBottom, c.M * c.g * k],
+        ['mg', this.#x, yBottom, c.m * c.g * k],
+      ];
+      for (const [key, x, y0, dy] of arrows) {
+        setArrow(el.arrows[key], X(x), y0, X(x), y0 + dy);
+        const label = el.labels[key];
+        const visible = Math.abs(dy) >= 6;
+        show(label, visible || key === 'nA');
+        if (dy < 0 || !visible) {
+          // Normales: etiqueta sobre la punta; si la persona está encima de la flecha, a un lado.
+          const near = Math.abs(this.#x - x) < 0.3;
+          const dx = near ? X(Math.min(x, this.#x) - 0.25) - X(x) - 2 : 0;
+          setAttrs(label, { x: X(x) + dx, y: (visible ? y0 + dy : y0) - 6, 'text-anchor': near ? 'end' : 'middle' });
+        } else {
+          setAttrs(label, { x: X(x) + 6, y: y0 + dy - 2, 'text-anchor': 'start' });
+        }
+      }
+      // La etiqueta de mg se corre si queda encima de la de Mg.
+      if (Math.abs(X(this.#x) - X(0)) < 26) setAttrs(el.labels.mg, { x: X(this.#x) + 26 });
+
+      // Lecturas de las normales.
+      const fallen = !level;
+      this.#setMeter('A', fallen ? 0 : nA, total);
+      this.#setMeter('B', fallen ? null : nB, total);
+      el.pos.textContent = `${formatNumber(this.#x)} m`;
+
+      // Choque contra el suelo.
+      const done = this.#state === 'fallen';
+      show(el.bang, done);
+      if (done) {
+        const arm = c.L / 2 - c.D / 2;
+        setAttrs(el.bang, { x: X(c.D / 2 + arm * Math.cos(this.#phi)), y: Y(0) - 4 });
+      }
+    }
+
+    #setMeter(n: 'A' | 'B', value: number | null, total: number) {
+      const m = this.#el.meters[n];
+      m.fill.style.width = value === null ? '0' : `${Math.min(100, (100 * value) / total)}%`;
+      m.read.textContent = value === null ? '—' : `${formatNumber(value, 0)} N`;
+      m.row.classList.toggle('is-zero', value !== null && value < 0.5);
+    }
+
+    /** Marcas de los intentos anteriores sobre la tabla. */
+    #drawGhosts() {
+      const { X, Y } = this.#stage;
+      const c = this.config;
+      const y = Y(c.sawhorseH + c.thickness);
+      const nodes: SVGElement[] = [];
+      for (const a of this.attempts.slice(-MAX_GHOSTS)) {
+        const x = X(a.values.x);
+        nodes.push(
+          a.outcome.hit
+            ? svgEl('circle', { class: 'chal-hit-mark', cx: x, cy: y - 4, r: 4 })
+            : svgEl('text', { class: 'chal-miss-mark', x, y: y - 2 }, '✕'),
+        );
+      }
+      this.#el.ghosts.replaceChildren(...nodes);
+    }
+  }
+
+  if (!customElements.get('plank-walk-challenge')) customElements.define('plank-walk-challenge', PlankWalkChallenge);
+</script>

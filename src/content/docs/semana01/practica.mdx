@@ -8,9 +8,10 @@ import { Badge } from '@astrojs/starlight/components';
 import { Steps } from '@astrojs/starlight/components';
 import Box from '../../../components/Box.astro';
 import { Aside } from '@astrojs/starlight/components';
+import FlightChallenge from '@/components/sim/FlightChallenge.astro';
 
 <Aside type="note" icon="pencil" title="Ejercicio 1">
-Decidiste comprar un mini-refrigerador para tu cuarto. En la página web dice que las dimensiones internas son $45,0 \, \mathrm{cm}$ de ancho, $50,0 \, \mathrm{cm}$ de profundidad y $60,0 \, \mathrm{cm}$ de alto. ¿Cuántos litros de espacio útil tienes realmente para guardar tus bebidas y comida?
+Decidiste comprar un mini-refrigerador para tu cuarto. En la página web dice que las dimensiones internas son $45{,}0 \, \mathrm{cm}$ de ancho, $50{,}0 \, \mathrm{cm}$ de profundidad y $60{,}0 \, \mathrm{cm}$ de alto. ¿Cuántos litros de espacio útil tienes realmente para guardar tus bebidas y comida?
 
 <details>
 <summary>Ver solución</summary>
@@ -36,12 +37,12 @@ Este es un ejemplo clásico de cómo los factores de conversión nos sacan de ap
 
 Primero, traducimos nuestro galón completo a centímetros cúbicos pasando por litros:
 $$
-1 \, \mathrm{gal} = 3,785 \, \mathrm{L} \cdot \left( \frac{1 \, \mathrm{m}^3}{1000 \, \mathrm{L}} \right) \cdot \left( \frac{100 \, \mathrm{cm}}{1 \, \mathrm{m}} \right)^3 = 3785 \, \mathrm{cm}^3
+1 \, \mathrm{gal} = 3{,}785 \, \mathrm{L} \cdot \left( \frac{1 \, \mathrm{m}^3}{1000 \, \mathrm{L}} \right) \cdot \left( \frac{100 \, \mathrm{cm}}{1 \, \mathrm{m}} \right)^3 = 3785 \, \mathrm{cm}^3
 $$
 
 Una vez que hablamos el mismo idioma ($\mathrm{cm}^3$), la pregunta se reduce a una simple regla de tres: ¿cuántas veces "cabe" el vaso de $250 \, \mathrm{cm}^3$ en el galón? Podemos usar un último factor de conversión para esto:
 $$
-\text{Vasos} = (3785 \, \mathrm{cm}^3) \cdot \left( \frac{1 \, \mathrm{vaso}}{250 \, \mathrm{cm}^3} \right) = 15,14 \, \mathrm{vasos} 
+\text{Vasos} = (3785 \, \mathrm{cm}^3) \cdot \left( \frac{1 \, \mathrm{vaso}}{250 \, \mathrm{cm}^3} \right) = 15{,}14 \, \mathrm{vasos} 
 $$ 
 *(Es decir, tienes para servirle a 15 amigos un vaso lleno, y te sobra un poquito para ti).*
 
@@ -73,7 +74,7 @@ Al poner todo en notación científica, vemos que $4 \times 10^{-7} \, \mathrm{m
 </Aside>
 
 <Aside type="note" icon="pencil" title="Ejercicio 4">
-Estás comparando distintas formas de llegar a la universidad por la mañana. Tienes las siguientes rapideces: caminando a paso normal a $1,5 \, \mathrm{m/s}$, en tu bicicleta a $20 \, \mathrm{km/h}$, en el autobús a $60 \, \mathrm{km/h}$, y corriendo a sprint como $15 \, \mathrm{ft/s}$. ¿Cuál es realmente el método más rápido?
+Estás comparando distintas formas de llegar a la universidad por la mañana. Tienes las siguientes rapideces: caminando a paso normal a $1{,}5 \, \mathrm{m/s}$, en tu bicicleta a $20 \, \mathrm{km/h}$, en el autobús a $60 \, \mathrm{km/h}$, y corriendo a sprint como $15 \, \mathrm{ft/s}$. ¿Cuál es realmente el método más rápido?
 
 <details>
 <summary>Ver solución</summary>
@@ -81,19 +82,19 @@ Estás comparando distintas formas de llegar a la universidad por la mañana. Ti
 Para saber quién gana la carrera matutina, no podemos comparar directamente kilómetros por hora con pies por segundo; sería injusto. Debemos llevar a los cuatro métodos al mismo sistema de referencia. Como caminar ya está en la unidad estándar ($\mathrm{m/s}$), usaremos esa como meta.
 
 $$
-v_{\text{caminando}} = 1,5 \, \mathrm{m/s} \quad \text{(Ya en la meta)}
+v_{\text{caminando}} = 1{,}5 \, \mathrm{m/s} \quad \text{(Ya en la meta)}
 $$ 
 
 $$
- v_{\text{bicicleta}} = 20 \, \mathrm{km/h} \cdot \left( \frac{1000 \, \mathrm{m}}{1 \, \mathrm{km}} \right) \cdot \left( \frac{1 \, \mathrm{h}}{3600 \, \mathrm{s}} \right) = 5,55 \, \mathrm{m/s} 
+ v_{\text{bicicleta}} = 20 \, \mathrm{km/h} \cdot \left( \frac{1000 \, \mathrm{m}}{1 \, \mathrm{km}} \right) \cdot \left( \frac{1 \, \mathrm{h}}{3600 \, \mathrm{s}} \right) = 5{,}56 \, \mathrm{m/s} 
 $$
 
 $$
-v_{\text{autobús}} = 60 \, \mathrm{km/h} \cdot \left( \frac{1000 \, \mathrm{m}}{1 \, \mathrm{km}} \right) \cdot \left( \frac{1 \, \mathrm{h}}{3600 \, \mathrm{s}} \right) = 16,67 \, \mathrm{m/s}
+v_{\text{autobús}} = 60 \, \mathrm{km/h} \cdot \left( \frac{1000 \, \mathrm{m}}{1 \, \mathrm{km}} \right) \cdot \left( \frac{1 \, \mathrm{h}}{3600 \, \mathrm{s}} \right) = 16{,}67 \, \mathrm{m/s}
 $$ 
 
 $$
-v_{\text{sprint}} = 15 \, \mathrm{ft/s} \cdot \left( \frac{0,3048 \, \mathrm{m}}{1 \, \mathrm{ft}} \right) = 4,57 \, \mathrm{m/s}
+v_{\text{sprint}} = 15 \, \mathrm{ft/s} \cdot \left( \frac{0{,}3048 \, \mathrm{m}}{1 \, \mathrm{ft}} \right) = 4{,}57 \, \mathrm{m/s}
 $$ 
 
 Una vez que todos hablan el mismo idioma, la respuesta es clara: el autobús es por lejos el más rápido, aunque en la vida real el tráfico hace que la bicicleta sea muchas veces más eficiente.
@@ -102,7 +103,7 @@ Una vez que todos hablan el mismo idioma, la respuesta es clara: el autobús es 
 </Aside>
 
 <Aside type="note" icon="pencil" title="Ejercicio 5">
-El recibo de tu último viaje en Uber o DiDi muestra que el carro recorrió una distancia de $8,5 \, \mathrm{km}$. Si la aplicación cobra la tarifa base a razón de $450$ colones por cada milla recorrida, ¿cuánto te cobraron *solamente* por el tramo de distancia?
+El recibo de tu último viaje en Uber o DiDi muestra que el carro recorrió una distancia de $8{,}5 \, \mathrm{km}$. Si la aplicación cobra la tarifa base a razón de $450$ colones por cada milla recorrida, ¿cuánto te cobraron *solamente* por el tramo de distancia?
 
 <details>
 <summary>Ver solución</summary>
@@ -112,7 +113,7 @@ Este problema demuestra la verdadera potencia del método de factores de convers
 Empezamos con los kilómetros que viajamos, los convertimos a millas (porque la tarifa está en millas) y finalmente multiplicamos por el costo en colones:
 
 $$
-\text{Costo} = 8,5 \, \mathrm{km} \times \left( \frac{1 \, \mathrm{mi}}{1,61 \, \mathrm{km}} \right) \times \left( \frac{450 \, \mathrm{colones}}{1 \, \mathrm{mi}} \right) \approx 2375,7 \, \mathrm{colones}
+\text{Costo} = 8{,}5 \, \mathrm{km} \times \left( \frac{1 \, \mathrm{mi}}{1{,}61 \, \mathrm{km}} \right) \times \left( \frac{450 \, \mathrm{colones}}{1 \, \mathrm{mi}} \right) \approx 2375{,}8 \, \mathrm{colones}
 $$
 *(Por eso a veces ves en el recibo un monto extra que no cuadra con los kilómetros totales: ¡la app te estaba cobrando en millas todo el tiempo!)*
 
@@ -143,10 +144,10 @@ $$
  La dirección se encuentra usando la tangente inversa. Notamos que el vector está en el cuarto cuadrante ($x$ positivo, $y$ negativo):
 
  $$
- \theta = \tan^{-1}\left(\frac{d_y}{d_x}\right) = \tan^{-1}\left(\frac{-4}{3}\right) \approx -53,1^\circ
+ \theta = \tan^{-1}\left(\frac{d_y}{d_x}\right) = \tan^{-1}\left(\frac{-4}{3}\right) \approx -53{,}1^\circ
  $$
 
- Por lo tanto, el vector tiene una magnitud de $5 \, \mathrm{m}$ y apunta en una dirección de $53,1^\circ$ por debajo del eje $x$ positivo (o $53,1^\circ$ al sur del este).
+ Por lo tanto, el vector tiene una magnitud de $5 \, \mathrm{m}$ y apunta en una dirección de $53{,}1^\circ$ por debajo del eje $x$ positivo (o $53{,}1^\circ$ al sur del este).
 
  </details>
  </Aside>
@@ -181,10 +182,10 @@ $$
 
  **Dirección:**
  $$
- \theta = \tan^{-1}\left(\frac{F_{Ry}}{F_{Rx}}\right) = \tan^{-1}\left(\frac{20}{15}\right) = \tan^{-1}\left(\frac{4}{3}\right) \approx 53,1^\circ
+ \theta = \tan^{-1}\left(\frac{F_{Ry}}{F_{Rx}}\right) = \tan^{-1}\left(\frac{20}{15}\right) = \tan^{-1}\left(\frac{4}{3}\right) \approx 53{,}1^\circ
  $$
 
- Por lo tanto, la fuerza resultante tiene una magnitud de $25 \, \mathrm{N}$ y apunta en una dirección de $53,1^\circ$ al norte del este.
+ Por lo tanto, la fuerza resultante tiene una magnitud de $25 \, \mathrm{N}$ y apunta en una dirección de $53{,}1^\circ$ al norte del este.
 
  </details>
  </Aside>
@@ -210,22 +211,22 @@ $$
  La velocidad resultante es la suma vectorial:
 
  $$
- \vec{v}_{\mathrm{resultante}} = \vec{v}_{\mathrm{avi\'on}} + \vec{v}_{\mathrm{viento}} = (0 + 50) \hat{\iota} + (200 + 0) \hat{\jmath} = (50\, \mathrm{km/h})\, \hat{\iota} + (200 \, \mathrm{km/h})\,)\hat{\jmath} 
+ \vec{v}_{\mathrm{resultante}} = \vec{v}_{\mathrm{avi\'on}} + \vec{v}_{\mathrm{viento}} = (0 + 50) \hat{\iota} + (200 + 0) \hat{\jmath} = (50\, \mathrm{km/h})\, \hat{\iota} + (200 \, \mathrm{km/h})\, \hat{\jmath} 
  $$
 
  **Rapidez real (magnitud):**
  $$
- |\vec{v}_{\mathrm{resultante}}| = \sqrt{(50)^2 + (200)^2} = \sqrt{2500 + 40000} = \sqrt{42500} \approx 206,16 \, \mathrm{km/h}
+ |\vec{v}_{\mathrm{resultante}}| = \sqrt{(50)^2 + (200)^2} = \sqrt{2500 + 40000} = \sqrt{42500} \approx 206{,}16 \, \mathrm{km/h}
  $$
 
  **Dirección real (ángulo respecto al norte):**
  El ángulo se mide desde el norte hacia el este:
 
  $$
- \theta = \tan^{-1}\left(\frac{v_x}{v_y}\right) = \tan^{-1}\left(\frac{50}{200}\right) = \tan^{-1}(0,25) \approx 14,0^\circ
+ \theta = \tan^{-1}\left(\frac{v_x}{v_y}\right) = \tan^{-1}\left(\frac{50}{200}\right) = \tan^{-1}(0{,}25) \approx 14{,}0^\circ
  $$
 
- Por lo tanto, el avión viaja con una rapidez de aproximadamente $206 \, \mathrm{km/h}$ en una dirección de $14,0^\circ$ al este del norte.
+ Por lo tanto, el avión viaja con una rapidez de aproximadamente $206 \, \mathrm{km/h}$ en una dirección de $14{,}0^\circ$ al este del norte.
 
  </details>
  </Aside>
@@ -268,15 +269,81 @@ $$
 
  **Magnitud del desplazamiento:**
  $$
- |\vec{d}_{total}| = \sqrt{(70)^2 + (50)^2} = \sqrt{4900 + 2500} = \sqrt{7400} \approx 86,02 \, \mathrm{m}
+ |\vec{d}_{total}| = \sqrt{(70)^2 + (50)^2} = \sqrt{4900 + 2500} = \sqrt{7400} \approx 86{,}02 \, \mathrm{m}
  $$
 
  **Dirección del desplazamiento:**
  $$
- \theta = \tan^{-1}\left(\frac{50}{70}\right) = \tan^{-1}(0,7143) \approx 35,5^\circ
+ \theta = \tan^{-1}\left(\frac{50}{70}\right) = \tan^{-1}(0{,}7143) \approx 35{,}5^\circ
  $$
 
- Por lo tanto, aunque el caminante recorrió una distancia total de $180 \, \mathrm{m}$, su desplazamiento neto es de aproximadamente $86 \, \mathrm{m}$ en una dirección de $35,5^\circ$ al norte del este. Note la diferencia importante entre distancia (escalar) y desplazamiento (vector).
+ Por lo tanto, aunque el caminante recorrió una distancia total de $180 \, \mathrm{m}$, su desplazamiento neto es de aproximadamente $86 \, \mathrm{m}$ en una dirección de $35{,}5^\circ$ al norte del este. Note la diferencia importante entre distancia (escalar) y desplazamiento (vector).
 
  </details>
  </Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 10 — ✈️ Reto: rumbo al aeropuerto">
+Una avioneta vuela a $220 \, \mathrm{km/h}$ respecto al aire y debe llegar a un aeropuerto que está $250 \, \mathrm{km}$ exactamente al norte. Durante todo el vuelo sopla un viento de $16{,}0 \, \mathrm{m/s}$ hacia el este. Si el piloto apuntara la nariz del avión hacia el norte, el viento lo desviaría hacia el este, como en el Ejercicio 8; por eso debe corregir el rumbo y apuntar un poco hacia el oeste.
+
+1. ¿Con qué rumbo $\theta$, medido desde el norte hacia el oeste, debe apuntar la nariz del avión para que su trayectoria respecto al suelo vaya en línea recta hacia el aeropuerto?
+2. ¿Cuál es entonces la rapidez del avión respecto al suelo y cuánto dura el vuelo?
+
+Calcula el rumbo y compruébalo en el simulador. La zona de llegada del aeropuerto mide $1{,}0 \, \mathrm{km}$ de ancho: cuando el avión llegue a la latitud del aeropuerto, debe estar a menos de $0{,}50 \, \mathrm{km}$ de él (al este o al oeste).
+
+<FlightChallenge
+  title="Reto · Rumbo al aeropuerto"
+  airspeed={220}
+  wind={16}
+  windUnit="m/s"
+  distance={250}
+  tolerance={0.5}
+  successText="¡Aterrizaje perfecto! ✈️"
+/>
+
+<details>
+<summary>Ver solución</summary>
+
+**Unidades.** Las dos velocidades deben estar en las mismas unidades antes de sumarlas. Pasamos el viento a $\mathrm{km/h}$:
+
+$$
+v_{\mathrm{viento}} = 16{,}0 \, \mathrm{m/s} \cdot \left( \frac{1 \, \mathrm{km}}{1000 \, \mathrm{m}} \right) \cdot \left( \frac{3600 \, \mathrm{s}}{1 \, \mathrm{h}} \right) = 57{,}6 \, \mathrm{km/h}
+$$
+
+**1. Rumbo**
+
+Tomamos el este como $+x$ y el norte como $+y$. Si la nariz apunta un ángulo $\theta$ al oeste del norte, la velocidad respecto al aire tiene una componente hacia el oeste ($-x$) y otra hacia el norte:
+
+$$
+\vec{v}_{\mathrm{aire}} = (-220 \sin\theta) \, \hat{\iota} + (220 \cos\theta) \, \hat{\jmath} \quad \mathrm{km/h}, \qquad \vec{v}_{\mathrm{viento}} = (57{,}6 \, \mathrm{km/h}) \, \hat{\iota}
+$$
+
+La velocidad respecto al suelo es la suma vectorial:
+
+$$
+\vec{v}_{\mathrm{suelo}} = \vec{v}_{\mathrm{aire}} + \vec{v}_{\mathrm{viento}} = (57{,}6 - 220 \sin\theta) \, \hat{\iota} + (220 \cos\theta) \, \hat{\jmath} \quad \mathrm{km/h}
+$$
+
+Para que el avión avance justo hacia el norte, la componente $x$ de $\vec{v}_{\mathrm{suelo}}$ debe ser cero: el avión "cancela" el viento con su propia componente hacia el oeste.
+
+$$
+57{,}6 - 220 \sin\theta = 0 \quad \Rightarrow \quad \sin\theta = \frac{57{,}6}{220} = 0{,}2618 \quad \Rightarrow \quad \theta = \sin^{-1}(0{,}2618) \approx 15{,}2^\circ
+$$
+
+La nariz del avión debe apuntar **$15{,}2^\circ$ al oeste del norte**.
+
+**2. Rapidez respecto al suelo y duración del vuelo**
+
+Ahora $\vec{v}_{\mathrm{suelo}}$ solo tiene componente $y$:
+
+$$
+v_{\mathrm{suelo}} = 220 \cos\theta = \sqrt{(220)^2 - (57{,}6)^2} = \sqrt{45 \, 082} \approx 212{,}3 \, \mathrm{km/h}
+$$
+
+$$
+t = \frac{250 \, \mathrm{km}}{212{,}3 \, \mathrm{km/h}} \approx 1{,}177 \, \mathrm{h} \approx 1 \, \mathrm{h} \; 11 \, \mathrm{min}
+$$
+
+Fíjate en que ahora el triángulo rectángulo de velocidades tiene como **hipotenusa** a $\vec{v}_{\mathrm{aire}}$ (en el Ejercicio 8 la hipotenusa era la velocidad resultante). Por eso se usa el seno y no la tangente: con $\tan^{-1}(57{,}6/220) \approx 14{,}7^\circ$ el avión llegaría unos $2{,}2 \, \mathrm{km}$ al este del aeropuerto. Y si se olvida convertir el viento a $\mathrm{km/h}$, $\sin^{-1}(16{,}0/220) \approx 4{,}2^\circ$ y el avión pasaría más de $47 \, \mathrm{km}$ al este.
+
+</details>
+</Aside>

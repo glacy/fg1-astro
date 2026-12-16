@@ -5,6 +5,7 @@ keywords: ["leyes de Newton", "primera ley de Newton", "equilibrio", "ley de la 
 draft: false
 ---
 import { Aside } from '@astrojs/starlight/components';
+import CartPushChallenge from '@/components/sim/CartPushChallenge.astro';
 
 <Aside type="note" icon="pencil" title="Ejercicio 1 — 🧱 La caja en equilibrio">
 Sobre una caja en reposo actúan dos fuerzas: $$F_1 = 100\,\mathrm{N}$$ dirigida a lo largo del eje $$x$$, y $$F_2 = 200\,\mathrm{N}$$ que forma un ángulo $$\theta$$ con el eje $$x$$, con componente horizontal opuesta a $$F_1$$.
@@ -17,7 +18,7 @@ Sobre una caja en reposo actúan dos fuerzas: $$F_1 = 100\,\mathrm{N}$$ dirigida
 
 **1. Equilibrio en la dirección x**
 
-La caja está en reposo, así que es un marco de referencia inercial y la fuerza neta debe ser cero componente a componente. En $$x$$:
+La caja está en reposo respecto al piso (un marco de referencia inercial), así que está en equilibrio y la fuerza neta debe ser cero componente a componente. En $$x$$:
 
 $$
 F_{\text{neta},x} = F_1 - F_2\cos\theta = 0 \quad \Rightarrow \quad \cos\theta = \frac{F_1}{F_2} = \frac{100}{200} = 0{,}5
@@ -243,6 +244,45 @@ Su masa —y con ella su inercia— es la misma en los tres lugares.
 **3. Flotar en órbita**
 
 No, su masa no se anuló. La estudiante conserva su inercia: si viniera flotando hacia usted, costaría trabajo detenerla. Lo que ocurre es que la nave y ella *caen juntos* hacia la Tierra con la misma aceleración $$g$$, de modo que la nave no ejerce fuerza normal sobre su cuerpo y una báscula marcaría cero. Lo que se hace cero es su **peso aparente** (la fuerza normal), no su masa ni la atracción gravitacional de la Tierra.
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 8 — 🛒 Reto: el carrito a la caja">
+En el supermercado, tu carrito con las compras ($$16\,\mathrm{kg}$$ en total) está detenido a $$4{,}0\,\mathrm{m}$$ de la línea de espera de la caja. La persona que está pagando terminará dentro de exactamente $$5{,}0\,\mathrm{s}$$: si llegas antes, chocas con ella; si llegas después, alguien se te cuela. Mientras el carrito rueda, la fricción le opone una fuerza constante de $$9{,}5\,\mathrm{N}$$.
+
+¿Con qué fuerza horizontal constante debes empujar el carrito, partiendo del reposo, para que llegue a la línea justo a los $$5{,}0\,\mathrm{s}$$?
+
+Calcula tu respuesta y compruébala en el simulador. La llegada tiene un margen de $$\pm 0{,}1\,\mathrm{s}$$.
+
+<CartPushChallenge title="Reto · El carrito a la caja" mass={16} friction={9.5} distance={4} time={5} tolerance={0.1} />
+
+<details>
+<summary>Ver solución</summary>
+
+**1. Diagrama de cuerpo libre**
+
+Sobre el carrito actúan cuatro fuerzas: el empuje $$\vec{F}$$ (horizontal, hacia la caja), la fricción $$\vec{f}$$ de $$9{,}5\,\mathrm{N}$$ (horizontal, opuesta al movimiento), el peso $$m\vec{g}$$ (hacia abajo) y la normal $$\vec{N}$$ (hacia arriba). En la vertical no hay aceleración, así que $$N = mg = (16\,\mathrm{kg})(9{,}8\,\mathrm{m/s^2}) \approx 157\,\mathrm{N}$$: estas dos fuerzas se equilibran y no intervienen en el movimiento horizontal.
+
+**2. Aceleración necesaria**
+
+El carrito parte del reposo con aceleración constante, así que $$x = \tfrac{1}{2}at^2$$. Para recorrer $$4{,}0\,\mathrm{m}$$ en $$5{,}0\,\mathrm{s}$$:
+
+$$
+a = \frac{2x}{t^2} = \frac{2(4{,}0\,\mathrm{m})}{(5{,}0\,\mathrm{s})^2} = 0{,}32\,\mathrm{m/s^2}
+$$
+
+**3. Fuerza de empuje**
+
+Con la Segunda Ley en la dirección del movimiento:
+
+$$
+F_{\text{neta}} = F - f = ma \quad \Rightarrow \quad F = ma + f = (16\,\mathrm{kg})(0{,}32\,\mathrm{m/s^2}) + 9{,}5\,\mathrm{N} = 5{,}12\,\mathrm{N} + 9{,}5\,\mathrm{N} \approx 14{,}6\,\mathrm{N}
+$$
+
+Hay que empujar con **$$14{,}6\,\mathrm{N}$$**. El carrito llega a la caja con una rapidez $$v = at = (0{,}32\,\mathrm{m/s^2})(5{,}0\,\mathrm{s}) = 1{,}6\,\mathrm{m/s}$$.
+
+Es el Ejercicio 3 al revés: allí la fuerza daba la aceleración y la cinemática el movimiento; aquí el movimiento pedido da la aceleración y la Segunda Ley, la fuerza. Fíjate en que casi dos tercios del empuje ($$9{,}5\,\mathrm{N}$$ de $$14{,}6\,\mathrm{N}$$) solo compensan la fricción: si la olvidas y empujas con $$ma = 5{,}12\,\mathrm{N}$$, el empuje ni siquiera la vence y el carrito no arranca. Y el margen es estrecho: con $$15\,\mathrm{N}$$ llegas $$0{,}18\,\mathrm{s}$$ antes y con $$14\,\mathrm{N}$$, $$0{,}33\,\mathrm{s}$$ tarde.
 
 </details>
 </Aside>

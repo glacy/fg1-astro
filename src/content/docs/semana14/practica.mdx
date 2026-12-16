@@ -5,6 +5,7 @@ keywords: ["torca", "momento de fuerza", "brazo de palanca", "producto vectorial
 draft: false
 ---
 import { Aside } from '@astrojs/starlight/components';
+import RollingRaceChallenge from '@/components/sim/RollingRaceChallenge.astro';
 
 <Aside type="note" icon="pencil" title="Ejercicio 1 — 🎯 Torca por componentes">
 Una fuerza $$\vec{F} = (-1\,\mathrm{N})\,\hat{\iota} + (-2\,\mathrm{N})\,\hat{\jmath}$$ actúa sobre un objeto en el punto cuya posición respecto al eje es $$\vec{r} = (+2\,\mathrm{m})\,\hat{\iota} + (-3\,\mathrm{m})\,\hat{\jmath}$$.
@@ -230,7 +231,7 @@ $$
 T_2 = m_2(g + a_2) = (10)(9{,}8 + 1{,}1) \approx 1{,}1\times 10^2\,\mathrm{N}
 $$
 
-Verificación: $$T_1 R_1 - T_2 R_2 = 21{,}9 - 21{,}8 \approx 0{,}08\,\mathrm{N}\cdot\mathrm{m} = I\alpha$$ ✓. Y note que ambas tensiones son menores de lo que serían en reposo estático del lado que baja y mayores del que sube: las tensiones "respiren" con la aceleración, igual que en los problemas de Newton de la semana 7.
+Verificación: $$T_1 R_1 - T_2 R_2 = 21{,}9 - 21{,}8 \approx 0{,}08\,\mathrm{N}\cdot\mathrm{m} = I\alpha$$ ✓. Y note que ambas tensiones son menores de lo que serían en reposo estático del lado que baja y mayores del que sube: las tensiones "respiran" con la aceleración, igual que en los problemas de Newton de la semana 7.
 
 </details>
 </Aside>
@@ -355,6 +356,73 @@ $$
 **4. ¿Vale la pena?**
 
 Al acelerar desde cero, cada joule debe suministrarse una sola vez, y el ahorro de $$77\,\mathrm{J}$$ es casi invisible. Pero en una competencia, la ciclista **frena y vuelve a acelerar** decenas de veces por curva: esa energía rotacional se pierde en cada frenada y debe reconstruirse con las piernas en cada salida. Con $$77\,\mathrm{J}$$ por incidente y treinta incidentes, son $$2{,}3\,\mathrm{kJ}$$ — el equivalente de un tramo de subida extra. El efecto es real pero modesto: el peaje rotacional de las ruedas es pequeño porque son ligeras frente al conjunto. Donde la masa giratoria manda —en un volante de inercia o en el plato de un torno—, la lección sí es mayúscula: masa que gira, energía que cuesta dos veces.
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 9 — 🏁 Reto: empate en la rodadura">
+En una feria de ciencias se enfrentan dos rampas. Por la de la izquierda, inclinada $$35^\circ$$, se suelta desde el reposo una esfera sólida ($$I_{\text{cm}} = \frac{2}{5}MR^2$$) a una altura $$h_1 = 1{,}30\,\mathrm{m}$$ sobre el pie de la rampa. Por la de la derecha, inclinada $$40^\circ$$, se suelta al mismo tiempo un aro ($$I_{\text{cm}} = MR^2$$). Ambos ruedan sin deslizar.
+
+¿Desde qué altura $$h_2$$ (sobre el pie de su rampa) hay que soltar el aro para que llegue abajo con la **misma rapidez** que la esfera?
+
+Calcule su respuesta y compruébela en el simulador. Los radares al pie de cada rampa declaran empate si las rapideces difieren en $$0{,}04\,\mathrm{m/s}$$ o menos (alrededor del $$1\%$$).
+
+<RollingRaceChallenge
+  title="Reto · Empate en la rodadura"
+  first={{ shape: 'sphere', h: 1.3, angle: 35 }}
+  second={{ shape: 'hoop', angle: 40 }}
+  maxHeight={2.6}
+  tolerance={0.04}
+/>
+
+<details>
+<summary>Ver solución</summary>
+
+**Rapidez al pie de una rampa**
+
+Como ruedan sin deslizar, la fricción estática no trabaja y la energía mecánica se conserva. Con $$\omega = v_{\text{cm}}/R$$, igual que en el Ejercicio 6:
+
+$$
+M g h = \frac{1}{2}M v_{\text{cm}}^2 + \frac{1}{2}I_{\text{cm}}\frac{v_{\text{cm}}^2}{R^2}
+\quad\Rightarrow\quad
+v_{\text{cm}} = \sqrt{\frac{2 g h}{1 + I_{\text{cm}}/MR^2}}
+$$
+
+El ángulo de la rampa no aparece: la rapidez final depende solo de la altura y de la forma del cuerpo.
+
+**La esfera**
+
+$$
+v_1 = \sqrt{\frac{2 g h_1}{1 + \frac{2}{5}}} = \sqrt{\frac{10}{7}(9{,}8)(1{,}30)} = \sqrt{18{,}2} \approx 4{,}27\,\mathrm{m/s}
+$$
+
+**Condición de empate**
+
+Para el aro, $$I_{\text{cm}}/MR^2 = 1$$, así que $$v_2 = \sqrt{g h_2}$$. Igualando $$v_2 = v_1$$:
+
+$$
+g\,h_2 = \frac{10}{7}\,g\,h_1
+\quad\Rightarrow\quad
+h_2 = \frac{10}{7}\,h_1 = \frac{10}{7}(1{,}30) \approx 1{,}86\,\mathrm{m}
+$$
+
+El aro debe soltarse desde **$$1{,}86\,\mathrm{m}$$**, un $$43\%$$ más alto que la esfera: es el precio de su peaje rotacional. De la energía que entrega la gravedad, el aro destina la mitad a girar; la esfera, solo $$2/7$$.
+
+**El error típico**
+
+Si se ignora la rotación ($$v = \sqrt{2gh}$$ para ambos), sale $$h_2 = h_1 = 1{,}30\,\mathrm{m}$$, y entonces el aro llega a $$\sqrt{(9{,}8)(1{,}30)} \approx 3{,}57\,\mathrm{m/s}$$: $$0{,}70\,\mathrm{m/s}$$ más lento que la esfera.
+
+**Empate en rapidez, no en tiempo**
+
+Las rampas tienen distinta inclinación, así que los cuerpos **no** llegan a la vez. Cada uno baja con aceleración constante $$a = g\sin\theta/(1 + I_{\text{cm}}/MR^2)$$ a lo largo de un recorrido $$d = h/\sin\theta$$; como parte del reposo, tarda $$t = 2d/v$$:
+
+| | Esfera ($$35^\circ$$) | Aro ($$40^\circ$$) |
+|---|---|---|
+| Aceleración, $$a$$ | $$4{,}02\,\mathrm{m/s^2}$$ | $$3{,}15\,\mathrm{m/s^2}$$ |
+| Recorrido, $$d$$ | $$2{,}27\,\mathrm{m}$$ | $$2{,}89\,\mathrm{m}$$ |
+| Tiempo, $$t$$ | $$1{,}06\,\mathrm{s}$$ | $$1{,}35\,\mathrm{s}$$ |
+
+La esfera llega casi $$0{,}3\,\mathrm{s}$$ antes, pero ambos cruzan la meta a $$4{,}27\,\mathrm{m/s}$$: la energía decide la rapidez final; la inclinación solo decide cuánto se tarda en llegar.
 
 </details>
 </Aside>

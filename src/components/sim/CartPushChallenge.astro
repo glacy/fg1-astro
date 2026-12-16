@@ -1,0 +1,463 @@
+---
+/**
+ * CartPushChallenge — reto del carrito del supermercado (semana 6): calcular el
+ * empuje horizontal constante para que el carrito, que parte del reposo y sufre
+ * una fricción constante, llegue a la caja justo en el instante pedido.
+ *
+ * Escena a escala 1:1 (vista lateral) con las fuerzas sobre el carrito, un reloj
+ * y una línea de tiempo con la ventana de llegada. Reglas en ./cart-push.ts.
+ *
+ *   import CartPushChallenge from '@/components/sim/CartPushChallenge.astro';
+ *   <CartPushChallenge title="Reto · El carrito a la caja" mass={16} friction={9.5} distance={4} time={5} />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { CartPushConfig } from './cart-push';
+import { formatNumber, formatValue } from './format';
+
+interface Props {
+  title: string;
+  /** Masa del carrito con las compras (kg). */
+  mass: number;
+  /** Fricción mientras se mueve (N). */
+  friction: number;
+  /** Distancia hasta la caja (m). */
+  distance: number;
+  /** Instante en que debe llegar (s). */
+  time: number;
+  /** Margen de llegada (s). */
+  tolerance?: number;
+  g?: number;
+  successText?: string;
+}
+
+const {
+  title,
+  mass,
+  friction,
+  distance,
+  time,
+  tolerance = 0.1,
+  g = 9.8,
+  successText = '¡Justo a tiempo! 🛒',
+} = Astro.props;
+
+const config: CartPushConfig = { mass, friction, distance, time, tolerance, g, successText };
+
+const inputs: ChallengeInput[] = [
+  { key: 'F', label: 'Fuerza de empuje, <i>F</i>', symbol: 'F', name: 'la fuerza de empuje', unit: 'N', min: 0, max: 500 },
+];
+
+const givens = [
+  `m = ${formatValue(mass)} kg`,
+  `fricción: ${formatValue(friction)} N`,
+  `caja a ${formatNumber(distance, 1)} m`,
+  `llegar a los ${formatNumber(time, 1)} s ± ${formatValue(tolerance)} s`,
+];
+---
+
+<ChallengeFrame
+  tag="cart-push-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro="Haz el cálculo, escribe la fuerza y empuja el carrito."
+  successText={successText}
+  actionLabel="🛒 Empujar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: vista lateral del carrito y línea de tiempo`} focusable="false">
+    <g class="cpush-scenery"></g>
+    <g class="cpush-shopper"></g>
+    <g class="cpush-cart"></g>
+    <g class="cpush-forces">
+      <g class="cpush-vec cpush-vec--N"><line></line><polygon></polygon></g>
+      <g class="cpush-vec cpush-vec--w"><line></line><polygon></polygon></g>
+      <g class="cpush-vec cpush-vec--f"><line></line><polygon></polygon></g>
+      <g class="cpush-vec cpush-vec--F"><line></line><polygon></polygon></g>
+      <circle class="cpush-dot" r="2.5"></circle>
+      <text class="cpush-flabel cpush-flabel--N" data-label="N">N</text>
+      <text class="cpush-flabel cpush-flabel--w" data-label="w">mg</text>
+      <text class="cpush-flabel cpush-flabel--f" data-label="f"></text>
+      <text class="cpush-flabel cpush-flabel--F" data-label="F"></text>
+    </g>
+    <text class="cpush-readout"><tspan data-live="t"></tspan><tspan class="cpush-readout-sub" data-live="xv" dx="12"></tspan></text>
+    <g class="cpush-timeline"></g>
+    <g class="cpush-ghosts"></g>
+    <g class="cpush-cursor">
+      <line></line>
+      <polygon></polygon>
+    </g>
+  </svg>
+</ChallengeFrame>
+
+<style is:global>
+  cart-push-challenge .cpush-floor { stroke: var(--sl-color-gray-3); stroke-width: 1.5; }
+  cart-push-challenge .cpush-tile { stroke: var(--sl-color-gray-5); stroke-width: 1; }
+  cart-push-challenge .cpush-goal { fill: var(--sl-color-green); opacity: 0.8; }
+  cart-push-challenge .cpush-counter { fill: var(--sl-color-gray-6); stroke: var(--sl-color-gray-4); stroke-width: 1.5; }
+  cart-push-challenge .cpush-belt { stroke: var(--sl-color-gray-2); stroke-width: 4; stroke-linecap: round; }
+  cart-push-challenge .cpush-register { fill: var(--sl-color-gray-5); stroke: var(--sl-color-gray-3); stroke-width: 1; }
+  cart-push-challenge .cpush-screen { fill: var(--sl-color-blue-low); stroke: var(--sl-color-blue); stroke-width: 1; }
+  cart-push-challenge .cpush-signpost { stroke: var(--sl-color-gray-4); stroke-width: 2; }
+  cart-push-challenge .cpush-sign { fill: var(--sl-color-text-accent); }
+  cart-push-challenge .cpush-sign-text { fill: var(--sl-color-black); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-anchor: middle; }
+  cart-push-challenge .cpush-wire { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 1.6; stroke-linejoin: round; }
+  cart-push-challenge .cpush-wire-thin { stroke: var(--sl-color-gray-3); stroke-width: 1; }
+  cart-push-challenge .cpush-handle { stroke: var(--sl-color-red); stroke-width: 4; stroke-linecap: round; }
+  cart-push-challenge .cpush-wheel { fill: var(--sl-color-gray-1); }
+  cart-push-challenge .cpush-goods--a { fill: var(--sl-color-orange); }
+  cart-push-challenge .cpush-goods--b { fill: var(--sl-color-green); }
+  cart-push-challenge .cpush-goods--c { fill: var(--sl-color-purple); }
+  cart-push-challenge .cpush-person { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  cart-push-challenge .cpush-head { fill: var(--sl-color-gray-2); }
+  cart-push-challenge .cpush-vec line { stroke-width: 2.5; stroke-linecap: round; stroke: var(--cpush-c); }
+  cart-push-challenge .cpush-vec polygon { fill: var(--cpush-c); }
+  cart-push-challenge .cpush-vec--F { --cpush-c: var(--sl-color-blue); }
+  cart-push-challenge .cpush-vec--f { --cpush-c: var(--sl-color-red); }
+  cart-push-challenge .cpush-vec--N,
+  cart-push-challenge .cpush-vec--w { --cpush-c: var(--sl-color-gray-2); }
+  cart-push-challenge .cpush-vec.is-unknown { opacity: 0.4; }
+  cart-push-challenge .cpush-dot { fill: var(--sl-color-white); }
+  cart-push-challenge .cpush-flabel { font-size: 12px; font-weight: 600; font-style: italic; paint-order: stroke; stroke: var(--sl-color-bg); stroke-width: 3px; }
+  cart-push-challenge .cpush-flabel--F { fill: var(--sl-color-blue-high); }
+  cart-push-challenge .cpush-flabel--f { fill: var(--sl-color-red-high); }
+  cart-push-challenge .cpush-flabel--N,
+  cart-push-challenge .cpush-flabel--w { fill: var(--sl-color-gray-2); }
+  cart-push-challenge .cpush-readout { fill: var(--sl-color-white); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  cart-push-challenge .cpush-readout.is-late { fill: var(--sl-color-red-high); }
+  cart-push-challenge .cpush-readout.is-ok { fill: var(--sl-color-green-high); }
+  cart-push-challenge .cpush-readout-sub { fill: var(--sl-color-gray-2); font-size: 12px; font-weight: 400; }
+  cart-push-challenge .cpush-band { fill: var(--sl-color-green); opacity: 0.35; }
+  cart-push-challenge .cpush-bar { stroke: var(--sl-color-gray-3); stroke-width: 1.5; }
+  cart-push-challenge .cpush-target { stroke: var(--sl-color-green); stroke-width: 2; }
+  cart-push-challenge .cpush-cursor line { stroke: var(--sl-color-text-accent); stroke-width: 2; }
+  cart-push-challenge .cpush-cursor polygon { fill: var(--sl-color-text-accent); }
+  cart-push-challenge .cpush-tl-title { fill: var(--sl-color-gray-2); font-size: 11px; }
+</style>
+
+<script>
+  import { ChallengeBase, type Attempt, type Values } from './challenge-base';
+  import { EXTRA_TIME, cartAcceleration, cartPosition, evaluatePush, type CartPushConfig, type CartPushOutcome } from './cart-push';
+  import { formatNumber } from './format';
+  import { Stage, setArrow, setAttrs, show, svgEl } from './stage';
+
+  const MAX_GHOSTS = 6;
+  /** Medidas del carrito y de quien empuja (m). */
+  const CART_L = 0.95;
+  const CART_H = 0.95;
+  /** Ventana visible (m): desde detrás de quien empuja hasta pasada la caja. */
+  const X_BEHIND = 1.9;
+  const X_AHEAD = 1.9;
+  const Y_TOP = 2.1;
+  /** Altura del punto de aplicación del diagrama de fuerzas (m). */
+  const DCL_Y = 0.66;
+  /** Alto de la línea de tiempo bajo el piso (px). */
+  const TIMELINE_H = 46;
+
+  /** Escenario a escala 1:1 con márgenes propios: arriba el reloj, abajo distancias y línea de tiempo. */
+  class SceneStage extends Stage {
+    readonly pad = { l: 14, r: 14, t: 30, b: 24 + TIMELINE_H };
+  }
+
+  class CartPushChallenge extends ChallengeBase<CartPushConfig, CartPushOutcome> {
+    #stage = new SceneStage();
+    #el!: {
+      svg: SVGSVGElement;
+      scenery: SVGGElement;
+      shopper: SVGGElement;
+      legs: SVGPolylineElement;
+      cart: SVGGElement;
+      vec: Record<'N' | 'w' | 'f' | 'F', SVGGElement>;
+      label: Record<'N' | 'w' | 'f' | 'F', SVGTextElement>;
+      dot: SVGCircleElement;
+      readout: SVGTextElement;
+      liveT: SVGTSpanElement;
+      liveXV: SVGTSpanElement;
+      timeline: SVGGElement;
+      ghosts: SVGGElement;
+      cursor: SVGGElement;
+    };
+    /** Línea de tiempo: t (s) → px. */
+    #tl = { l: 0, r: 0, y: 0, tMax: 1 };
+    /** Escala de las fuerzas horizontales (px/N) y largo fijo de N y mg (px). */
+    #fScale = 3;
+    #vLen = 44;
+    /** Posición actual del frente del carrito (m). */
+    #x = 0;
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      this.#el = {
+        svg: q('.psim-svg'),
+        scenery: q('.cpush-scenery'),
+        shopper: q('.cpush-shopper'),
+        legs: svgEl('polyline', { class: 'cpush-person' }),
+        cart: q('.cpush-cart'),
+        vec: { N: q('.cpush-vec--N'), w: q('.cpush-vec--w'), f: q('.cpush-vec--f'), F: q('.cpush-vec--F') },
+        label: { N: q('[data-label="N"]'), w: q('[data-label="w"]'), f: q('[data-label="f"]'), F: q('[data-label="F"]') },
+        dot: q('.cpush-dot'),
+        readout: q('.cpush-readout'),
+        liveT: q('[data-live="t"]'),
+        liveXV: q('[data-live="xv"]'),
+        timeline: q('.cpush-timeline'),
+        ghosts: q('.cpush-ghosts'),
+        cursor: q('.cpush-cursor'),
+      };
+    }
+
+    protected layout(w: number) {
+      const cfg = this.config;
+      const stage = this.#stage;
+      const xLo = -X_BEHIND;
+      const xHi = cfg.distance + X_AHEAD;
+      const plotW = w - stage.pad.l - stage.pad.r;
+      const h = Math.round(stage.pad.t + stage.pad.b + (plotW * Y_TOP) / (xHi - xLo));
+      stage.fit(this.#el.svg, w, h, xLo, xHi, Y_TOP);
+      this.#fScale = Math.min(4, Math.max(2.2, 0.006 * w));
+      // N y mg no deben atravesar el piso.
+      this.#vLen = Math.min(50, Math.max(20, 0.07 * w), (DCL_Y - 0.04) * stage.scale);
+
+      const tl = this.#tl;
+      Object.assign(tl, { l: stage.pad.l + 4, r: w - stage.pad.r - 34, y: h - 26, tMax: cfg.time + EXTRA_TIME });
+      setAttrs(this.#el.readout, { x: stage.pad.l, y: 18 });
+
+      this.#drawScenery(w);
+      this.#drawTimeline();
+      this.#drawCart();
+      this.#drawShopper();
+      this.#drawGhosts();
+
+      const last = this.attempts.at(-1);
+      if (last) this.#frame(last.values.F, last.outcome.tEnd, last.outcome);
+      else this.#frame(null, 0);
+    }
+
+    protected evaluate(values: Values): CartPushOutcome {
+      return evaluatePush(values.F, this.config);
+    }
+
+    protected play(values: Values, outcome: CartPushOutcome, done: () => void) {
+      this.#el.readout.classList.remove('is-ok', 'is-late');
+      this.runTimeline(outcome.tEnd, (t) => this.#frame(values.F, t), () => {
+        this.#frame(values.F, outcome.tEnd, outcome);
+        done();
+      });
+    }
+
+    protected afterAttempt(_attempt: Attempt<CartPushOutcome>) {
+      this.#drawGhosts();
+    }
+
+    /** La flecha de F sigue al valor escrito; sin intentos en curso, el carrito vuelve a la salida. */
+    protected preview(values: Partial<Values>) {
+      if (this.attempts.length === 0) this.#frame(values.F ?? null, 0);
+      else this.#forces(values.F ?? null, this.#x);
+    }
+
+    // ── Estado ────────────────────────────────────────────────────────
+
+    /** Coloca carrito, persona, fuerzas, reloj y cursor en el instante t con empuje F. */
+    #frame(F: number | null, t: number, outcome?: CartPushOutcome) {
+      const cfg = this.config;
+      const a = F === null ? 0 : cartAcceleration(F, cfg);
+      const x = Math.min(cartPosition(a, t), cfg.distance);
+      this.#x = x;
+      const { X, Y } = this.#stage;
+      this.#el.cart.setAttribute('transform', `translate(${X(x)} ${Y(0)})`);
+      this.#el.shopper.setAttribute('transform', `translate(${X(x)} ${Y(0)})`);
+      this.#setLegs(x);
+      this.#forces(F, x);
+
+      const el = this.#el;
+      el.liveT.textContent = `t = ${formatNumber(t)} s`;
+      el.liveXV.textContent = `x = ${formatNumber(x)} m · v = ${formatNumber(a * t)} m/s`;
+      if (outcome) {
+        el.readout.classList.toggle('is-ok', outcome.hit);
+        el.readout.classList.toggle('is-late', !outcome.hit);
+      } else {
+        el.readout.classList.remove('is-ok');
+        el.readout.classList.toggle('is-late', t > cfg.time + cfg.tolerance);
+      }
+      this.#placeCursor(t);
+    }
+
+    /** Diagrama de fuerzas sobre el carrito (modelo de partícula, desde su centro). */
+    #forces(F: number | null, x: number) {
+      const cfg = this.config;
+      const { X, Y } = this.#stage;
+      const el = this.#el;
+      const cx = X(x - CART_L / 2);
+      const cy = Y(DCL_Y);
+      const k = this.#fScale;
+      const cap = 3.2 * this.#vLen;
+      setAttrs(el.dot, { cx, cy });
+
+      setArrow(el.vec.N, cx, cy, cx, cy - this.#vLen);
+      setArrow(el.vec.w, cx, cy, cx, cy + this.#vLen);
+      setAttrs(el.label.N, { x: cx + 6, y: cy - this.#vLen + 8 });
+      setAttrs(el.label.w, { x: cx + 6, y: cy + this.#vLen - 2 });
+
+      // Push: valor escrito, o una flecha tenue con "?" si todavía no hay.
+      const unknown = F === null;
+      const push = unknown ? cfg.friction * 1.5 : F;
+      const lenF = Math.min(cap, push * k);
+      el.vec.F.classList.toggle('is-unknown', unknown);
+      setArrow(el.vec.F, cx, cy, cx + lenF, cy);
+      show(el.label.F, true);
+      el.label.F.textContent = unknown ? 'F = ?' : 'F';
+      setAttrs(el.label.F, { x: cx + Math.max(lenF, 8) + 4, y: cy + 4, 'text-anchor': 'start' });
+
+      // Fricción: cinética si el empuje la vence; si no, la estática iguala al empuje.
+      const moving = !unknown && push > cfg.friction;
+      const fric = unknown || moving ? cfg.friction : push;
+      const lenf = Math.min(cap, fric * k);
+      setArrow(el.vec.f, cx, cy, cx - lenf, cy);
+      show(el.label.f, fric > 0);
+      el.label.f.textContent = moving || unknown ? 'f' : 'fₛ';
+      setAttrs(el.label.f, { x: cx - Math.max(lenf, 8) - 4, y: cy - 7, 'text-anchor': 'end' });
+    }
+
+    #placeCursor(t: number) {
+      const tl = this.#tl;
+      const px = this.#TX(Math.min(t, tl.tMax));
+      const [line, tri] = [...this.#el.cursor.children] as SVGElement[];
+      setAttrs(line, { x1: px, y1: tl.y - 13, x2: px, y2: tl.y + 2 });
+      tri.setAttribute('points', `${px - 5},${tl.y - 19} ${px + 5},${tl.y - 19} ${px},${tl.y - 12}`);
+    }
+
+    #TX = (t: number) => this.#tl.l + (t / this.#tl.tMax) * (this.#tl.r - this.#tl.l);
+
+    // ── Dibujo ────────────────────────────────────────────────────────
+
+    #drawScenery(w: number) {
+      const cfg = this.config;
+      const { X, Y, scale } = this.#stage;
+      const d = cfg.distance;
+      const floorY = Y(0);
+      const nodes: SVGElement[] = [];
+      // Baldosas y piso.
+      for (let x = -X_BEHIND; x <= d + X_AHEAD; x += 0.5) {
+        nodes.push(svgEl('line', { class: 'cpush-tile', x1: X(x), y1: floorY, x2: X(x) - 0.12 * scale, y2: floorY + 6 }));
+      }
+      nodes.push(svgEl('line', { class: 'cpush-floor', x1: 0, y1: floorY, x2: w, y2: floorY }));
+      // Distancias desde la salida.
+      for (let m = 0; m <= d + 1e-9; m += 1) {
+        nodes.push(
+          svgEl('line', { class: 'psim-axis', x1: X(m), y1: floorY, x2: X(m), y2: floorY + 5 }),
+          svgEl('text', { class: 'psim-tick', x: X(m), y: floorY + 17, 'text-anchor': 'middle' }, `${formatNumber(m, 0)} m`),
+        );
+      }
+      // Línea de llegada frente a la caja.
+      nodes.push(svgEl('rect', { class: 'cpush-goal', x: X(d) - 2.5, y: floorY - 5, width: 5, height: 10, rx: 1 }));
+      // Caja: mostrador con banda, registradora y rótulo.
+      const c0 = d + 0.5;
+      const c1 = d + X_AHEAD + 0.2;
+      nodes.push(
+        svgEl('rect', { class: 'cpush-counter', x: X(c0), y: Y(0.9), width: X(c1) - X(c0), height: Y(0) - Y(0.9) }),
+        svgEl('line', { class: 'cpush-belt', x1: X(c0 + 0.05), y1: Y(0.9), x2: X(c0 + 0.85), y2: Y(0.9) }),
+        svgEl('rect', { class: 'cpush-register', x: X(c0 + 1.0), y: Y(1.22), width: 0.36 * scale, height: 0.32 * scale, rx: 2 }),
+        svgEl('rect', { class: 'cpush-screen', x: X(c0 + 1.05), y: Y(1.18), width: 0.26 * scale, height: 0.14 * scale, rx: 1 }),
+        svgEl('line', { class: 'cpush-signpost', x1: X(c0 + 0.3), y1: Y(0.9), x2: X(c0 + 0.3), y2: Y(1.8) }),
+        svgEl('rect', { class: 'cpush-sign', x: X(c0 + 0.3) - 22, y: Y(1.8) - 16, width: 44, height: 16, rx: 3 }),
+        svgEl('text', { class: 'cpush-sign-text', x: X(c0 + 0.3), y: Y(1.8) - 4.5 }, 'CAJA'),
+      );
+      this.#el.scenery.replaceChildren(...nodes);
+    }
+
+    /** Carrito en px, con el frente en (0, 0) sobre el piso y mirando a +x. */
+    #drawCart() {
+      const s = this.#stage.scale;
+      const P = (x: number, y: number) => `${x * s},${-y * s}`;
+      const back = -CART_L;
+      const nodes: SVGElement[] = [
+        // Compras asomando sobre la canasta.
+        svgEl('rect', { class: 'cpush-goods--a', x: (back + 0.14) * s, y: -1.08 * s, width: 0.24 * s, height: 0.3 * s, rx: 1 }),
+        svgEl('rect', { class: 'cpush-goods--b', x: (back + 0.42) * s, y: -1.02 * s, width: 0.2 * s, height: 0.24 * s, rx: 1 }),
+        svgEl('rect', { class: 'cpush-goods--c', x: (back + 0.64) * s, y: -1.12 * s, width: 0.12 * s, height: 0.34 * s, rx: 1 }),
+      ];
+      // Rejilla de la canasta.
+      for (let i = 1; i < 6; i++) {
+        const u = i / 6;
+        const xt = back + u * CART_L;
+        const xb = back + 0.1 + u * (CART_L - 0.18);
+        nodes.push(svgEl('line', { class: 'cpush-wire-thin', x1: xt * s, y1: -CART_H * s, x2: xb * s, y2: -0.45 * s }));
+      }
+      nodes.push(
+        svgEl('polygon', { class: 'cpush-wire', points: `${P(back, CART_H)} ${P(0, CART_H)} ${P(-0.08, 0.45)} ${P(back + 0.1, 0.45)}` }),
+        svgEl('polyline', { class: 'cpush-wire', points: `${P(back + 0.1, 0.45)} ${P(back + 0.12, 0.1)} ${P(-0.14, 0.1)} ${P(-0.08, 0.45)}` }),
+        svgEl('line', { class: 'cpush-wire', x1: (back + 0.12) * s, y1: -0.24 * s, x2: -0.12 * s, y2: -0.24 * s }),
+        svgEl('line', { class: 'cpush-handle', x1: back * s, y1: -CART_H * s, x2: (back - 0.1) * s, y2: -1.02 * s }),
+        svgEl('circle', { class: 'cpush-wheel', cx: (back + 0.14) * s, cy: -0.055 * s, r: Math.max(2.5, 0.055 * s) }),
+        svgEl('circle', { class: 'cpush-wheel', cx: -0.16 * s, cy: -0.055 * s, r: Math.max(2.5, 0.055 * s) }),
+      );
+      this.#el.cart.replaceChildren(...nodes);
+    }
+
+    /** Persona que empuja, de pie detrás del carrito (en px, relativa al frente del carrito). */
+    #drawShopper() {
+      const s = this.#stage.scale;
+      const hx = -CART_L - 0.5;
+      const P = (x: number, y: number) => `${x * s},${-y * s}`;
+      this.#el.shopper.replaceChildren(
+        this.#el.legs,
+        svgEl('polyline', { class: 'cpush-person', points: `${P(hx, 0.92)} ${P(hx + 0.12, 1.42)}` }),
+        svgEl('polyline', { class: 'cpush-person', points: `${P(hx + 0.12, 1.38)} ${P(hx + 0.3, 1.12)} ${P(-CART_L - 0.1, 1.02)}` }),
+        svgEl('circle', { class: 'cpush-head', cx: (hx + 0.15) * s, cy: -1.58 * s, r: 0.11 * s }),
+      );
+    }
+
+    /** Piernas que dan pasos según la distancia recorrida. */
+    #setLegs(x: number) {
+      const s = this.#stage.scale;
+      const hx = -CART_L - 0.5;
+      const stride = 0.2 * Math.cos((2 * Math.PI * x) / 1.1);
+      const P = (px: number, py: number) => `${px * s},${-py * s}`;
+      this.#el.legs.setAttribute('points', `${P(hx + stride, 0)} ${P(hx, 0.92)} ${P(hx - stride, 0)}`);
+    }
+
+    #drawTimeline() {
+      const cfg = this.config;
+      const tl = this.#tl;
+      const TX = this.#TX;
+      const nodes: SVGElement[] = [
+        svgEl('rect', {
+          class: 'cpush-band',
+          x: TX(cfg.time - cfg.tolerance),
+          y: tl.y - 10,
+          width: TX(cfg.time + cfg.tolerance) - TX(cfg.time - cfg.tolerance),
+          height: 12,
+        }),
+        svgEl('line', { class: 'cpush-bar', x1: tl.l, y1: tl.y, x2: tl.r, y2: tl.y }),
+        svgEl('line', { class: 'cpush-target', x1: TX(cfg.time), y1: tl.y - 12, x2: TX(cfg.time), y2: tl.y + 3 }),
+      ];
+      for (let t = 0; t <= tl.tMax + 1e-9; t += 1) {
+        const px = TX(t);
+        nodes.push(
+          svgEl('line', { class: 'psim-axis', x1: px, y1: tl.y, x2: px, y2: tl.y + 4 }),
+          svgEl('text', { class: 'psim-tick', x: px, y: tl.y + 16, 'text-anchor': t === 0 ? 'start' : 'middle' }, formatNumber(t, 0)),
+        );
+      }
+      nodes.push(svgEl('text', { class: 'cpush-tl-title', x: tl.r + 30, y: tl.y + 16, 'text-anchor': 'end' }, 't (s)'));
+      this.#el.timeline.replaceChildren(...nodes);
+    }
+
+    /** Instantes de llegada de los intentos anteriores sobre la línea de tiempo. */
+    #drawGhosts() {
+      const tl = this.#tl;
+      const nodes: SVGElement[] = [];
+      for (const a of this.attempts.slice(-MAX_GHOSTS)) {
+        const t = Math.min(a.outcome.tArrive, tl.tMax);
+        const px = this.#TX(t);
+        const y = tl.y - 4;
+        nodes.push(
+          a.outcome.hit
+            ? svgEl('circle', { class: 'chal-hit-mark', cx: px, cy: y, r: 4 })
+            : svgEl('text', { class: 'chal-miss-mark', x: px, y: y + 5 }, a.outcome.tArrive > tl.tMax ? '✕→' : '✕'),
+        );
+      }
+      this.#el.ghosts.replaceChildren(...nodes);
+    }
+  }
+
+  if (!customElements.get('cart-push-challenge')) customElements.define('cart-push-challenge', CartPushChallenge);
+</script>

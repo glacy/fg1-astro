@@ -5,6 +5,7 @@ keywords: ["cantidad de movimiento", "momento lineal", "impulso", "teorema del i
 draft: false
 ---
 import { Aside } from '@astrojs/starlight/components';
+import AirTrackChallenge from '@/components/sim/AirTrackChallenge.astro';
 
 <Aside type="note" icon="pencil" title="Ejercicio 1 — 🎾 El revés de la pelota">
 Una pelota de tenis de $$57\,\mathrm{g}$$ llega horizontalmente a una pared a $$30\,\mathrm{m/s}$$ y rebota en la misma línea con rapidez de $$20\,\mathrm{m/s}$$. El contacto con la pared dura $$20\,\mathrm{ms}$$.
@@ -67,7 +68,7 @@ Justo la mitad de la fuerza pico: para una curva simétrica, la fuerza media equ
 
 **3. ¿Suficiente?**
 
-El golpe entrega $$1{,}6\,\mathrm{N}\cdot\mathrm{s}$$, por encima de los $$1{,}5\,\mathrm{N}\cdot\mathrm{s}$$ requeridos. Gráficamente, la línea horizontal de $$750\,\mathrm{N}$$ (que haría un rectángulo de $$1{,}5\,\mathrm{N}\cdot\mathrm{s}$$ en $$4{,}0\,\mathrm{ms}$$) queda por debajo del pulso del martillo en todo el intervalo: el área del triángulo supera al rectángulo. El martillo sirve, con un margen del $$7\%$$ —más bien justo, honestamente.
+El golpe entrega $$1{,}6\,\mathrm{N}\cdot\mathrm{s}$$, por encima de los $$1{,}5\,\mathrm{N}\cdot\mathrm{s}$$ requeridos. Gráficamente: un pulso de la misma forma y duración, pero con pico de $$750\,\mathrm{N}$$, encerraría justo $$\frac{1}{2}(4{,}0\,\mathrm{ms})(750\,\mathrm{N}) = 1{,}5\,\mathrm{N}\cdot\mathrm{s}$$. El triángulo del martillo, con pico de $$800\,\mathrm{N}$$, contiene por completo a ese triángulo, así que su área es mayor. El martillo sirve, con un margen del $$7\%$$ —más bien justo, honestamente.
 
 </details>
 </Aside>
@@ -178,7 +179,15 @@ Como $$K_{\text{antes}} > K_{\text{después}}$$, el choque fue **inelástico**: 
 
 **3. ¿Y si fuera elástico?**
 
-En un choque perfectamente elástico entre una bola que persigue a otra en reposo, la conservación simultánea de $$\vec{P}$$ y $$K$$ obliga a resultados más rígidos. Para las masas de este problema, la solución elástica exige que la primera bola se **detenga** y la segunda salga con toda la rapidez inicial. Que aquí la primera bola siga avanzando a $$1{,}0\,\mathrm{m/s}$$ ya insinúa, sin necesidad de cálculos, que el choque no fue elástico.
+En un choque perfectamente elástico entre una bola que persigue a otra en reposo, la conservación simultánea de $$\vec{P}$$ y $$K$$ fija por completo las velocidades finales. La primera bola solo se detiene si las masas son iguales, y rebota si es más liviana que la segunda. Como aquí es más pesada ($$3{,}0 > 2{,}0\,\mathrm{kg}$$), la respuesta es **sí**: en un choque elástico seguiría hacia adelante, más despacio:
+
+$$
+v_1' = \frac{m_1 - m_2}{m_1 + m_2}\,v_1 = \frac{1{,}0}{5{,}0}(4{,}0) = 0{,}80\,\mathrm{m/s}
+\qquad
+v_2' = \frac{2m_1}{m_1 + m_2}\,v_1 = \frac{6{,}0}{5{,}0}(4{,}0) = 4{,}8\,\mathrm{m/s}
+$$
+
+Lo que delata que el choque real no fue elástico no es que la primera bola siga avanzando, sino los valores: $$1{,}0$$ y $$4{,}5\,\mathrm{m/s}$$ en lugar de $$0{,}80$$ y $$4{,}8\,\mathrm{m/s}$$, con la pérdida de $$2{,}25\,\mathrm{J}$$ calculada arriba.
 
 </details>
 </Aside>
@@ -220,7 +229,7 @@ Con un peso de $$W = 0{,}49\,\mathrm{N}$$, el concreto aplica unas 320 veces el 
 
 **4. El principio**
 
-Para un $$\Delta p$$ dado, $$F_{\text{media}} = \Delta p/\Delta t$$: **alargar el tiempo de contacto reduce la fuerza**. Es el principio del airbag, del casco con espuma interior, de las zonas de deformación de los autos y de las redes de los salto de altura: no cambian cuánto hay que frenar, cambian cuánto tiempo se tarda en frenar.
+Para un $$\Delta p$$ dado, $$F_{\text{media}} = \Delta p/\Delta t$$: **alargar el tiempo de contacto reduce la fuerza**. Es el principio del airbag, del casco con espuma interior, de las zonas de deformación de los autos y de las colchonetas del salto de altura: no cambian cuánto hay que frenar, cambian cuánto tiempo se tarda en frenar.
 
 </details>
 </Aside>
@@ -303,6 +312,75 @@ La balsa se desplaza $$1{,}0\,\mathrm{m}$$ en dirección **opuesta** a la camina
 **3. El centro de masa**
 
 Queda exactamente donde estaba: al ser nula la fuerza externa horizontal, el centro de masa del sistema persona–balsa no puede moverse, sin importar lo que haga la persona adentro. Verifíquelo con las cuentas: $$60(-2{,}0) + 120(1{,}0) = 0$$.
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 9 — 🚃 Reto: acople en el riel de aire">
+En el laboratorio, dos carritos se mueven sobre un riel de aire horizontal (fricción despreciable) y llevan velcro en los extremos que se enfrentan. El carrito B, de $$0{,}500\,\mathrm{kg}$$, se acerca desde la derecha a $$0{,}360\,\mathrm{m/s}$$. El carrito A, de $$0{,}300\,\mathrm{kg}$$, se lanza desde la izquierda contra él. Al chocar quedan pegados, y el conjunto debe cruzar una fotocompuerta, a la derecha, a $$0{,}200\,\mathrm{m/s}$$.
+
+1. ¿Con qué rapidez hay que lanzar el carrito A?
+2. ¿Qué fracción de la energía cinética se pierde en el choque? ¿Cuánto vale la cantidad de movimiento total antes y después?
+
+Calcule su respuesta y compruébela en el simulador. La fotocompuerta mide con una incertidumbre de $$\pm 2\%$$: el reto se supera si el conjunto la cruza a una velocidad entre $$0{,}196$$ y $$0{,}204\,\mathrm{m/s}$$.
+
+<AirTrackChallenge
+  title="Reto · Acople en el riel de aire"
+  mA={0.3}
+  mB={0.5}
+  vB={-0.36}
+  target={0.2}
+  successText="¡Acople perfecto! 🚃"
+/>
+
+<details>
+<summary>Ver solución</summary>
+
+**1. Rapidez de lanzamiento**
+
+Tomemos positivo hacia la derecha, hacia la fotocompuerta. Entonces B tiene velocidad $$v_B = -0{,}360\,\mathrm{m/s}$$ y el conjunto debe salir con $$v' = +0{,}200\,\mathrm{m/s}$$. El choque es perfectamente inelástico: se conserva la cantidad de movimiento y los carritos comparten la velocidad final.
+
+$$
+m_A v_A + m_B v_B = (m_A + m_B)\,v'
+$$
+
+$$
+(0{,}300)\,v_A + (0{,}500)(-0{,}360) = (0{,}800)(0{,}200) \quad\Rightarrow\quad 0{,}300\,v_A - 0{,}180 = 0{,}160
+$$
+
+$$
+v_A = \frac{0{,}160 + 0{,}180}{0{,}300} = \frac{0{,}340}{0{,}300} \approx 1{,}13\,\mathrm{m/s}
+$$
+
+Hay que lanzar A a **$$1{,}13\,\mathrm{m/s}$$** hacia la derecha.
+
+El signo de $$v_B$$ es la clave del problema. Si se toma $$v_B = +0{,}360\,\mathrm{m/s}$$, resulta $$v_A = (0{,}160 - 0{,}180)/0{,}300 < 0$$: un absurdo. Y si se olvida la cantidad de movimiento de B, como si estuviera en reposo (igual que el auto del Ejercicio 3), sale $$v_A = 0{,}160/0{,}300 \approx 0{,}53\,\mathrm{m/s}$$ y el conjunto termina moviéndose **hacia la izquierda**: A no alcanza a anular los $$0{,}180\,\mathrm{kg}\cdot\mathrm{m/s}$$ que B traía en sentido contrario.
+
+El margen es estrecho porque A primero tiene que "cancelar" la cantidad de movimiento de B: un error de $$1\%$$ en $$v_A$$ se convierte en un error de más de $$2\%$$ en $$v'$$. Con $$1{,}1\,\mathrm{m/s}$$, por ejemplo, el conjunto sale a $$0{,}188\,\mathrm{m/s}$$ y el reto falla.
+
+**2. Cantidad de movimiento y energía**
+
+La cantidad de movimiento total es la misma antes y después, como exige la conservación:
+
+$$
+P_{\text{antes}} = (0{,}300)(1{,}133) + (0{,}500)(-0{,}360) = 0{,}340 - 0{,}180 = 0{,}160\,\mathrm{kg}\cdot\mathrm{m/s} = (0{,}800)(0{,}200) = P_{\text{después}}
+$$
+
+La energía cinética, en cambio, no se conserva:
+
+$$
+K_{\text{antes}} = \frac{1}{2}(0{,}300)(1{,}133)^2 + \frac{1}{2}(0{,}500)(0{,}360)^2 = 0{,}193 + 0{,}032 = 0{,}225\,\mathrm{J}
+$$
+
+$$
+K_{\text{después}} = \frac{1}{2}(0{,}800)(0{,}200)^2 = 0{,}016\,\mathrm{J}
+$$
+
+$$
+\frac{K_{\text{antes}} - K_{\text{después}}}{K_{\text{antes}}} = \frac{0{,}225 - 0{,}016}{0{,}225} \approx 0{,}93
+$$
+
+Se pierde cerca del **$$93\%$$** de la energía cinética, que se va en calor, sonido y deformación del velcro. Lo que sobrevive es justo la energía cinética del centro de masa: como $$P = M v_{\text{cm}}$$ se conserva, el conjunto pegado se mueve con $$v' = v_{\text{cm}} = 0{,}200\,\mathrm{m/s}$$, y ningún choque puede bajar la energía por debajo de $$\frac{1}{2}M v_{\text{cm}}^2 = 0{,}016\,\mathrm{J}$$. Las barras del simulador lo muestran: la de $$p$$ total no cambia en el choque; la de $$K$$ se desploma.
 
 </details>
 </Aside>

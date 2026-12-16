@@ -1,0 +1,294 @@
+---
+/**
+ * ProjectileChallenge — reto de puntería con tiro parabólico.
+ *
+ * Una magnitud que se pasa como prop queda fija (es un dato); la que se omite
+ * es incógnita. Las reglas están en ./projectile-challenge.ts; el marcado y la
+ * lógica comunes de los retos, en ChallengeFrame.astro y ./challenge-base.ts.
+ *
+ *   import ProjectileChallenge from '@/components/sim/ProjectileChallenge.astro';
+ *   <ProjectileChallenge
+ *     title="Reto · La canasta" h0={2} angle={52}
+ *     goal={{ kind: 'hoop', x: 4.6, y: 3.05, radius: 0.23, tolerance: 0.11 }}
+ *     view={{ xMax: 6, yMax: 4.5 }} successText="¡Canasta!"
+ *   />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { ChallengeConfig, Goal, Ring } from './projectile-challenge';
+import { formatAngle, formatNumber } from './format';
+
+interface Props {
+  title: string;
+  /** Altura del punto de lanzamiento (m). */
+  h0?: number;
+  g?: number;
+  /** Rapidez inicial fija (m/s); omitir si es incógnita. */
+  v0?: number;
+  /** Ángulo de elevación fijo (grados); omitir si es incógnita. */
+  angle?: number;
+  goal: Goal;
+  /** Aro que hay que atravesar antes del objetivo. */
+  ring?: Ring;
+  /** Cuántas soluciones distintas hay que encontrar. */
+  solutions?: number;
+  /** Región visible: x de 0 a xMax, y de 0 a yMax (m). */
+  view: { xMax: number; yMax: number };
+  successText?: string;
+}
+
+const { title, h0 = 0, g = 9.8, v0, angle, goal, ring, solutions = 1, view, successText = '¡Acertaste!' } = Astro.props;
+
+if (v0 !== undefined && angle !== undefined) {
+  throw new Error(`ProjectileChallenge "${title}": v0 y angle son datos; deja al menos uno como incógnita.`);
+}
+
+const config: ChallengeConfig = { h0, g, v0: v0 ?? null, angle: angle ?? null, goal, ring: ring ?? null, solutions, view, successText };
+
+const inputs: ChallengeInput[] = [];
+if (v0 === undefined) {
+  inputs.push({ key: 'v0', label: 'Rapidez inicial, <i>v</i><sub>0</sub>', symbol: 'v₀', name: 'la rapidez inicial', unit: 'm/s', min: 0.1, max: 60 });
+}
+if (angle === undefined) {
+  inputs.push({ key: 'angle', label: 'Ángulo de elevación, <i>α</i>', symbol: 'α', name: 'el ángulo de elevación', unit: '°', min: 1, max: 89 });
+}
+
+const givens = [
+  v0 !== undefined && `v₀ = ${formatNumber(v0, 1)} m/s`,
+  angle !== undefined && `α = ${formatAngle(angle)}°`,
+  h0 > 0 && `altura de lanzamiento = ${formatNumber(h0)} m`,
+  `g = ${g.toLocaleString('es-CR')} m/s²`,
+].filter((x): x is string => Boolean(x));
+
+const intro =
+  solutions > 1
+    ? `Hay ${solutions} soluciones distintas: calcúlalas, escríbelas una a la vez y lanza.`
+    : 'Haz el cálculo, escribe tu respuesta y lanza.';
+---
+
+<ChallengeFrame
+  tag="projectile-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro={intro}
+  successText={successText}
+  solutions={solutions}
+  actionLabel="🚀 Lanzar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: escena del reto`} focusable="false">
+    <g class="psim-grid"></g>
+    <g class="pchal-scenery"></g>
+    <g class="pchal-ghosts"></g>
+    <path class="psim-trace"></path>
+    <g class="pchal-launcher">
+      <line class="pchal-stand"></line>
+      <line class="pchal-barrel"></line>
+      <circle class="pchal-base" r="7"></circle>
+    </g>
+    <circle class="psim-ball" r="6"></circle>
+  </svg>
+</ChallengeFrame>
+
+<style is:global>
+  projectile-challenge .pchal-rim { stroke: var(--sl-color-orange); stroke-width: 4; stroke-linecap: round; }
+  projectile-challenge .pchal-netline { fill: none; stroke: var(--sl-color-gray-3); stroke-width: 1; }
+  projectile-challenge .pchal-board { stroke: var(--sl-color-gray-2); stroke-width: 4; }
+  projectile-challenge .pchal-pole { stroke: var(--sl-color-gray-4); stroke-width: 3; }
+  projectile-challenge .pchal-zone { fill: var(--sl-color-green); opacity: 0.35; }
+  projectile-challenge .pchal-flagpole { stroke: var(--sl-color-gray-2); stroke-width: 2; }
+  projectile-challenge .pchal-flag { fill: var(--sl-color-red); }
+  projectile-challenge .pchal-netbed { stroke: var(--sl-color-blue); stroke-width: 4; stroke-linecap: round; }
+  projectile-challenge .pchal-netleg { stroke: var(--sl-color-gray-3); stroke-width: 2; }
+  projectile-challenge .pchal-ring { fill: none; stroke: var(--sl-color-orange); stroke-width: 3.5; }
+  projectile-challenge .pchal-fire { font-size: 15px; text-anchor: middle; }
+  projectile-challenge .pchal-stand { stroke: var(--sl-color-gray-4); stroke-width: 4; }
+  projectile-challenge .pchal-barrel { stroke: var(--sl-color-gray-2); stroke-width: 9; stroke-linecap: round; }
+  projectile-challenge .pchal-barrel.is-unknown { opacity: 0.35; }
+  projectile-challenge .pchal-base { fill: var(--sl-color-gray-3); }
+</style>
+
+<script>
+  import { ChallengeBase, type Attempt, type Values } from './challenge-base';
+  import { backboard, evaluateShot, isSameSolution, type ChallengeConfig, type ShotOutcome } from './projectile-challenge';
+  import { stateAt, type LaunchParams } from './projectile';
+  import { Stage, setAttrs, show, svgEl } from './stage';
+
+  const MAX_GHOSTS = 6;
+  const BARREL_PX = 26;
+
+  class ProjectileChallenge extends ChallengeBase<ChallengeConfig, ShotOutcome> {
+    #stage = new Stage();
+    #el!: {
+      svg: SVGSVGElement;
+      grid: SVGGElement;
+      scenery: SVGGElement;
+      ghosts: SVGGElement;
+      trace: SVGPathElement;
+      stand: SVGLineElement;
+      barrel: SVGLineElement;
+      base: SVGCircleElement;
+      ball: SVGCircleElement;
+    };
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      this.#el = {
+        svg: q('.psim-svg'),
+        grid: q('.psim-grid'),
+        scenery: q('.pchal-scenery'),
+        ghosts: q('.pchal-ghosts'),
+        trace: q('.psim-trace'),
+        stand: q('.pchal-stand'),
+        barrel: q('.pchal-barrel'),
+        base: q('.pchal-base'),
+        ball: q('.psim-ball'),
+      };
+      const cfg = this.config;
+      this.solutionNoun = cfg.v0 !== null ? 'ángulo' : cfg.angle !== null ? 'valor de rapidez' : 'par de valores';
+    }
+
+    #params(values: Partial<Values>): LaunchParams {
+      const cfg = this.config;
+      return { v0: cfg.v0 ?? values.v0 ?? 0, angleDeg: cfg.angle ?? values.angle ?? 45, h0: cfg.h0, g: cfg.g };
+    }
+
+    protected layout(w: number) {
+      const el = this.#el;
+      const stage = this.#stage;
+      const { view } = this.config;
+      const xLo = -0.05 * view.xMax;
+      const plotW = w - stage.pad.l - stage.pad.r;
+      const wanted = (plotW * view.yMax) / (view.xMax - xLo) + stage.pad.t + stage.pad.b;
+      stage.fit(el.svg, w, Math.round(Math.min(460, Math.max(240, wanted))), xLo, view.xMax, view.yMax);
+      stage.drawGrid(el.grid);
+      this.#drawScenery();
+      this.#drawGhosts();
+      el.trace.setAttribute('d', '');
+      const last = this.attempts.at(-1);
+      this.#placeBall(last ? stateAt(this.#params(last.values), last.outcome.tEnd) : { x: 0, y: this.config.h0 });
+    }
+
+    protected evaluate(values: Values): ShotOutcome {
+      return evaluateShot(this.#params(values), this.config);
+    }
+
+    protected play(values: Values, outcome: ShotOutcome, done: () => void) {
+      const p = this.#params(values);
+      this.runTimeline(
+        outcome.tEnd,
+        (t) => {
+          this.#el.trace.setAttribute('d', t > 0 ? this.#stage.arcPath(p, 0, t) : '');
+          this.#placeBall(stateAt(p, t));
+        },
+        done,
+      );
+    }
+
+    protected afterAttempt(attempt: Attempt<ShotOutcome>) {
+      this.#el.trace.setAttribute('d', '');
+      this.#drawGhosts();
+      this.#placeBall(stateAt(this.#params(attempt.values), attempt.outcome.tEnd));
+    }
+
+    /** El cañón sigue al ángulo mientras se escribe. */
+    protected preview(values: Partial<Values>) {
+      const { X, Y } = this.#stage;
+      const { stand, barrel, base } = this.#el;
+      const h0 = this.config.h0;
+      const lx = X(0);
+      const ly = Y(h0);
+      show(stand, h0 > 0);
+      setAttrs(stand, { x1: lx, y1: Y(0), x2: lx, y2: ly });
+      setAttrs(base, { cx: lx, cy: ly });
+      const a = this.config.angle ?? values.angle ?? null;
+      const rad = ((a ?? 45) * Math.PI) / 180;
+      const len = Math.max(16, Math.min(BARREL_PX, 0.045 * this.stageWidth));
+      barrel.classList.toggle('is-unknown', a === null);
+      setAttrs(barrel, { x1: lx, y1: ly, x2: lx + len * Math.cos(rad), y2: ly - len * Math.sin(rad) });
+    }
+
+    protected sameSolution(a: Values, b: Values) {
+      return isSameSolution(this.#params(a), this.#params(b));
+    }
+
+    #placeBall(pos: { x: number; y: number }) {
+      setAttrs(this.#el.ball, { cx: this.#stage.X(pos.x), cy: this.#stage.Y(pos.y) });
+    }
+
+    #drawScenery() {
+      const { X, Y, scale } = this.#stage;
+      const { goal, ring } = this.config;
+      const nodes: SVGElement[] = [];
+
+      if (goal.kind === 'hoop') {
+        const board = backboard(goal);
+        const rimL = X(goal.x - goal.radius);
+        const rimR = X(goal.x + goal.radius);
+        const ry = Y(goal.y);
+        const netDepth = Math.max(10, 0.4 * scale);
+        nodes.push(
+          svgEl('line', { class: 'pchal-pole', x1: X(board.x) + 4, y1: Y(0), x2: X(board.x) + 4, y2: Y(goal.y + 0.3) }),
+          svgEl('line', { class: 'pchal-board', x1: X(board.x), y1: Y(goal.y - 0.15), x2: X(board.x), y2: Y(board.top) }),
+          svgEl('line', { class: 'pchal-netline', x1: rimR, y1: ry, x2: X(board.x), y2: ry }),
+          svgEl('polyline', {
+            class: 'pchal-netline',
+            points: `${rimL},${ry} ${rimL + (rimR - rimL) * 0.2},${ry + netDepth} ${rimR - (rimR - rimL) * 0.2},${ry + netDepth} ${rimR},${ry}`,
+          }),
+          svgEl('line', { class: 'pchal-rim', x1: rimL, y1: ry, x2: rimR, y2: ry }),
+        );
+        if (goal.label) nodes.push(svgEl('text', { class: 'chal-label', x: X(goal.x), y: ry - 10 }, goal.label));
+      } else {
+        const zx = X(goal.x - goal.tolerance);
+        const zw = X(goal.x + goal.tolerance) - zx;
+        const gy = Y(0);
+        nodes.push(svgEl('rect', { class: 'pchal-zone', x: zx, y: gy - 4, width: zw, height: 8, rx: 2 }));
+        if (goal.style === 'net') {
+          const top = gy - 12;
+          nodes.push(
+            svgEl('line', { class: 'pchal-netleg', x1: zx + 3, y1: gy, x2: zx + 3, y2: top }),
+            svgEl('line', { class: 'pchal-netleg', x1: zx + zw - 3, y1: gy, x2: zx + zw - 3, y2: top }),
+            svgEl('line', { class: 'pchal-netbed', x1: zx, y1: top, x2: zx + zw, y2: top }),
+          );
+          if (goal.label) nodes.push(svgEl('text', { class: 'chal-label', x: X(goal.x), y: top - 8 }, goal.label));
+        } else {
+          const fx = X(goal.x);
+          nodes.push(
+            svgEl('line', { class: 'pchal-flagpole', x1: fx, y1: gy, x2: fx, y2: gy - 38 }),
+            svgEl('polygon', { class: 'pchal-flag', points: `${fx},${gy - 38} ${fx + 18},${gy - 32} ${fx},${gy - 26}` }),
+          );
+          if (goal.label) nodes.push(svgEl('text', { class: 'chal-label', x: fx, y: gy - 44 }, goal.label));
+        }
+      }
+
+      if (ring) {
+        const cx = X(ring.x);
+        nodes.push(
+          svgEl('line', { class: 'pchal-pole', x1: cx, y1: Y(0), x2: cx, y2: Y(ring.y - ring.radius) }),
+          svgEl('ellipse', { class: 'pchal-ring', cx, cy: Y(ring.y), rx: Math.max(4, 0.25 * ring.radius * scale), ry: ring.radius * scale }),
+          svgEl('text', { class: 'pchal-fire', x: cx, y: Y(ring.y + ring.radius) - 2 }, '🔥'),
+        );
+      }
+      this.#el.scenery.replaceChildren(...nodes);
+    }
+
+    #drawGhosts() {
+      const stage = this.#stage;
+      const nodes: SVGElement[] = [];
+      for (const a of this.attempts.slice(-MAX_GHOSTS)) {
+        const cls = a.outcome.hit ? 'is-hit' : 'is-miss';
+        nodes.push(svgEl('path', { class: `chal-ghost ${cls}`, d: stage.arcPath(this.#params(a.values), 0, a.outcome.tEnd) }));
+        const mx = stage.X(a.outcome.mark.x);
+        const my = stage.Y(a.outcome.mark.y);
+        nodes.push(
+          a.outcome.hit
+            ? svgEl('circle', { class: 'chal-hit-mark', cx: mx, cy: my, r: 4 })
+            : svgEl('text', { class: 'chal-miss-mark', x: mx, y: my + 5 }, '✕'),
+        );
+      }
+      this.#el.ghosts.replaceChildren(...nodes);
+    }
+  }
+
+  if (!customElements.get('projectile-challenge')) customElements.define('projectile-challenge', ProjectileChallenge);
+</script>

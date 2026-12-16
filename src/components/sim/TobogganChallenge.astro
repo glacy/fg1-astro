@@ -1,0 +1,474 @@
+---
+/**
+ * TobogganChallenge — reto del tobogán (semana 7): calcular el coeficiente de
+ * fricción cinética de una rampa para que un trineo que parte del reposo llegue
+ * abajo con una rapidez segura.
+ *
+ * Escena a escala 1:1 con el diagrama de fuerzas sobre el trineo (peso y sus
+ * componentes, normal y fricción) y un velocímetro con la franja segura.
+ * Reglas en ./toboggan.ts.
+ *
+ *   import TobogganChallenge from '@/components/sim/TobogganChallenge.astro';
+ *   <TobogganChallenge title="Reto · El tobogán seguro" angle={25} length={12} target={4} tolerance={0.15} />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { TobogganConfig } from './toboggan';
+import { formatAngle, formatNumber, formatValue } from './format';
+
+interface Props {
+  title: string;
+  /** Inclinación de la rampa (grados). */
+  angle: number;
+  /** Longitud de la rampa (m). */
+  length: number;
+  /** Rapidez segura al llegar abajo (m/s). */
+  target: number;
+  /** Margen admitido para esa rapidez (m/s). */
+  tolerance?: number;
+  g?: number;
+  successText?: string;
+}
+
+const { title, angle, length, target, tolerance = 0.15, g = 9.8, successText = '¡Llegada segura! 🛷' } = Astro.props;
+
+const config: TobogganConfig = { angle, length, target, tolerance, g, successText };
+
+const inputs: ChallengeInput[] = [
+  {
+    key: 'mu',
+    label: 'Coeficiente de fricción cinética, <i>μ</i><sub>k</sub>',
+    symbol: 'μk',
+    name: 'el coeficiente de fricción cinética',
+    unit: '',
+    min: 0,
+    max: 1.5,
+  },
+];
+
+const givens = [
+  `θ = ${formatAngle(angle)}°`,
+  `L = ${formatNumber(length, 1)} m`,
+  'parte del reposo',
+  `rapidez segura: ${formatNumber(target, 1)} ± ${formatValue(tolerance)} m/s`,
+  `g = ${formatValue(g)} m/s²`,
+];
+---
+
+<ChallengeFrame
+  tag="toboggan-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro="Haz el cálculo, escribe el coeficiente y suelta el trineo."
+  successText={successText}
+  actionLabel="🛷 Soltar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: rampa a escala con el trineo y un velocímetro`} focusable="false">
+    <g class="tob-scenery"></g>
+    <g class="tob-sled"></g>
+    <text class="tob-stuck">¡no arranca!</text>
+    <g class="tob-forces">
+      <g class="tob-vec tob-vec--comp" data-vec="par"><line></line><polygon></polygon></g>
+      <g class="tob-vec tob-vec--comp" data-vec="perp"><line></line><polygon></polygon></g>
+      <g class="tob-vec tob-vec--w" data-vec="w"><line></line><polygon></polygon></g>
+      <g class="tob-vec tob-vec--N" data-vec="N"><line></line><polygon></polygon></g>
+      <g class="tob-vec tob-vec--f" data-vec="f"><line></line><polygon></polygon></g>
+      <circle class="tob-dot" r="2.5"></circle>
+      <text class="tob-flabel tob-flabel--w" data-label="w">mg</text>
+      <text class="tob-flabel tob-flabel--N" data-label="N">N</text>
+      <text class="tob-flabel tob-flabel--f" data-label="f"></text>
+    </g>
+    <g class="tob-gauge">
+      <g class="tob-dial"></g>
+      <g class="tob-ghosts"></g>
+      <line class="tob-needle"></line>
+      <circle class="tob-hub" r="4"></circle>
+      <text class="tob-speed" text-anchor="middle"></text>
+      <text class="tob-clock" text-anchor="middle"></text>
+    </g>
+  </svg>
+</ChallengeFrame>
+
+<style is:global>
+  toboggan-challenge .tob-ground { stroke: var(--sl-color-gray-3); stroke-width: 1.5; }
+  toboggan-challenge .tob-sand { fill: var(--sl-color-orange-low); }
+  toboggan-challenge .tob-slide { stroke: var(--sl-color-blue); stroke-width: 5; stroke-linecap: round; }
+  toboggan-challenge .tob-soil { fill: var(--sl-color-gray-6); }
+  toboggan-challenge .tob-leg,
+  toboggan-challenge .tob-ladder { stroke: var(--sl-color-gray-4); stroke-width: 2.5; }
+  toboggan-challenge .tob-rung { stroke: var(--sl-color-gray-4); stroke-width: 1.5; }
+  toboggan-challenge .tob-deck { fill: var(--sl-color-gray-5); stroke: var(--sl-color-gray-3); stroke-width: 1; }
+  toboggan-challenge .tob-angle { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 1.25; }
+  toboggan-challenge .tob-dim { fill: var(--sl-color-gray-2); font-size: 12px; font-style: italic; text-anchor: middle; }
+  toboggan-challenge .tob-board { fill: var(--sl-color-red); }
+  toboggan-challenge .tob-body { fill: none; stroke: var(--sl-color-gray-2); stroke-linecap: round; stroke-linejoin: round; }
+  toboggan-challenge .tob-shirt { fill: none; stroke: var(--sl-color-orange); stroke-linecap: round; }
+  toboggan-challenge .tob-head { fill: var(--sl-color-gray-2); }
+  toboggan-challenge .tob-stuck { fill: var(--sl-color-red-high); font-size: 12px; font-weight: 700; }
+  toboggan-challenge .tob-vec line { stroke-width: 2.5; stroke-linecap: round; stroke: var(--tob-c); }
+  toboggan-challenge .tob-vec polygon { fill: var(--tob-c); }
+  toboggan-challenge .tob-vec--w { --tob-c: var(--sl-color-gray-1); }
+  toboggan-challenge .tob-vec--N { --tob-c: var(--sl-color-green); }
+  toboggan-challenge .tob-vec--f { --tob-c: var(--sl-color-red); }
+  toboggan-challenge .tob-vec--comp { --tob-c: var(--sl-color-gray-3); }
+  toboggan-challenge .tob-vec--comp line { stroke-width: 1.5; stroke-dasharray: 3 3; }
+  toboggan-challenge .tob-vec.is-unknown { opacity: 0.4; }
+  toboggan-challenge .tob-dot { fill: var(--sl-color-white); }
+  toboggan-challenge .tob-flabel { font-size: 12px; font-weight: 600; font-style: italic; paint-order: stroke; stroke: var(--sl-color-bg); stroke-width: 3px; }
+  toboggan-challenge .tob-flabel--w { fill: var(--sl-color-gray-1); }
+  toboggan-challenge .tob-flabel--N { fill: var(--sl-color-green-high); }
+  toboggan-challenge .tob-flabel--f { fill: var(--sl-color-red-high); }
+  toboggan-challenge .tob-arc { fill: none; stroke: var(--sl-color-gray-5); stroke-linecap: round; }
+  toboggan-challenge .tob-arc-safe { fill: none; stroke: var(--sl-color-green); stroke-linecap: butt; }
+  toboggan-challenge .tob-tick { stroke: var(--sl-color-gray-3); stroke-width: 1.5; }
+  toboggan-challenge .tob-ticklabel { fill: var(--sl-color-gray-3); font-size: 10px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+  toboggan-challenge .tob-needle { stroke: var(--sl-color-text-accent); stroke-width: 3; stroke-linecap: round; }
+  toboggan-challenge .tob-hub { fill: var(--sl-color-text-accent); }
+  toboggan-challenge .tob-speed { fill: var(--sl-color-white); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  toboggan-challenge .tob-speed.is-ok { fill: var(--sl-color-green-high); }
+  toboggan-challenge .tob-speed.is-bad { fill: var(--sl-color-red-high); }
+  toboggan-challenge .tob-clock { fill: var(--sl-color-gray-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+  toboggan-challenge .tob-ghost { stroke-width: 3; stroke-linecap: round; }
+  toboggan-challenge .tob-ghost.is-hit { stroke: var(--sl-color-green-high); }
+  toboggan-challenge .tob-ghost.is-miss { stroke: var(--sl-color-red); opacity: 0.8; }
+</style>
+
+<script>
+  import { ChallengeBase, type Attempt, type Values } from './challenge-base';
+  import { evaluateSlide, slideAcceleration, type TobogganConfig, type TobogganOutcome } from './toboggan';
+  import { formatNumber } from './format';
+  import { Stage, setArrow, setAttrs, show, svgEl } from './stage';
+
+  const MAX_GHOSTS = 6;
+  const DEG = Math.PI / 180;
+  /** Escala del velocímetro (m/s). */
+  const V_MAX = 10;
+  /** La animación dura a lo sumo esto en tiempo real (s); si el descenso es más largo, se acelera. */
+  const MAX_REAL = 7;
+  /** Medidas del trineo (m). */
+  const SLED_L = 1.0;
+  /** Altura del punto de aplicación de las fuerzas sobre la rampa (m). */
+  const CM_UP = 0.3;
+
+  class SceneStage extends Stage {
+    readonly pad = { l: 14, r: 14, t: 14, b: 22 };
+  }
+
+  type VecKey = 'par' | 'perp' | 'w' | 'N' | 'f';
+
+  class TobogganChallenge extends ChallengeBase<TobogganConfig, TobogganOutcome> {
+    #stage = new SceneStage();
+    #el!: {
+      svg: SVGSVGElement;
+      scenery: SVGGElement;
+      sled: SVGGElement;
+      stuck: SVGTextElement;
+      vec: Record<VecKey, SVGGElement>;
+      label: Record<'w' | 'N' | 'f', SVGTextElement>;
+      dot: SVGCircleElement;
+      dial: SVGGElement;
+      ghosts: SVGGElement;
+      needle: SVGLineElement;
+      hub: SVGCircleElement;
+      speed: SVGTextElement;
+      clock: SVGTextElement;
+    };
+    /** Velocímetro: centro y radio (px). */
+    #gauge = { cx: 0, cy: 0, r: 40 };
+    /** Largo de la flecha del peso (px); las demás, en proporción. */
+    #wLen = 50;
+    /** Distancia recorrida actual por el trineo (m). */
+    #s = 0;
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      const vec = (k: VecKey) => q<SVGGElement>(`[data-vec="${k}"]`);
+      this.#el = {
+        svg: q('.psim-svg'),
+        scenery: q('.tob-scenery'),
+        sled: q('.tob-sled'),
+        stuck: q('.tob-stuck'),
+        vec: { par: vec('par'), perp: vec('perp'), w: vec('w'), N: vec('N'), f: vec('f') },
+        label: { w: q('[data-label="w"]'), N: q('[data-label="N"]'), f: q('[data-label="f"]') },
+        dot: q('.tob-dot'),
+        dial: q('.tob-dial'),
+        ghosts: q('.tob-ghosts'),
+        needle: q('.tob-needle'),
+        hub: q('.tob-hub'),
+        speed: q('.tob-speed'),
+        clock: q('.tob-clock'),
+      };
+    }
+
+    // ── Geometría ─────────────────────────────────────────────────────
+
+    get #th() {
+      return this.config.angle * DEG;
+    }
+
+    /** Punto de la rampa a una distancia s (m) de lo alto, en coordenadas del mundo. */
+    #onSlope(s: number) {
+      const { length } = this.config;
+      return { x: s * Math.cos(this.#th), y: (length - s) * Math.sin(this.#th) };
+    }
+
+    protected layout(w: number) {
+      const cfg = this.config;
+      const stage = this.#stage;
+      const base = cfg.length * Math.cos(this.#th);
+      const top = cfg.length * Math.sin(this.#th);
+      const xLo = -1.6;
+      const xHi = base + 2.8;
+      const plotW = w - stage.pad.l - stage.pad.r;
+      const scale = plotW / (xHi - xLo);
+      this.#wLen = Math.min(58, Math.max(34, 0.085 * w));
+      const r = Math.round(Math.min(62, Math.max(34, 0.1 * w)));
+      // Cielo suficiente para que el velocímetro no tape la normal del trineo ya abajo (pantallas angostas).
+      const yHi = Math.max(top + 1.3, (r + 60 + this.#wLen * Math.cos(this.#th)) / scale + CM_UP);
+      // Abajo, sitio para que el peso del trineo ya llegado no se salga del dibujo.
+      stage.pad.b = Math.round(Math.max(22, this.#wLen - CM_UP * Math.cos(this.#th) * scale + 8));
+      const h = Math.round(stage.pad.t + stage.pad.b + scale * yHi);
+      stage.fit(this.#el.svg, w, h, xLo, xHi, yHi);
+
+      Object.assign(this.#gauge, { r, cx: w - stage.pad.r - r - 8, cy: stage.pad.t + r + 6 });
+
+      this.#drawScenery(w, base, top);
+      this.#drawSled();
+      this.#drawDial();
+      this.#drawGhosts();
+
+      const last = this.attempts.at(-1);
+      if (last) this.#frame(last.values.mu, last.outcome.tEnd, last.outcome);
+      else this.#frame(null, 0);
+    }
+
+    protected evaluate(values: Values): TobogganOutcome {
+      return evaluateSlide(values.mu, this.config);
+    }
+
+    protected play(values: Values, outcome: TobogganOutcome, done: () => void) {
+      const mu = values.mu;
+      this.#el.speed.classList.remove('is-ok', 'is-bad');
+      const finish = () => {
+        this.#frame(mu, outcome.tEnd, outcome);
+        done();
+      };
+      if (!outcome.slides) {
+        // No hay movimiento que animar: una pausa breve para que se note el intento.
+        this.#frame(mu, 0);
+        this.runTimeline(0.6, () => {}, finish);
+        return;
+      }
+      const speed = Math.max(1, outcome.tEnd / MAX_REAL);
+      this.runTimeline(outcome.tEnd, (t) => this.#frame(mu, t, undefined, speed), finish, speed);
+    }
+
+    protected afterAttempt(_attempt: Attempt<TobogganOutcome>) {
+      this.#drawGhosts();
+    }
+
+    /** La fricción del diagrama sigue al valor escrito; sin intentos, el trineo vuelve arriba. */
+    protected preview(values: Partial<Values>) {
+      if (this.attempts.length === 0) this.#frame(values.mu ?? null, 0);
+      else this.#forces(values.mu ?? null, this.#s);
+    }
+
+    // ── Estado ────────────────────────────────────────────────────────
+
+    #frame(mu: number | null, t: number, outcome?: TobogganOutcome, speed = 1) {
+      const cfg = this.config;
+      const a = mu === null ? 0 : Math.max(0, slideAcceleration(mu, cfg));
+      const s = Math.min(0.5 * a * t * t, cfg.length);
+      const v = a * t;
+      this.#s = s;
+      const p = this.#onSlope(s);
+      const { X, Y } = this.#stage;
+      this.#el.sled.setAttribute('transform', `translate(${X(p.x)} ${Y(p.y)}) rotate(${cfg.angle})`);
+      this.#forces(mu, s);
+
+      const stuck = outcome !== undefined && !outcome.slides;
+      show(this.#el.stuck, stuck);
+      // A la derecha de la normal, sobre la rampa.
+      if (stuck) setAttrs(this.#el.stuck, { x: X(p.x) + 40, y: Y(p.y) - 18 });
+
+      this.#setNeedle(v);
+      const el = this.#el;
+      el.speed.textContent = `${formatNumber(v)} m/s`;
+      el.speed.classList.toggle('is-ok', outcome?.hit === true);
+      el.speed.classList.toggle('is-bad', outcome !== undefined && !outcome.hit);
+      el.clock.textContent = `t = ${formatNumber(t)} s${speed > 1.05 ? ` · ⏩ ×${formatNumber(speed, 1)}` : ''}`;
+    }
+
+    /** Diagrama de fuerzas a escala relativa al peso, aplicado sobre el trineo. */
+    #forces(mu: number | null, s: number) {
+      const cfg = this.config;
+      const th = this.#th;
+      const { X, Y } = this.#stage;
+      const el = this.#el;
+      const p = this.#onSlope(s);
+      // Punto un poco por encima de la superficie (dirección normal).
+      const cx = X(p.x + CM_UP * Math.sin(th));
+      const cy = Y(p.y + CM_UP * Math.cos(th));
+      const W = this.#wLen;
+      const sin = Math.sin(th);
+      const cos = Math.cos(th);
+      // Direcciones en pantalla (y hacia abajo): pendiente abajo, normal hacia afuera.
+      const down = { x: cos, y: sin };
+      const out = { x: sin, y: -cos };
+      setAttrs(el.dot, { cx, cy });
+
+      setArrow(el.vec.w, cx, cy, cx, cy + W);
+      setArrow(el.vec.par, cx, cy, cx + W * sin * down.x, cy + W * sin * down.y);
+      setArrow(el.vec.perp, cx, cy, cx - W * cos * out.x, cy - W * cos * out.y);
+      setArrow(el.vec.N, cx, cy, cx + W * cos * out.x, cy + W * cos * out.y);
+
+      // Fricción: cinética si desliza; si no, la estática equilibra a mg sen θ.
+      const unknown = mu === null;
+      const slides = !unknown && slideAcceleration(mu, cfg) > 1e-12;
+      const fMag = unknown ? 0.5 * sin : slides ? mu * cos : sin;
+      el.vec.f.classList.toggle('is-unknown', unknown);
+      const fx = cx - W * fMag * down.x;
+      const fy = cy - W * fMag * down.y;
+      setArrow(el.vec.f, cx, cy, fx, fy);
+      el.label.f.textContent = unknown ? 'fₖ = ?' : slides ? 'fₖ' : 'fₛ';
+
+      setAttrs(el.label.w, { x: cx + 5, y: cy + W + 2 });
+      setAttrs(el.label.N, { x: cx + W * cos * out.x + 4, y: cy + W * cos * out.y });
+      setAttrs(el.label.f, { x: fx - 4, y: fy - 4, 'text-anchor': 'end' });
+    }
+
+    #angleAt(v: number) {
+      const u = Math.min(1, Math.max(0, v / V_MAX));
+      return Math.PI * (1 - u);
+    }
+
+    #rim(v: number, r: number) {
+      const { cx, cy } = this.#gauge;
+      const a = this.#angleAt(v);
+      return { x: cx + r * Math.cos(a), y: cy - r * Math.sin(a) };
+    }
+
+    #setNeedle(v: number) {
+      const { cx, cy, r } = this.#gauge;
+      const tip = this.#rim(v, r - 6);
+      setAttrs(this.#el.needle, { x1: cx, y1: cy, x2: tip.x, y2: tip.y });
+      setAttrs(this.#el.hub, { cx, cy });
+    }
+
+    // ── Dibujo ────────────────────────────────────────────────────────
+
+    #drawScenery(w: number, base: number, top: number) {
+      const cfg = this.config;
+      const { X, Y, scale } = this.#stage;
+      const th = this.#th;
+      const nodes: SVGElement[] = [];
+      const gy = Y(0);
+      // Arena al final de la rampa y suelo.
+      nodes.push(
+        svgEl('rect', { class: 'tob-soil', x: 0, y: gy, width: w, height: this.#stage.height - gy }),
+        svgEl('rect', { class: 'tob-sand', x: X(base - 0.2), y: gy, width: X(base + 2.6) - X(base - 0.2), height: 5, rx: 2 }),
+        svgEl('line', { class: 'tob-ground', x1: 0, y1: gy, x2: w, y2: gy }),
+      );
+      // Escalera y plataforma.
+      const deckY = top - 0.08;
+      nodes.push(
+        svgEl('line', { class: 'tob-ladder', x1: X(-1.35), y1: gy, x2: X(-1.1), y2: Y(deckY) }),
+        svgEl('line', { class: 'tob-ladder', x1: X(-0.85), y1: gy, x2: X(-0.6), y2: Y(deckY) }),
+        svgEl('line', { class: 'tob-leg', x1: X(0), y1: gy, x2: X(0), y2: Y(deckY) }),
+      );
+      for (let y = 0.4; y < deckY - 0.1; y += 0.4) {
+        const k = y / deckY;
+        nodes.push(svgEl('line', { class: 'tob-rung', x1: X(-1.35 + 0.25 * k), y1: Y(y), x2: X(-0.85 + 0.25 * k), y2: Y(y) }));
+      }
+      nodes.push(svgEl('rect', { class: 'tob-deck', x: X(-1.25), y: Y(top), width: X(0.05) - X(-1.25), height: Math.max(3, 0.12 * scale) }));
+      // Patas de la rampa.
+      for (const k of [0.3, 0.6]) {
+        const p = this.#onSlope(k * cfg.length);
+        nodes.push(svgEl('line', { class: 'tob-leg', x1: X(p.x), y1: gy, x2: X(p.x), y2: Y(p.y) }));
+      }
+      // Rampa.
+      nodes.push(svgEl('line', { class: 'tob-slide', x1: X(0), y1: Y(top), x2: X(base), y2: Y(0) }));
+      // Ángulo θ en la base y longitud L sobre la rampa.
+      const ra = Math.max(26, Math.min(1.8 * scale, 60));
+      const bx = X(base);
+      nodes.push(
+        svgEl('path', { class: 'tob-angle', d: `M${bx - ra} ${gy} A${ra} ${ra} 0 0 1 ${bx - ra * Math.cos(th)} ${gy - ra * Math.sin(th)}` }),
+        svgEl('text', { class: 'tob-dim', x: bx - (ra + 16) * Math.cos(th / 2), y: gy - (ra + 16) * Math.sin(th / 2) + 4 }, `${formatNumber(cfg.angle, 0)}°`),
+      );
+      const mid = this.#onSlope(cfg.length * 0.45);
+      const off = 0.75 * scale + 8;
+      const lx = X(mid.x) - off * Math.sin(th);
+      const ly = Y(mid.y) - off * Math.cos(th);
+      nodes.push(
+        svgEl(
+          'text',
+          { class: 'tob-dim', x: lx, y: ly, transform: `rotate(${cfg.angle} ${lx} ${ly})` },
+          `L = ${formatNumber(cfg.length, 1)} m`,
+        ),
+      );
+      this.#el.scenery.replaceChildren(...nodes);
+    }
+
+    /** Trineo y niño en px, en el sistema de la rampa: x a lo largo (hacia abajo), y hacia afuera negativo. */
+    #drawSled() {
+      const s = this.#stage.scale;
+      const L = SLED_L;
+      const P = (x: number, y: number) => `${x * s},${-y * s}`;
+      const torso = Math.max(3.5, 0.13 * s);
+      const limb = Math.max(2.5, 0.075 * s);
+      this.#el.sled.replaceChildren(
+        svgEl('path', {
+          class: 'tob-board',
+          d: `M${-L / 2 * s} ${-0.02 * s} L${(L / 2 - 0.08) * s} ${-0.02 * s} Q${(L / 2 + 0.04) * s} ${-0.02 * s} ${(L / 2 + 0.04) * s} ${-0.16 * s} L${(L / 2 - 0.02) * s} ${-0.16 * s} L${(L / 2 - 0.02) * s} ${-0.12 * s} L${-L / 2 * s} ${-0.12 * s} Z`,
+        }),
+        svgEl('polyline', { class: 'tob-body', 'stroke-width': limb, points: `${P(-0.18, 0.17)} ${P(0.12, 0.3)} ${P(0.36, 0.17)}` }),
+        svgEl('line', { class: 'tob-shirt', 'stroke-width': torso, x1: -0.18 * s, y1: -0.2 * s, x2: -0.13 * s, y2: -0.55 * s }),
+        svgEl('polyline', { class: 'tob-body', 'stroke-width': limb, points: `${P(-0.13, 0.5)} ${P(0.08, 0.38)} ${P(0.3, 0.24)}` }),
+        svgEl('circle', { class: 'tob-head', cx: -0.1 * s, cy: -0.71 * s, r: Math.max(3.5, 0.13 * s) }),
+      );
+    }
+
+    #drawDial() {
+      const cfg = this.config;
+      const { cx, cy, r } = this.#gauge;
+      const arc = (v0: number, v1: number, rr: number) => {
+        const a = this.#rim(v0, rr);
+        const b = this.#rim(v1, rr);
+        return `M${a.x} ${a.y} A${rr} ${rr} 0 0 1 ${b.x} ${b.y}`;
+      };
+      const nodes: SVGElement[] = [
+        svgEl('path', { class: 'tob-arc', d: arc(0, V_MAX, r), 'stroke-width': 8 }),
+        svgEl('path', { class: 'tob-arc-safe', d: arc(cfg.target - cfg.tolerance, cfg.target + cfg.tolerance, r), 'stroke-width': 8 }),
+      ];
+      const labelEvery = r < 45 ? 5 : 2;
+      for (let v = 0; v <= V_MAX; v += 1) {
+        const outer = this.#rim(v, r - 5);
+        const inner = this.#rim(v, r - (v % labelEvery === 0 ? 12 : 9));
+        nodes.push(svgEl('line', { class: 'tob-tick', x1: outer.x, y1: outer.y, x2: inner.x, y2: inner.y }));
+        if (v % labelEvery === 0) {
+          const t = this.#rim(v, r + 11);
+          nodes.push(svgEl('text', { class: 'tob-ticklabel', x: t.x, y: t.y + 3 }, formatNumber(v, 0)));
+        }
+      }
+      this.#el.dial.replaceChildren(...nodes);
+      setAttrs(this.#el.speed, { x: cx, y: cy + 18 });
+      setAttrs(this.#el.clock, { x: cx, y: cy + 32 });
+    }
+
+    /** Rapidez de llegada de intentos anteriores, como marcas en el borde del velocímetro. */
+    #drawGhosts() {
+      const { r } = this.#gauge;
+      const nodes: SVGElement[] = [];
+      for (const a of this.attempts.slice(-MAX_GHOSTS)) {
+        if (!a.outcome.slides) continue;
+        const o = this.#rim(a.outcome.vEnd, r + 5);
+        const i = this.#rim(a.outcome.vEnd, r - 5);
+        nodes.push(svgEl('line', { class: `tob-ghost ${a.outcome.hit ? 'is-hit' : 'is-miss'}`, x1: o.x, y1: o.y, x2: i.x, y2: i.y }));
+      }
+      this.#el.ghosts.replaceChildren(...nodes);
+    }
+  }
+
+  if (!customElements.get('toboggan-challenge')) customElements.define('toboggan-challenge', TobogganChallenge);
+</script>

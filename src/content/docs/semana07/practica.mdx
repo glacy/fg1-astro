@@ -8,6 +8,7 @@ import { Image } from 'astro:assets';
 import { Aside } from '@astrojs/starlight/components';
 import RielCarrito from "../../../assets/riel-carrito-polea-ideal.svg";
 import DclDiagram from '../../../components/DclDiagram.astro';
+import TobogganChallenge from '@/components/sim/TobogganChallenge.astro';
 
 <Aside type="note" icon="pencil" title="Ejercicio 1 — 📦 El DCL de la caja jalada">
 Una caja desliza sobre un piso áspero, jalada por una cuerda que forma $$30^\circ$$ sobre la horizontal, y se mueve con **velocidad constante**.
@@ -59,14 +60,14 @@ Una caja de $$6\,\mathrm{kg}$$ está sobre un piso horizontal y una persona le a
 <details>
 <summary>Ver solución</summary>
 
-El peso de la caja es $$mg = (6)(9{,}8) = 58,8\,\mathrm{N}$$ y en ambos casos $$a_y = 0$$.
+El peso de la caja es $$mg = (6)(9{,}8) = 58{,}8\,\mathrm{N}$$ y en ambos casos $$a_y = 0$$.
 
 **1. Empujando hacia abajo**
 
 <DclDiagram name="DCL_2_abajo" label="Diagrama de cuerpo libre del sistema" width={350}/>
 
 $$
-\sum F_y = N - mg - F\,\mathrm{sen}\,25^\circ = 0 \quad \Rightarrow \quad N = 58,8 + (60)(0{,}423) \approx 84,16\,\mathrm{N}
+\sum F_y = N - mg - F\,\mathrm{sen}\,25^\circ = 0 \quad \Rightarrow \quad N = 58{,}8 + (60)(0{,}423) \approx 84{,}2\,\mathrm{N}
 $$
 
 **2. Jalando hacia arriba**
@@ -74,7 +75,7 @@ $$
 <DclDiagram name="DCL_2_arriba" label="Diagrama de cuerpo libre del sistema" width={350}/>
 
 $$
-\sum F_y = N - mg + F\,\mathrm{sen}\,25^\circ = 0 \quad \Rightarrow \quad N = 58,8 - 25{,}4 \approx 58,8\,\mathrm{N}
+\sum F_y = N - mg + F\,\mathrm{sen}\,25^\circ = 0 \quad \Rightarrow \quad N = 58{,}8 - 25{,}4 \approx 33{,}4\,\mathrm{N}
 $$
 
 **3. La explicación**
@@ -348,6 +349,55 @@ v^2 = v_0^2 + 2ax = 0 + 2(3{,}2)(4{,}0) = 25{,}6 \quad \Rightarrow \quad v \appr
 $$
 
 Como siempre, la dinámica entrega la aceleración y la cinemática de semanas anteriores hace el resto.
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 9 — 🛷 Reto: el tobogán seguro">
+En un parque se construirá un tobogán recto de $$12{,}0\,\mathrm{m}$$ de largo, inclinado $$25^\circ$$, por el que los niños bajarán sentados en un trineo de plástico, partiendo del reposo desde la plataforma. Por seguridad, deben llegar abajo con una rapidez de $$4{,}0\,\mathrm{m/s}$$.
+
+¿Qué coeficiente de fricción cinética $$\mu_k$$ debe tener el recubrimiento de la rampa? Trate al niño con su trineo como una partícula. ¿Hace falta conocer su masa?
+
+Calcule su respuesta y compruébela en el simulador. La norma de seguridad admite un margen de $$\pm 0{,}15\,\mathrm{m/s}$$ alrededor de la rapidez indicada.
+
+<TobogganChallenge title="Reto · El tobogán seguro" angle={25} length={12} target={4} tolerance={0.15} />
+
+<details>
+<summary>Ver solución</summary>
+
+**1. Dinámica: la aceleración en función de $$\mu_k$$**
+
+El DCL es el mismo del Ejercicio 8: el peso $$mg$$ (con componentes $$mg\,\mathrm{sen}\,\theta$$ a lo largo de la rampa y $$mg\cos\theta$$ perpendicular a ella), la normal $$\vec{N}$$ y la fricción cinética $$\vec{f}_k$$, paralela a la rampa y hacia arriba. Perpendicular a la rampa no hay aceleración, así que $$N = mg\cos\theta$$ y $$f_k = \mu_k mg\cos\theta$$. A lo largo de la rampa:
+
+$$
+\sum F_x = mg\,\mathrm{sen}\,\theta - \mu_k mg\cos\theta = ma \quad \Rightarrow \quad a = g(\,\mathrm{sen}\,\theta - \mu_k\cos\theta)
+$$
+
+La masa se cancela: **no hace falta conocerla**. El mismo tobogán sirve para un niño de $$20\,\mathrm{kg}$$ o de $$40\,\mathrm{kg}$$.
+
+**2. Cinemática: la aceleración necesaria**
+
+Parte del reposo y recorre $$L = 12{,}0\,\mathrm{m}$$ con aceleración constante:
+
+$$
+v^2 = v_0^2 + 2aL \quad \Rightarrow \quad a = \frac{v^2}{2L} = \frac{(4{,}0\,\mathrm{m/s})^2}{2(12{,}0\,\mathrm{m})} \approx 0{,}667\,\mathrm{m/s^2}
+$$
+
+**3. El coeficiente**
+
+Despejando $$\mu_k$$ de la ecuación del paso 1, con $$\mathrm{sen}\,25^\circ \approx 0{,}4226$$ y $$\cos 25^\circ \approx 0{,}9063$$:
+
+$$
+\mu_k = \frac{g\,\mathrm{sen}\,\theta - a}{g\cos\theta} = \frac{(9{,}8)(0{,}4226) - 0{,}667}{(9{,}8)(0{,}9063)} = \frac{4{,}142 - 0{,}667}{8{,}882} \approx 0{,}391
+$$
+
+El recubrimiento debe tener **$$\mu_k \approx 0{,}391$$**. El descenso dura $$t = v/a = 2L/v = 6{,}0\,\mathrm{s}$$.
+
+**Comprobaciones**
+
+- El valor es menor que $$\tan 25^\circ \approx 0{,}466$$, como debe ser: con $$\mu_k \ge \tan\theta$$ la fricción alcanzaría a equilibrar a $$mg\,\mathrm{sen}\,\theta$$ y, como $$\mu_s \ge \mu_k$$, el trineo ni siquiera arrancaría.
+- Sin fricción, el niño llegaría abajo a $$v = \sqrt{2gL\,\mathrm{sen}\,\theta} \approx 9{,}97\,\mathrm{m/s}$$ (unos $$36\,\mathrm{km/h}$$): la fricción es lo que hace seguro al tobogán.
+- El resultado es sensible: con $$\mu_k = 0{,}38$$ llega a $$4{,}29\,\mathrm{m/s}$$ y con $$0{,}40$$, a $$3{,}76\,\mathrm{m/s}$$. Por eso conviene trabajar con tres cifras significativas.
 
 </details>
 </Aside>

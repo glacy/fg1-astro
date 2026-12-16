@@ -6,6 +6,7 @@ draft: false
 ---
 import { Aside } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
+import BusChallenge from '@/components/sim/BusChallenge.astro';
 
 import GraficaVelocidadTiempo from "../../../assets/vx_vs_t_1p_II2025.svg";
 import GraficaVelocidadTiempoArea from "../../../assets/vx_vs_t_1p_II2025_area.svg";
@@ -15,7 +16,7 @@ import GraficaVelocidadTiempoArea from "../../../assets/vx_vs_t_1p_II2025_area.s
 
 
 <Aside type="note" icon="pencil" title="Ejercicio 1 — El autobús del campus">
-Un autobús de la ruta interna del campus viaja en dirección $+x$ por una recta nivelada. En los primeros $4,00 \, \mathrm{s}$ de su movimiento, su velocidad media es $v_{\text{med},x} = 6,25 \, \mathrm{m/s}$. ¿Qué distancia recorre el autobús en esos $4,00 \, \mathrm{s}$?
+Un autobús de la ruta interna del campus viaja en dirección $+x$ por una recta nivelada. En los primeros $4{,}00 \, \mathrm{s}$ de su movimiento, su velocidad media es $v_{\text{med},x} = 6{,}25 \, \mathrm{m/s}$. ¿Qué distancia recorre el autobús en esos $4{,}00 \, \mathrm{s}$?
 
 <details>
 <summary>Ver solución</summary>
@@ -29,16 +30,16 @@ $$
 Despejamos el desplazamiento (que en este caso coincide con la distancia, pues el movimiento es rectilíneo y sin cambios de sentido):
 
 $$
-\Delta x = v_{\text{med},x} \cdot \Delta t = (6,25 \, \mathrm{m/s})(4,00 \, \mathrm{s}) = 25,0 \, \mathrm{m}
+\Delta x = v_{\text{med},x} \cdot \Delta t = (6{,}25 \, \mathrm{m/s})(4{,}00 \, \mathrm{s}) = 25{,}0 \, \mathrm{m}
 $$
 
-El autobús recorre **$25,0 \, \mathrm{m}$** en los primeros $4,00 \, \mathrm{s}$.
+El autobús recorre **$25{,}0 \, \mathrm{m}$** en los primeros $4{,}00 \, \mathrm{s}$.
 
 </details>
 </Aside>
 
 <Aside type="note" icon="pencil" title="Ejercicio 2 — De pilar a poste">
-Partiendo de un poste del campus, corres $200 \, \mathrm{m}$ hacia el este (en la dirección $+x$) con una rapidez media de $5,0 \, \mathrm{m/s}$, y luego $280 \, \mathrm{m}$ hacia el oeste con una rapidez media de $4,0 \, \mathrm{m/s}$, hasta llegar a otro poste. Calcula:
+Partiendo de un poste del campus, corres $200 \, \mathrm{m}$ hacia el este (en la dirección $+x$) con una rapidez media de $5{,}0 \, \mathrm{m/s}$, y luego $280 \, \mathrm{m}$ hacia el oeste con una rapidez media de $4{,}0 \, \mathrm{m/s}$, hasta llegar a otro poste. Calcula:
 
 1. Tu rapidez media de un poste al otro.
 2. Tu velocidad media de un poste al otro.
@@ -49,7 +50,7 @@ Partiendo de un poste del campus, corres $200 \, \mathrm{m}$ hacia el este (en l
 **Tiempo de cada tramo:**
 
 $$
-t_1 = \frac{200 \, \mathrm{m}}{5,0 \, \mathrm{m/s}} = 40 \, \mathrm{s} \qquad t_2 = \frac{280 \, \mathrm{m}}{4,0 \, \mathrm{m/s}} = 70 \, \mathrm{s}
+t_1 = \frac{200 \, \mathrm{m}}{5{,}0 \, \mathrm{m/s}} = 40 \, \mathrm{s} \qquad t_2 = \frac{280 \, \mathrm{m}}{4{,}0 \, \mathrm{m/s}} = 70 \, \mathrm{s}
 $$
 
 Tiempo total: $$t_{\text{total}} = 40 + 70 = 110 \, \mathrm{s}$$
@@ -59,7 +60,7 @@ Tiempo total: $$t_{\text{total}} = 40 + 70 = 110 \, \mathrm{s}$$
 La rapidez media usa la **distancia total** recorrida:
 
 $$
-\text{rapidez media} = \frac{\text{distancia total}}{\text{tiempo total}} = \frac{200 + 280}{110} = \frac{480}{110} \approx 4,36 \, \mathrm{m/s}
+\text{rapidez media} = \frac{\text{distancia total}}{\text{tiempo total}} = \frac{200 + 280}{110} = \frac{480}{110} \approx 4{,}36 \, \mathrm{m/s}
 $$
 
 **2. Velocidad media:**
@@ -71,19 +72,19 @@ $$
 $$
 
 $$
-v_{\text{med},x} = \frac{\Delta x}{\Delta t} = \frac{-80 \, \mathrm{m}}{110 \, \mathrm{s}} \approx -0,73 \, \mathrm{m/s}
+v_{\text{med},x} = \frac{\Delta x}{\Delta t} = \frac{-80 \, \mathrm{m}}{110 \, \mathrm{s}} \approx -0{,}73 \, \mathrm{m/s}
 $$
 
 El signo negativo indica que la velocidad media apunta **hacia el oeste**.
 
-*Tu rapidez media fue $4,36 \, \mathrm{m/s}$, pero tu velocidad media fue solo $0,73 \, \mathrm{m/s}$ hacia el oeste. ¡La diferencia entre rapidez y velocidad se nota cuando caminas de un lado a otro!*
+*Tu rapidez media fue $4{,}36 \, \mathrm{m/s}$, pero tu velocidad media fue solo $0{,}73 \, \mathrm{m/s}$ hacia el oeste. ¡La diferencia entre rapidez y velocidad se nota cuando caminas de un lado a otro!*
 
 </details>
 </Aside>
 
 
 
-<Aside type="note" icon="pencil" title="Ejercicio 3 — Analisis gráfico">
+<Aside type="note" icon="pencil" title="Ejercicio 3 — Análisis gráfico">
 Considera el movimiento de un objeto descrito por la siguiente gráfica de velocidad en función del tiempo.
 
 <Image src={GraficaVelocidadTiempo} alt="grafica de velocidad en funcion del tiempo" layout='constrained' width={362} height={260}/>
@@ -108,16 +109,16 @@ $$
 El desplazamiento podemos determinarlo a partir del **área bajo la curva**. En este caso, podemos dividir el cálculo del área tomando el "triángulo superior" que se forma por encima del eje del tiempo como área positiva y el  "triángulo inferior", negativa.
 
 $$
-\Delta x=A_1-A_2=\displaystyle \frac{(3\text{ s})\cdot(3\text{ m/s})}{2}-\frac{(2\text{ s})\cdot(2\text{ m/s})}{2}=2,5\text{ m}
+\Delta x=A_1-A_2=\displaystyle \frac{(3\text{ s})\cdot(3\text{ m/s})}{2}-\frac{(2\text{ s})\cdot(2\text{ m/s})}{2}=2{,}5\text{ m}
 $$
-<Image src={GraficaVelocidadTiempoArea} alt="el desplazameinto es el area bajo la curva en una grafica de velocidad en funcion del tiempo" layout='constrained' width={362} height={260}/>
+<Image src={GraficaVelocidadTiempoArea} alt="el desplazamiento es el área bajo la curva en una gráfica de velocidad en función del tiempo" layout='constrained' width={362} height={260}/>
 
 **3. velocidad media**
 
 La velocidad media usa el **desplazamiento neto**:
 
 $$
-v_{\text{med},x} = \frac{\Delta x}{\Delta t} = \frac{-2,5 \, \mathrm{m}}{5 \, \mathrm{s}} = +0,5 \, \mathrm{m/s}
+v_{\text{med},x} = \frac{\Delta x}{\Delta t} = \frac{+2{,}5 \, \mathrm{m}}{5 \, \mathrm{s}} = +0{,}5 \, \mathrm{m/s}
 $$
 
 
@@ -128,43 +129,43 @@ $$
 Un automóvil de pruebas controlado por computadora se usa para estudiar la cinemática de choques a baja velocidad. La posición del parachoques frontal está dada por:
 
 $$
-x(t) = 2,17 \, \mathrm{m} + (4,80 \, \mathrm{m/s^2}) t^2 - (0,100 \, \mathrm{m/s^6}) t^6
+x(t) = 2{,}17 \, \mathrm{m} + (4{,}80 \, \mathrm{m/s^2}) t^2 - (0{,}100 \, \mathrm{m/s^6}) t^6
 $$
 
-1. Determina la posición en los instantes $$t=0,1\text{ s}$$ y $$t=0,2\text{ s}$$.
-2. Determina el desplazamiento entre los instantes $$t=0,1\text{ s}$$ y $$t=0,2\text{ s}$$.
-3. Determina la velocidad media entre los instantes $$t=0,1\text{ s}$$ y $$t=0,2\text{ s}$$.
+1. Determina la posición en los instantes $$t=0{,}1\text{ s}$$ y $$t=0{,}2\text{ s}$$.
+2. Determina el desplazamiento entre los instantes $$t=0{,}1\text{ s}$$ y $$t=0{,}2\text{ s}$$.
+3. Determina la velocidad media entre los instantes $$t=0{,}1\text{ s}$$ y $$t=0{,}2\text{ s}$$.
 
 <details>
 <summary>Ver solución</summary>
 
-**1. Posición en $$t = 0,1 \, \mathrm{s}$$ y $$t = 0,2 \, \mathrm{s}$$**
+**1. Posición en $$t = 0{,}1 \, \mathrm{s}$$ y $$t = 0{,}2 \, \mathrm{s}$$**
 
-Evaluamos la función posición en cada instante (el término $$-0,100\,t^6$$ es despreciable en esta escala de tiempo):
-
-$$
-x(0,1) = 2,17 + 4,80(0,1)^2 - 0,100(0,1)^6 \approx 2,17 + 0,048 = 2,218 \, \mathrm{m}
-$$
+Evaluamos la función posición en cada instante (el término $$-0{,}100\,t^6$$ es despreciable en esta escala de tiempo):
 
 $$
-x(0,2) = 2,17 + 4,80(0,2)^2 - 0,100(0,2)^6 \approx 2,17 + 0,192 = 2,362 \, \mathrm{m}
+x(0{,}1) = 2{,}17 + 4{,}80(0{,}1)^2 - 0{,}100(0{,}1)^6 \approx 2{,}17 + 0{,}048 = 2{,}218 \, \mathrm{m}
 $$
 
-En $$t = 0,1 \, \mathrm{s}$$ el parachoques está en **$$2,218 \, \mathrm{m}$$** y en $$t = 0,2 \, \mathrm{s}$$ en **$$2,362 \, \mathrm{m}$$**: ambos valores razonables para un choque a baja velocidad, en el que el parachoques apenas se deforma unas decenas de centímetros.
-
-**2. Desplazamiento entre $$t = 0,1 \, \mathrm{s}$$ y $$t = 0,2 \, \mathrm{s}$$**
-
 $$
-\Delta x = x(0,2) - x(0,1) = 2,362 - 2,218 = 0,144 \, \mathrm{m}
+x(0{,}2) = 2{,}17 + 4{,}80(0{,}2)^2 - 0{,}100(0{,}2)^6 \approx 2{,}17 + 0{,}192 = 2{,}362 \, \mathrm{m}
 $$
 
-**3. Velocidad media entre $$t = 0,1 \, \mathrm{s}$$ y $$t = 0,2 \, \mathrm{s}$$**
+En $$t = 0{,}1 \, \mathrm{s}$$ el parachoques está en **$$2{,}218 \, \mathrm{m}$$** y en $$t = 0{,}2 \, \mathrm{s}$$ en **$$2{,}362 \, \mathrm{m}$$**: ambos valores razonables para un choque a baja velocidad, en el que el parachoques apenas se deforma unas decenas de centímetros.
+
+**2. Desplazamiento entre $$t = 0{,}1 \, \mathrm{s}$$ y $$t = 0{,}2 \, \mathrm{s}$$**
 
 $$
-v_{\text{med},x} = \frac{\Delta x}{\Delta t} = \frac{0,144 \, \mathrm{m}}{0,2 \, \mathrm{s} - 0,1 \, \mathrm{s}} = \frac{0,144 \, \mathrm{m}}{0,1 \, \mathrm{s}} = 1,44 \, \mathrm{m/s}
+\Delta x = x(0{,}2) - x(0{,}1) = 2{,}362 - 2{,}218 = 0{,}144 \, \mathrm{m}
 $$
 
-Unos $$5,2 \, \mathrm{km/h}$$, consistente con un choque a baja velocidad.
+**3. Velocidad media entre $$t = 0{,}1 \, \mathrm{s}$$ y $$t = 0{,}2 \, \mathrm{s}$$**
+
+$$
+v_{\text{med},x} = \frac{\Delta x}{\Delta t} = \frac{0{,}144 \, \mathrm{m}}{0{,}2 \, \mathrm{s} - 0{,}1 \, \mathrm{s}} = \frac{0{,}144 \, \mathrm{m}}{0{,}1 \, \mathrm{s}} = 1{,}44 \, \mathrm{m/s}
+$$
+
+Unos $$5{,}2 \, \mathrm{km/h}$$, consistente con un choque a baja velocidad.
 
 </details>
 </Aside>
@@ -172,13 +173,13 @@ Unos $$5,2 \, \mathrm{km/h}$$, consistente con un choque a baja velocidad.
 <Aside type="note" icon="pencil" title="Ejercicio 5 — Leyendo la gráfica del bus">
 Una gráfica de velocidad en función del tiempo para un bus del campus muestra el siguiente comportamiento, con la velocidad en $\mathrm{m/s}$ y el tiempo en segundos:
 
-- De $t = 0$ a $t = 2,0 \, \mathrm{s}$: la velocidad sube de $0$ a $8,0 \, \mathrm{m/s}$ en línea recta.
-- De $t = 2,0 \, \mathrm{s}$ a $t = 6,0 \, \mathrm{s}$: la velocidad se mantiene constante en $8,0 \, \mathrm{m/s}$.
-- De $t = 6,0 \, \mathrm{s}$ a $t = 8,0 \, \mathrm{s}$: la velocidad baja de $8,0 \, \mathrm{m/s}$ a $0$ en línea recta.
+- De $t = 0$ a $t = 2{,}0 \, \mathrm{s}$: la velocidad sube de $0$ a $8{,}0 \, \mathrm{m/s}$ en línea recta.
+- De $t = 2{,}0 \, \mathrm{s}$ a $t = 6{,}0 \, \mathrm{s}$: la velocidad se mantiene constante en $8{,}0 \, \mathrm{m/s}$.
+- De $t = 6{,}0 \, \mathrm{s}$ a $t = 8{,}0 \, \mathrm{s}$: la velocidad baja de $8{,}0 \, \mathrm{m/s}$ a $0$ en línea recta.
 
 Determina:
 
-1. El desplazamiento total del bus en los $8,0 \, \mathrm{s}$.
+1. El desplazamiento total del bus en los $8{,}0 \, \mathrm{s}$.
 2. La aceleración en cada tramo.
 3. Esboza cualitativamente las gráficas de posición $$x$$ vs $$t$$, velocidad $$v$$ vs $$t$$ y aceleración $$a$$ vs $$t$$.
 
@@ -192,25 +193,25 @@ Dividimos la gráfica en tres figuras geométricas:
 **Tramo 1 ($0 \to 2 \, \mathrm{s}$):** triángulo de base $2 \, \mathrm{s}$ y altura $8 \, \mathrm{m/s}$.
 
 $$
-\Delta x_1 = \frac{1}{2}(2,0)(8,0) = 8,0 \, \mathrm{m}
+\Delta x_1 = \frac{1}{2}(2{,}0)(8{,}0) = 8{,}0 \, \mathrm{m}
 $$
 
 **Tramo 2 ($2 \to 6 \, \mathrm{s}$):** rectángulo de base $4 \, \mathrm{s}$ y altura $8 \, \mathrm{m/s}$.
 
 $$
-\Delta x_2 = (4,0)(8,0) = 32,0 \, \mathrm{m}
+\Delta x_2 = (4{,}0)(8{,}0) = 32{,}0 \, \mathrm{m}
 $$
 
 **Tramo 3 ($6 \to 8 \, \mathrm{s}$):** triángulo de base $2 \, \mathrm{s}$ y altura $8 \, \mathrm{m/s}$.
 
 $$
-\Delta x_3 = \frac{1}{2}(2,0)(8,0) = 8,0 \, \mathrm{m}
+\Delta x_3 = \frac{1}{2}(2{,}0)(8{,}0) = 8{,}0 \, \mathrm{m}
 $$
 
 **Desplazamiento total:**
 
 $$
-\Delta x = 8,0 + 32,0 + 8,0 = 48,0 \, \mathrm{m}
+\Delta x = 8{,}0 + 32{,}0 + 8{,}0 = 48{,}0 \, \mathrm{m}
 $$
 
 **2. Aceleración en cada tramo:**
@@ -220,7 +221,7 @@ La aceleración es la pendiente de la gráfica $$v$$ vs $$t$$.
 **Tramo 1:**
 
 $$
-a_1 = \frac{8,0 - 0}{2,0 - 0} = 4,0 \, \mathrm{m/s^2}
+a_1 = \frac{8{,}0 - 0}{2{,}0 - 0} = 4{,}0 \, \mathrm{m/s^2}
 $$
 
 **Tramo 2:** velocidad constante, pendiente cero:
@@ -232,7 +233,7 @@ $$
 **Tramo 3:**
 
 $$
-a_3 = \frac{0 - 8,0}{8,0 - 6,0} = \frac{-8,0}{2,0} = -4,0 \, \mathrm{m/s^2}
+a_3 = \frac{0 - 8{,}0}{8{,}0 - 6{,}0} = \frac{-8{,}0}{2{,}0} = -4{,}0 \, \mathrm{m/s^2}
 $$
 
 **3. Visualización con herramientas computacionales**
@@ -241,9 +242,9 @@ En lugar de dibujar a mano, puedes construir las tres gráficas con una calculad
 
 $$
 v(t) = \begin{cases}
-4,0 \, t & 0 \le t \le 2,0 \\
-8,0 & 2,0 < t \le 6,0 \\
-32,0 - 4,0 \, t & 6,0 < t \le 8,0
+4{,}0 \, t & 0 \le t \le 2{,}0 \\
+8{,}0 & 2{,}0 < t \le 6{,}0 \\
+32{,}0 - 4{,}0 \, t & 6{,}0 < t \le 8{,}0
 \end{cases}
 $$
 
@@ -255,8 +256,83 @@ $$
 - `x(t) = Si(0 <= t <= 2, 2t^2, Si(2 < t <= 6, 8t - 8, 32t - 2t^2 - 80))`
 - `a(t) = Si(0 <= t <= 2, 4, Si(2 < t <= 6, 0, -4))`
 
-Usa las herramientas para **verificar tus respuestas**: el área bajo $v(t)$ entre $0$ y $8 \, \mathrm{s}$ (comando `Integral(v, 0, 8)` en GeoGebra) debe dar **$48,0 \, \mathrm{m}$**, la pendiente de $v(t)$ en cada tramo debe coincidir con las aceleraciones del inciso 2, y la pendiente de $x(t)$ en cada instante debe reproducir $v(t)$.
+Usa las herramientas para **verificar tus respuestas**: el área bajo $v(t)$ entre $0$ y $8 \, \mathrm{s}$ (comando `Integral(v, 0, 8)` en GeoGebra) debe dar **$48{,}0 \, \mathrm{m}$**, la pendiente de $v(t)$ en cada tramo debe coincidir con las aceleraciones del inciso 2, y la pendiente de $x(t)$ en cada instante debe reproducir $v(t)$.
 
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 6 — 🚌 Reto: la parada exacta">
+Un bus del campus parte del reposo, acelera uniformemente hasta $11{,}0 \, \mathrm{m/s}$ en $7{,}0 \, \mathrm{s}$, viaja a esa velocidad constante durante un tiempo $t_c$ y luego frena uniformemente hasta detenerse en $5{,}0 \, \mathrm{s}$. La siguiente parada está a $230 \, \mathrm{m}$ de donde arrancó la puerta delantera del bus.
+
+1. Esboza la gráfica $v_x$ vs $t$ del viaje. ¿Qué figura forma?
+2. ¿Durante cuánto tiempo $t_c$ debe viajar a velocidad constante para que la puerta delantera quede justo frente a la parada?
+3. ¿Cuál es la aceleración en cada tramo y cuánto dura el viaje completo?
+
+Calcula $t_c$ y pruébalo en el simulador: mientras el bus avanza se dibujan las gráficas $v_x$ vs $t$ y $x$ vs $t$, y el área sombreada bajo $v_x$ es el desplazamiento. Para que los pasajeros bajen frente a la señal, la puerta debe quedar a menos de $0{,}50 \, \mathrm{m}$ de ella.
+
+<BusChallenge
+  title="Reto · La parada exacta"
+  vmax={11}
+  t1={7}
+  t2={5}
+  distance={230}
+  tolerance={0.5}
+  successText="¡Parada perfecta! 🚏"
+/>
+
+<details>
+<summary>Ver solución</summary>
+
+**1. La gráfica es un trapecio**
+
+La velocidad sube en línea recta de $$0$$ a $$11{,}0 \, \mathrm{m/s}$$ entre $$t = 0$$ y $$t = 7{,}0 \, \mathrm{s}$$, se mantiene horizontal en $$11{,}0 \, \mathrm{m/s}$$ durante $$t_c$$ y baja en línea recta hasta $$0$$ en los últimos $$5{,}0 \, \mathrm{s}$$. Las tres partes forman un trapecio apoyado en el eje del tiempo.
+
+**2. Tiempo a velocidad constante: área = desplazamiento**
+
+Como en el Ejercicio 5, dividimos el área bajo la curva en tres figuras.
+
+**Tramo 1 (acelera):** triángulo de base $$7{,}0 \, \mathrm{s}$$ y altura $$11{,}0 \, \mathrm{m/s}$$.
+
+$$
+\Delta x_1 = \frac{1}{2}(7{,}0 \, \mathrm{s})(11{,}0 \, \mathrm{m/s}) = 38{,}5 \, \mathrm{m}
+$$
+
+**Tramo 2 (velocidad constante):** rectángulo de base $$t_c$$ y altura $$11{,}0 \, \mathrm{m/s}$$.
+
+$$
+\Delta x_2 = (11{,}0 \, \mathrm{m/s}) \, t_c
+$$
+
+**Tramo 3 (frena):** triángulo de base $$5{,}0 \, \mathrm{s}$$ y altura $$11{,}0 \, \mathrm{m/s}$$.
+
+$$
+\Delta x_3 = \frac{1}{2}(5{,}0 \, \mathrm{s})(11{,}0 \, \mathrm{m/s}) = 27{,}5 \, \mathrm{m}
+$$
+
+El área total debe ser la distancia hasta la parada:
+
+$$
+38{,}5 \, \mathrm{m} + (11{,}0 \, \mathrm{m/s}) \, t_c + 27{,}5 \, \mathrm{m} = 230 \, \mathrm{m} \quad \Rightarrow \quad (11{,}0 \, \mathrm{m/s}) \, t_c = 164 \, \mathrm{m}
+$$
+
+$$
+t_c = \frac{164 \, \mathrm{m}}{11{,}0 \, \mathrm{m/s}} \approx 14{,}9 \, \mathrm{s}
+$$
+
+El bus debe viajar **$$14{,}9 \, \mathrm{s}$$** a velocidad constante. Con la fórmula del área de un trapecio se llega a lo mismo: bases $$t_c + 12{,}0 \, \mathrm{s}$$ y $$t_c$$, altura $$11{,}0 \, \mathrm{m/s}$$, de modo que $$\tfrac{1}{2}(2 t_c + 12{,}0)(11{,}0) = 230$$.
+
+Cada décima de segundo de error en $$t_c$$ mueve el punto de parada $$(11{,}0 \, \mathrm{m/s})(0{,}1 \, \mathrm{s}) = 1{,}1 \, \mathrm{m}$$, más que el margen de $$0{,}50 \, \mathrm{m}$$: con $$t_c = 15 \, \mathrm{s}$$ el bus se pasa $$1{,}0 \, \mathrm{m}$$. Un error frecuente es usar $$t_c = 230/11{,}0 \approx 20{,}9 \, \mathrm{s}$$, como si el bus viajara todo el tiempo a $$11{,}0 \, \mathrm{m/s}$$; así se pasaría unos $$66 \, \mathrm{m}$$, justo el área de los dos triángulos.
+
+**3. Aceleraciones y duración del viaje**
+
+La aceleración es la pendiente de cada tramo:
+
+$$
+a_1 = \frac{11{,}0 - 0}{7{,}0} \approx 1{,}57 \, \mathrm{m/s^2} \qquad a_2 = 0 \qquad a_3 = \frac{0 - 11{,}0}{5{,}0} = -2{,}20 \, \mathrm{m/s^2}
+$$
+
+El viaje completo dura $$7{,}0 + 14{,}9 + 5{,}0 = 26{,}9 \, \mathrm{s}$$.
 
 </details>
 </Aside>

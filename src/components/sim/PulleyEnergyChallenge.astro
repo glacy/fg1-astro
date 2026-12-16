@@ -1,0 +1,433 @@
+---
+/**
+ * PulleyEnergyChallenge — reto de energía con una polea con masa (semana 13).
+ *
+ * Un carrito sobre una mesa sin fricción está atado, por una cuerda que pasa por una polea
+ * maciza (disco uniforme) sin resbalar, a una caja que cuelga a una altura h del piso.
+ * La incógnita es la masa de la caja para que llegue al piso con la rapidez pedida.
+ * Reglas en ./pulley-energy.ts; marco común en ChallengeFrame.astro.
+ *
+ *   <PulleyEnergyChallenge title="Reto · La polea" m1={2} M={2.5} R={0.15} h={0.8} target={2} />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { PulleyConfig } from './pulley-energy';
+import { formatNumber } from './format';
+
+interface Props {
+  title: string;
+  /** Masa del carrito sobre la mesa (kg). */
+  m1: number;
+  /** Masa (kg) y radio (m) de la polea, un disco uniforme. */
+  M: number;
+  R: number;
+  /** Altura inicial de la base de la caja sobre el piso (m). */
+  h: number;
+  /** Rapidez pedida al llegar al piso (m/s). */
+  target: number;
+  tolerance?: number;
+  g?: number;
+  successText?: string;
+}
+
+const { title, m1, M, R, h, target, tolerance = 0.02, g = 9.8, successText = '¡Justo a tiempo!' } = Astro.props;
+
+if (target * target >= 2 * g * h) throw new Error(`PulleyEnergyChallenge "${title}": la rapidez pedida debe ser menor que la de caída libre.`);
+if (R > 0.2 || h > 0.9) throw new Error(`PulleyEnergyChallenge "${title}": la escena admite R ≤ 0,20 m y h ≤ 0,90 m.`);
+
+const config: PulleyConfig = { m1, M, R, k: 0.5, h, g, target, tolerance, speed: 0.5, successText };
+
+const inputs: ChallengeInput[] = [
+  { key: 'm2', label: 'Masa de la caja, <i>m</i><sub>2</sub>', symbol: 'm₂', name: 'la masa de la caja', unit: 'kg', min: 0.01, max: 50 },
+];
+
+const givens = [
+  `carrito: m₁ = ${formatNumber(m1, 2)} kg`,
+  `polea (disco): M = ${formatNumber(M, 2)} kg, R = ${formatNumber(R * 100, 1)} cm`,
+  `h = ${formatNumber(h, 3)} m`,
+  `v pedida = ${formatNumber(target, 2)} m/s ± ${formatNumber(tolerance * 100, 0)} %`,
+  `g = ${g.toLocaleString('es-CR')} m/s²`,
+];
+---
+
+<ChallengeFrame
+  tag="pulley-energy-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro="Calcula la masa de la caja, escríbela y suéltala."
+  successText={successText}
+  actionLabel="📦 Soltar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: escena del reto`} focusable="false">
+    <svg class="pul-scene" overflow="visible">
+      <g class="pul-static"></g>
+      <path class="pul-rope"></path>
+      <g class="pul-cart">
+        <rect class="pul-cart-body"></rect>
+        <circle class="pul-wheel pul-wheel--1"></circle>
+        <circle class="pul-wheel pul-wheel--2"></circle>
+        <text class="pul-tag pul-cart-tag"></text>
+      </g>
+      <g class="pul-pulley">
+        <circle class="pul-disk"></circle>
+        <g class="pul-spokes"></g>
+        <circle class="pul-axle"></circle>
+      </g>
+      <g class="pul-crate">
+        <rect class="pul-crate-body"></rect>
+        <text class="pul-tag pul-crate-tag">m₂</text>
+      </g>
+      <text class="pul-mass"></text>
+      <g class="pul-gate">
+        <line class="pul-gate-beam"></line>
+        <text class="pul-gate-text"></text>
+      </g>
+      <text class="pul-slow"></text>
+    </svg>
+    <g class="pul-panel"></g>
+    <g class="pul-gauge"></g>
+  </svg>
+</ChallengeFrame>
+
+<style is:global>
+  pulley-energy-challenge .pul-table { fill: var(--sl-color-gray-5); stroke: var(--sl-color-gray-4); stroke-width: 1; }
+  pulley-energy-challenge .pul-floor { stroke: var(--sl-color-gray-3); stroke-width: 2; }
+  pulley-energy-challenge .pul-hatch { stroke: var(--sl-color-gray-5); stroke-width: 1; }
+  pulley-energy-challenge .pul-bracket { stroke: var(--sl-color-gray-3); stroke-width: 4; stroke-linecap: round; }
+  pulley-energy-challenge .pul-rope { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 1.5; }
+  pulley-energy-challenge .pul-cart-body { fill: var(--sl-color-blue-low); stroke: var(--sl-color-blue); stroke-width: 1.5; }
+  pulley-energy-challenge .pul-wheel { fill: var(--sl-color-gray-4); stroke: var(--sl-color-gray-2); stroke-width: 1; }
+  pulley-energy-challenge .pul-disk { fill: var(--sl-color-orange-low); stroke: var(--sl-color-orange); stroke-width: 2; }
+  pulley-energy-challenge .pul-spoke { stroke: var(--sl-color-orange); stroke-width: 2; stroke-linecap: round; }
+  pulley-energy-challenge .pul-dot { fill: var(--sl-color-orange); }
+  pulley-energy-challenge .pul-axle { fill: var(--sl-color-gray-2); }
+  pulley-energy-challenge .pul-crate-body { fill: var(--sl-color-green-low); stroke: var(--sl-color-green); stroke-width: 1.5; }
+  pulley-energy-challenge .pul-tag { fill: var(--sl-color-white); font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+  pulley-energy-challenge .pul-mass { fill: var(--sl-color-gray-2); font-size: 11px; text-anchor: end; font-variant-numeric: tabular-nums; }
+  pulley-energy-challenge .pul-dim { stroke: var(--sl-color-gray-3); stroke-width: 1; }
+  pulley-energy-challenge .pul-dim-text { fill: var(--sl-color-gray-2); font-size: 11px; font-style: italic; }
+  pulley-energy-challenge .pul-post { stroke: var(--sl-color-gray-3); stroke-width: 3; }
+  pulley-energy-challenge .pul-gate-beam { stroke: var(--sl-color-red); stroke-width: 1; stroke-dasharray: 2 2; opacity: 0.7; }
+  pulley-energy-challenge .pul-gate.is-on .pul-gate-beam { stroke: var(--sl-color-green); opacity: 1; }
+  pulley-energy-challenge .pul-gate-text { fill: var(--sl-color-white); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  pulley-energy-challenge .pul-slow { fill: var(--sl-color-gray-3); font-size: 11px; }
+  pulley-energy-challenge .pul-title { fill: var(--sl-color-gray-2); font-size: 12px; }
+  pulley-energy-challenge .pul-read { fill: var(--sl-color-gray-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+  pulley-energy-challenge .pul-bar-bg { fill: var(--sl-color-gray-6); }
+  pulley-energy-challenge .pul-bar--U { fill: var(--sl-color-blue); }
+  pulley-energy-challenge .pul-bar--Ktr { fill: var(--sl-color-green); }
+  pulley-energy-challenge .pul-bar--Krot { fill: var(--sl-color-orange); }
+  pulley-energy-challenge .pul-bar--E { fill: var(--sl-color-gray-3); }
+  pulley-energy-challenge .pul-bar-label { fill: var(--sl-color-gray-2); font-size: 11px; text-anchor: middle; }
+  pulley-energy-challenge .pul-bar-value { fill: var(--sl-color-white); font-size: 11px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+  pulley-energy-challenge .pul-band { fill: var(--sl-color-green); opacity: 0.35; }
+  pulley-energy-challenge .pul-free { stroke: var(--sl-color-gray-2); stroke-width: 1.5; stroke-dasharray: 3 2; }
+</style>
+
+<script>
+  import { ChallengeBase, type Values } from './challenge-base';
+  import { evaluatePulley, stateAt, type PulleyConfig, type PulleyOutcome } from './pulley-energy';
+  import { formatNumber, formatValue } from './format';
+  import { Stage, setAttrs, show, svgEl } from './stage';
+
+  const MAX_MARKS = 8;
+  /** Geometría de la escena (m): mesa, carrito y caja. */
+  const TABLE_TOP = 1.25;
+  const TABLE_END = 1.3;
+  const CART = { x0: 0.12, len: 0.3, h: 0.12, wheel: 0.03 };
+  const CRATE = 0.18;
+  const X_LO = -0.05;
+  const X_HI = 1.98;
+  const Y_HI = 1.47;
+  const DEG = 180 / Math.PI;
+
+  type Energies = { U: number; Ktr: number; Krot: number } | null;
+
+  class PulleyEnergyChallenge extends ChallengeBase<PulleyConfig, PulleyOutcome> {
+    #stage = new Stage();
+    #panel = { x: 0, y: 0, w: 0, h: 0 };
+    #gaugeTop = 0;
+    #el!: {
+      svg: SVGSVGElement;
+      scene: SVGSVGElement;
+      stat: SVGGElement;
+      rope: SVGPathElement;
+      cart: SVGGElement;
+      pulley: SVGGElement;
+      spokes: SVGGElement;
+      crate: SVGGElement;
+      mass: SVGTextElement;
+      gate: SVGGElement;
+      slow: SVGTextElement;
+      panel: SVGGElement;
+      gauge: SVGGElement;
+    };
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      this.#el = {
+        svg: q('.psim-svg'),
+        scene: q('.pul-scene'),
+        stat: q('.pul-static'),
+        rope: q('.pul-rope'),
+        cart: q('.pul-cart'),
+        pulley: q('.pul-pulley'),
+        spokes: q('.pul-spokes'),
+        crate: q('.pul-crate'),
+        mass: q('.pul-mass'),
+        gate: q('.pul-gate'),
+        slow: q('.pul-slow'),
+        panel: q('.pul-panel'),
+        gauge: q('.pul-gauge'),
+      };
+    }
+
+    /** Centro de la polea (m): la cuerda sale horizontal del carrito y tangente por arriba. */
+    get #pulley() {
+      const R = this.config.R;
+      return { x: TABLE_END + R + 0.02, y: TABLE_TOP + CART.wheel + CART.h / 2 - R };
+    }
+
+    protected layout(w: number) {
+      const el = this.#el;
+      const stage = this.#stage;
+      const wide = w >= 620;
+      const panelW = wide ? 196 : w;
+      const sceneW = wide ? w - panelW : w;
+      // El margen izquierdo de Stage (eje y) no hace falta: se recorta.
+      const shift = stage.pad.l - 8;
+      const scale = Math.min((sceneW + shift - stage.pad.l - stage.pad.r) / (X_HI - X_LO), 200);
+      const usedW = scale * (X_HI - X_LO) + stage.pad.l + stage.pad.r - shift;
+      const sceneH = Math.ceil(stage.pad.t + stage.pad.b + Y_HI * scale);
+      stage.fit(el.scene, Math.round(usedW + shift), sceneH, X_LO, X_HI, Y_HI);
+      setAttrs(el.scene, { x: -shift + Math.max(0, (sceneW - usedW) / 2), y: 0 });
+
+      const floorY = sceneH - stage.pad.b;
+      let bottom: number;
+      if (wide) {
+        this.#panel = { x: sceneW + 6, y: 16, w: panelW - 12, h: floorY - 10 };
+        bottom = floorY + 26;
+      } else {
+        this.#panel = { x: 12, y: floorY + 44, w: w - 24, h: 168 };
+        bottom = this.#panel.y + this.#panel.h + 6;
+      }
+      this.#gaugeTop = bottom + 8;
+      const height = this.#gaugeTop + 50;
+      setAttrs(el.svg, { viewBox: `0 0 ${w} ${height}`, width: w, height });
+
+      this.#drawStatic();
+      this.#drawGauge();
+      const last = this.attempts.at(-1);
+      if (last) this.#frame(last.outcome, last.outcome.tFall);
+      else this.#idle();
+    }
+
+    protected evaluate(values: Values): PulleyOutcome {
+      return evaluatePulley(values.m2, this.config);
+    }
+
+    protected play(_values: Values, o: PulleyOutcome, done: () => void) {
+      const speed = this.config.speed;
+      show(this.#el.slow, true);
+      this.#el.slow.textContent = `cámara lenta ×${formatNumber(speed, 1)}`;
+      this.runTimeline(o.tFall, (t) => this.#frame(o, t), () => {
+        show(this.#el.slow, false);
+        done();
+      }, speed);
+    }
+
+    protected afterAttempt() {
+      this.#drawGauge();
+    }
+
+    protected preview(values: Partial<Values>) {
+      if (this.attempts.length === 0) this.#massLabel(values.m2);
+    }
+
+    // ── Escena ──────────────────────────────────────────────────────────
+
+    #drawStatic() {
+      const { X, Y, scale } = this.#stage;
+      const cfg = this.config;
+      const p = this.#pulley;
+      const nodes: SVGElement[] = [];
+      // Piso con rayado.
+      const fy = Y(0);
+      nodes.push(svgEl('line', { class: 'pul-floor', x1: X(X_LO), y1: fy, x2: X(X_HI), y2: fy }));
+      for (let x = X(X_LO) + 6; x < X(X_HI); x += 10) nodes.push(svgEl('line', { class: 'pul-hatch', x1: x, y1: fy + 1, x2: x - 6, y2: fy + 7 }));
+      // Mesa: tablero y patas.
+      const top = 0.04;
+      nodes.push(
+        svgEl('rect', { class: 'pul-table', x: X(0), y: Y(TABLE_TOP), width: X(TABLE_END) - X(0), height: top * scale }),
+        svgEl('rect', { class: 'pul-table', x: X(0.05), y: Y(TABLE_TOP - top), width: 0.05 * scale, height: (TABLE_TOP - top) * scale }),
+        svgEl('rect', { class: 'pul-table', x: X(TABLE_END - 0.1), y: Y(TABLE_TOP - top), width: 0.05 * scale, height: (TABLE_TOP - top) * scale }),
+        svgEl('line', { class: 'pul-bracket', x1: X(TABLE_END - 0.01), y1: Y(TABLE_TOP - top / 2), x2: X(p.x), y2: Y(p.y) }),
+      );
+      // Cota de la altura h, a la derecha de la caja.
+      const xc = p.x + cfg.R;
+      const dx = X(xc + CRATE / 2 + 0.09);
+      nodes.push(
+        svgEl('line', { class: 'pul-dim', x1: dx, y1: Y(0), x2: dx, y2: Y(cfg.h) }),
+        svgEl('line', { class: 'pul-dim', x1: dx - 4, y1: Y(cfg.h), x2: dx + 4, y2: Y(cfg.h) }),
+        svgEl('line', { class: 'pul-dim', x1: X(xc + CRATE / 2) + 2, y1: Y(cfg.h), x2: dx, y2: Y(cfg.h) }),
+        svgEl('text', { class: 'pul-dim-text', x: dx + 4, y: Y(cfg.h / 2), 'text-anchor': 'start' }, 'h'),
+      );
+      // Fotocompuerta junto al piso: dos postes a los lados de la caja.
+      const gy = Y(0.025);
+      const gl = X(xc - CRATE / 2) - 5;
+      const gr = X(xc + CRATE / 2) + 5;
+      nodes.push(
+        svgEl('line', { class: 'pul-post', x1: gl, y1: fy, x2: gl, y2: gy - 5 }),
+        svgEl('line', { class: 'pul-post', x1: gr, y1: fy, x2: gr, y2: gy - 5 }),
+      );
+      this.#el.stat.replaceChildren(...nodes);
+      setAttrs(this.#el.gate.querySelector('.pul-gate-beam')!, { x1: gl, y1: gy, x2: gr, y2: gy });
+      // La lectura va bajo el piso, para no tapar la caja ni su rótulo.
+      setAttrs(this.#el.gate.querySelector('.pul-gate-text')!, { x: (gl + gr) / 2, y: fy + 21, 'text-anchor': 'middle' });
+
+      // Carrito y caja (dibujados en su origen; se mueven con transform).
+      const cw = CART.len * scale;
+      const ch = CART.h * scale;
+      const r = CART.wheel * scale;
+      setAttrs(this.#el.cart.querySelector('.pul-cart-body')!, { x: 0, y: -ch - r, width: cw, height: ch, rx: 3 });
+      setAttrs(this.#el.cart.querySelector('.pul-wheel--1')!, { cx: 0.22 * cw, cy: -r, r });
+      setAttrs(this.#el.cart.querySelector('.pul-wheel--2')!, { cx: 0.78 * cw, cy: -r, r });
+      const cartTag = this.#el.cart.querySelector('.pul-cart-tag')!;
+      setAttrs(cartTag, { x: cw / 2, y: -r - ch / 2 });
+      cartTag.textContent = `${formatNumber(cfg.m1, 2)} kg`;
+      const s = CRATE * scale;
+      setAttrs(this.#el.crate.querySelector('.pul-crate-body')!, { x: -s / 2, y: -s, width: s, height: s, rx: 2 });
+      setAttrs(this.#el.crate.querySelector('.pul-crate-tag')!, { x: 0, y: -s / 2 });
+
+      // Polea: disco con rayos y una marca para que se vea girar.
+      const R = cfg.R * scale;
+      setAttrs(this.#el.pulley.querySelector('.pul-disk')!, { r: R });
+      setAttrs(this.#el.pulley.querySelector('.pul-axle')!, { r: Math.max(2.5, 0.12 * R) });
+      const spokes: SVGElement[] = [];
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI) / 3;
+        spokes.push(svgEl('line', { class: 'pul-spoke', x1: -0.85 * R * Math.cos(a), y1: -0.85 * R * Math.sin(a), x2: 0.85 * R * Math.cos(a), y2: 0.85 * R * Math.sin(a) }));
+      }
+      spokes.push(svgEl('circle', { class: 'pul-dot', cx: 0, cy: -0.62 * R, r: Math.max(2.5, 0.11 * R) }));
+      this.#el.spokes.replaceChildren(...spokes);
+      setAttrs(this.#el.slow, { x: X(X_HI), y: Y(Y_HI) + 12, 'text-anchor': 'end' });
+    }
+
+    #idle() {
+      this.#place(0);
+      this.#massLabel(undefined);
+      this.#gateReading(null);
+      show(this.#el.slow, false);
+      this.#drawPanel(null, null, 0, 0);
+    }
+
+    #frame(o: PulleyOutcome, t: number) {
+      const cfg = this.config;
+      const st = stateAt(o, cfg, t);
+      this.#place(st.s);
+      this.#massLabel(o.m2);
+      this.#gateReading(t >= o.tFall ? o.vLand : null);
+      this.#drawPanel(st.energy, o, t, st.v);
+    }
+
+    /** Coloca carrito, caja, cuerda y polea cuando la caja ha bajado s metros. */
+    #place(s: number) {
+      const { X, Y } = this.#stage;
+      const cfg = this.config;
+      const p = this.#pulley;
+      const R = cfg.R;
+      const cartFront = CART.x0 + CART.len + s;
+      const yr = TABLE_TOP + CART.wheel + CART.h / 2;
+      const xc = p.x + R;
+      const crateTop = cfg.h - s + CRATE;
+      this.#el.cart.setAttribute('transform', `translate(${X(CART.x0 + s)} ${Y(TABLE_TOP)})`);
+      this.#el.crate.setAttribute('transform', `translate(${X(xc)} ${Y(cfg.h - s)})`);
+      this.#el.pulley.setAttribute('transform', `translate(${X(p.x)} ${Y(p.y)})`);
+      this.#el.spokes.setAttribute('transform', `rotate(${((s / R) * DEG) % 360})`);
+      const rr = R * this.#stage.scale;
+      this.#el.rope.setAttribute('d', `M${X(cartFront)} ${Y(yr)} L${X(p.x)} ${Y(p.y + R)} A${rr} ${rr} 0 0 1 ${X(xc)} ${Y(p.y)} L${X(xc)} ${Y(crateTop)}`);
+      setAttrs(this.#el.mass, { x: X(xc - CRATE / 2) - 11, y: Y(cfg.h - s + CRATE / 2) + 4 });
+    }
+
+    #massLabel(m2: number | undefined) {
+      this.#el.mass.textContent = m2 === undefined ? '? kg' : `${formatValue(m2)} kg`;
+    }
+
+    #gateReading(v: number | null) {
+      this.#el.gate.classList.toggle('is-on', v !== null);
+      this.#el.gate.querySelector('.pul-gate-text')!.textContent = v === null ? '' : `fotocompuerta: ${formatNumber(v, 3)} m/s`;
+    }
+
+    // ── Panel: lecturas y barras de energía ─────────────────────────────
+
+    #drawPanel(e: Energies, o: PulleyOutcome | null, t: number, v: number) {
+      const { x, y, w, h } = this.#panel;
+      const cfg = this.config;
+      const nodes: SVGElement[] = [svgEl('text', { class: 'pul-title', x, y: y + 2 }, 'Energía (J)')];
+      const reads = o
+        ? [`t = ${formatNumber(t, 2)} s`, `v = ${formatNumber(v, 2)} m/s`, `ω = ${formatNumber(v / cfg.R, 1)} rad/s`]
+        : ['t = 0 s', 'v = 0 m/s', 'ω = 0 rad/s'];
+      reads.forEach((r, i) => nodes.push(svgEl('text', { class: 'pul-read', x: x + w, y: y + 2 + i * 14, 'text-anchor': 'end' }, r)));
+
+      const total = e ? e.U + e.Ktr + e.Krot : 0;
+      const bars: [keyof NonNullable<Energies> | 'E', string, number][] = [
+        ['U', 'U', e?.U ?? 0],
+        ['Ktr', 'K tras', e?.Ktr ?? 0],
+        ['Krot', 'K rot', e?.Krot ?? 0],
+        ['E', 'total', total],
+      ];
+      const top = y + 50;
+      const base = y + h - 16;
+      const slot = w / bars.length;
+      const bw = Math.min(30, slot * 0.5);
+      bars.forEach(([key, label, val], i) => {
+        const cx = x + slot * (i + 0.5);
+        const bh = total > 0 ? (val / total) * (base - top) : 0;
+        nodes.push(
+          svgEl('rect', { class: 'pul-bar-bg', x: cx - bw / 2, y: top, width: bw, height: base - top }),
+          svgEl('rect', { class: `pul-bar--${key}`, x: cx - bw / 2, y: base - bh, width: bw, height: bh }),
+          svgEl('text', { class: 'pul-bar-label', x: cx, y: base + 13 }, label),
+          svgEl('text', { class: 'pul-bar-value', x: cx, y: top - 5 }, e ? formatNumber(val, 2) : '—'),
+        );
+      });
+      this.#el.panel.replaceChildren(...nodes);
+    }
+
+    // ── Indicador de la rapidez de llegada con los intentos ─────────────
+
+    #drawGauge() {
+      const w = this.stageWidth;
+      const cfg = this.config;
+      const top = this.#gaugeTop;
+      const left = 14;
+      const right = w - 14;
+      const vFree = Math.sqrt(2 * cfg.g * cfg.h);
+      const hi = Math.ceil(vFree);
+      const V = (v: number) => left + (Math.min(Math.max(v, 0), hi) / hi) * (right - left);
+      const axisY = top + 30;
+      const nodes: SVGElement[] = [
+        svgEl('text', { class: 'pul-title', x: left, y: top + 10 }, 'Rapidez de la caja al llegar al piso (m/s)'),
+        svgEl('rect', { class: 'pul-band', x: V(cfg.target * (1 - cfg.tolerance)), y: axisY - 9, width: Math.max(3, V(cfg.target * (1 + cfg.tolerance)) - V(cfg.target * (1 - cfg.tolerance))), height: 9 }),
+        svgEl('line', { class: 'psim-axis', x1: left, y1: axisY, x2: right, y2: axisY }),
+        svgEl('line', { class: 'pul-free', x1: V(vFree), y1: axisY - 12, x2: V(vFree), y2: axisY }),
+        svgEl('text', { class: 'psim-tick', x: V(vFree) - 4, y: axisY - 14, 'text-anchor': 'end' }, 'caída libre'),
+      ];
+      const step = hi <= 5 ? 0.5 : 1;
+      for (let i = 0; i * step <= hi + 1e-9; i++) {
+        const x = V(i * step);
+        const major = Number.isInteger(i * step);
+        nodes.push(svgEl('line', { class: 'psim-axis', x1: x, y1: axisY, x2: x, y2: axisY + (major ? 5 : 3) }));
+        if (major) nodes.push(svgEl('text', { class: 'psim-tick', x, y: axisY + 16, 'text-anchor': i === 0 ? 'start' : x > right - 12 ? 'end' : 'middle' }, formatNumber(i * step, 0)));
+      }
+      for (const a of this.attempts.slice(-MAX_MARKS)) {
+        const o = a.outcome;
+        const x = V(o.vLand);
+        nodes.push(o.hit ? svgEl('circle', { class: 'chal-hit-mark', cx: x, cy: axisY - 5, r: 4 }) : svgEl('text', { class: 'chal-miss-mark', x, y: axisY }, '✕'));
+      }
+      this.#el.gauge.replaceChildren(...nodes);
+    }
+  }
+
+  if (!customElements.get('pulley-energy-challenge')) customElements.define('pulley-energy-challenge', PulleyEnergyChallenge);
+</script>

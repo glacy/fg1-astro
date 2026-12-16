@@ -6,6 +6,7 @@ draft: false
 ---
 import { Aside } from '@astrojs/starlight/components';
 import { Card } from '@astrojs/starlight/components';
+import LoopChallenge from '@/components/sim/LoopChallenge.astro';
 
 <Aside type="note" icon="pencil" title="Ejercicio 1 — 🎡 La rueda de la fortuna">
 Una rueda de la fortuna tiene un radio de $$12\,\mathrm{m}$$ y completa una vuelta cada $$24\,\mathrm{s}$$.
@@ -334,6 +335,59 @@ $$
 $$
 
 Para que $$g$$ caiga a una **décima parte** hay que subir unos $$2{,}2$$ radios terrestres por encima de la superficie (unos $$13\,800\,\mathrm{km}$$). Compárelo con la ISS del Ejercicio 4, que a solo $$400\,\mathrm{km}$$ de altura todavía siente el $$89\%$$ de $$g$$: la gravedad se debilita con la altura, pero mucho más despacio de lo que la intuición sugiere.
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 11 — 🎢 Reto: el rizo">
+En una feria de ciencias, un carrito eléctrico de juguete de $$0{,}60\,\mathrm{kg}$$ recorre por dentro un rizo vertical de radio $$0{,}75\,\mathrm{m}$$. Su motor ajusta la tracción para que la rapidez sea **constante** en todo el recorrido, como el auto del Ejercicio 8. ¿Cuál es la rapidez mínima con la que el carrito completa el rizo sin perder contacto con la pista?
+
+Calcule su respuesta y pruébela en el simulador. El margen es pequeño: con una rapidez hasta un $$1\,\%$$ menor que la mínima, el carrito apenas se separa (menos de $$4\,\mathrm{mm}$$) cerca de la cima y vuelve a caer sobre la pista; con una rapidez hasta un $$2\,\%$$ mayor, la normal en la cima es todavía menor que el $$5\,\%$$ del peso. Fuera de ese margen, o el carrito se cae, o completa el rizo pero sin ir a la rapidez mínima.
+
+<LoopChallenge title="Reto · El rizo" R={0.75} m={0.6} successText="¡Rizo completo! 🎢" />
+
+<details>
+<summary>Ver solución</summary>
+
+**1. Fuerzas en la cima**
+
+En la cima el carrito va de cabeza: la pista está encima de él, así que la normal apunta hacia abajo, hacia el centro del rizo, en el mismo sentido que el peso. Ambas fuerzas suministran la fuerza centrípeta:
+
+$$
+N + mg = m\,\frac{v^2}{R} \quad\Rightarrow\quad N = m\left(\frac{v^2}{R} - g\right)
+$$
+
+**2. Condición de contacto**
+
+La pista solo puede empujar, nunca jalar: $$N \ge 0$$. Al bajar la rapidez, la normal en la cima disminuye, y la rapidez mínima es aquella con la que se anula. Entonces el peso, por sí solo, suministra toda la fuerza centrípeta:
+
+$$
+mg = m\,\frac{v_{\text{mín}}^2}{R} \quad\Rightarrow\quad v_{\text{mín}} = \sqrt{gR} = \sqrt{(9{,}8\,\mathrm{m/s^2})(0{,}75\,\mathrm{m})} = \sqrt{7{,}35}\,\mathrm{m/s} \approx 2{,}71\,\mathrm{m/s}
+$$
+
+La masa se cancela: un carrito de $$2\,\mathrm{kg}$$ necesitaría la misma rapidez. El dato de $$0{,}60\,\mathrm{kg}$$ solo sirve para calcular el valor de la normal.
+
+**3. ¿Por qué la cima es el punto crítico?**
+
+Con rapidez constante, la normal en un punto del rizo que forma un ángulo $$\varphi$$ con el punto más bajo (medido desde el centro) es
+
+$$
+N(\varphi) = m\left(\frac{v^2}{R} + g\cos\varphi\right)
+$$
+
+que es mínima en la cima ($$\cos 180^\circ = -1$$). Con $$v = v_{\text{mín}}$$, la normal vale $$N = 2mg \approx 11{,}8\,\mathrm{N}$$ en la parte inferior, $$N = mg = 5{,}88\,\mathrm{N}$$ en los costados y $$N = 0$$ en la cima.
+
+**4. ¿Y si va más lento?**
+
+Con $$v = 2{,}60\,\mathrm{m/s}$$, por ejemplo, la normal se anula antes de llegar a la cima, donde
+
+$$
+\cos\varphi = -\frac{v^2}{gR} = -\frac{(2{,}60\,\mathrm{m/s})^2}{7{,}35\,\mathrm{m^2/s^2}} \approx -0{,}920 \quad\Rightarrow\quad \varphi \approx 157^\circ
+$$
+
+es decir, $$23^\circ$$ antes de la cima. Desde ahí el carrito deja de seguir la pista y se mueve como un proyectil: cae y vuelve a chocar con el rizo.
+
+La rapidez mínima es **$$v_{\text{mín}} \approx 2{,}71\,\mathrm{m/s}$$** (unos $$9{,}8\,\mathrm{km/h}$$). Compare con el Ejercicio 8: allí el auto iba a $$12{,}0\,\mathrm{m/s}$$, muy por encima de su mínima de $$7{,}0\,\mathrm{m/s}$$, y por eso la pared todavía empujaba con $$30{,}4\,\mathrm{N}$$ en la cima.
 
 </details>
 </Aside>

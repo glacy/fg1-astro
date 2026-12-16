@@ -6,6 +6,7 @@ draft: false
 ---
 
 import { Aside } from '@astrojs/starlight/components';
+import DoorChallenge from '@/components/sim/DoorChallenge.astro';
 
 <Aside type="note" icon="pencil" title="Ejercicio 1 — Navegando hasta el laboratorio">
 Es tu primera semana en el TEC. Google Maps te indica que debes caminar $500 \, \mathrm{m}$ en dirección $37^\circ$ NE desde la parada de bus hasta llegar al laboratorio de Física. ¿Cuánto te desplazas hacia el este y cuánto hacia el norte?
@@ -236,13 +237,13 @@ $$
 \alpha = \arctan\left(\frac{150}{100}\right) \approx 56{,}3^\circ
 $$
 
-El comedor está a aproximadamente $$180 \, \mathrm{m}$$ en dirección $$56{,}3^\circ$$ NE (desde el Norte hacia el Este). Aunque el grupo de estudiantes caminaron un total de $$450 \, \mathrm{m}$$, en línea recta solo se alejaron $$180 \, \mathrm{m}$$ de la entrada.
+El comedor está a aproximadamente $$180 \, \mathrm{m}$$ en dirección $$56{,}3^\circ$$ NE (desde el Norte hacia el Este). Aunque el grupo de estudiantes caminó un total de $$450 \, \mathrm{m}$$, en línea recta solo se alejaron $$180 \, \mathrm{m}$$ de la entrada.
 
 </details>
 </Aside>
 
 <Aside type="note" icon="pencil" title="Ejercicio 8 — Abriendo la puerta del camión de mudanza">
-Estás ayudando a un amigo a mudarse. Para abrir la puerta corrediza del camión, la empujas perpendicularmente con una fuerza de $20 \, \mathrm{N}$, agarrándola a $0{,}90 \, \mathrm{m}$ de las bisagras.
+Estás ayudando a un amigo a mudarse. Para abrir la puerta trasera del camión, la empujas perpendicularmente con una fuerza de $20 \, \mathrm{N}$, agarrándola a $0{,}90 \, \mathrm{m}$ de las bisagras.
 
 1. ¿Cuánto torque produces sobre la puerta?
 2. Si tu amigo, que es más bajo, solo puede agarrar la puerta a $0{,}30 \, \mathrm{m}$ de las bisagras, ¿qué fuerza debe aplicar para generar el mismo torque?
@@ -269,6 +270,63 @@ F = \frac{\tau}{r} = \frac{18 \, \mathrm{N \cdot m}}{0{,}30 \, \mathrm{m}} = 60 
 $$
 
 Tu amigo necesita aplicar **$$60 \, \mathrm{N}$$**: el triple de fuerza. Esto explica por qué las manijas de las puertas siempre están en el extremo opuesto a las bisagras: cuanto mayor es el brazo de palanca ($$r_{\perp}$$), menos esfuerzo cuesta abrirlas.
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 9 — 🚪 Reto: la puerta pesada">
+Llegas al laboratorio cargando una caja con equipo y tienes que abrir la puerta empujándola con el hombro. La puerta tiene un cierrapuertas (el brazo hidráulico que la mantiene cerrada): para que empiece a girar hay que aplicarle un torque de al menos $21{,}0 \, \mathrm{N \cdot m}$ respecto a las bisagras. Por la caja, solo puedes empujar a $0{,}75 \, \mathrm{m}$ de las bisagras y, como vienes caminando en diagonal, tu fuerza forma un ángulo de $55^\circ$ con la puerta.
+
+1. ¿Con qué fuerza mínima debes empujar para abrir la puerta?
+2. ¿Qué fuerza bastaría si pudieras empujar perpendicularmente a la puerta en ese mismo punto?
+
+Calcula la fuerza y pruébala. Si te quedas corto, la puerta no se mueve; pero tampoco te pases: si el torque supera el mínimo en más de un $2 \, \%$, la puerta se abre de golpe y la caja peligra.
+
+<DoorChallenge
+  title="Reto · La puerta pesada"
+  r={0.75}
+  angle={55}
+  tau0={21}
+  gentle={0.02}
+  successText="¡Puerta abierta, caja a salvo! 🚪"
+/>
+
+<details>
+<summary>Ver solución</summary>
+
+**1. Fuerza mínima**
+
+Tomamos la bisagra como origen, el eje $$x$$ a lo largo de la puerta y el eje $$y$$ hacia el laboratorio. El punto donde empujas y tu fuerza son:
+
+$$
+\vec{r} = (0{,}75 \, \mathrm{m}) \, \hat{\iota} \qquad \vec{F} = F \cos 55^\circ \, \hat{\iota} + F \sin 55^\circ \, \hat{\jmath}
+$$
+
+El torque es el producto cruz. Como $$\hat{\iota} \times \hat{\iota} = 0$$ y $$\hat{\iota} \times \hat{\jmath} = \hat{k}$$:
+
+$$
+\vec{\tau} = \vec{r} \times \vec{F} = (0{,}75)(F \cos 55^\circ)(\hat{\iota} \times \hat{\iota}) + (0{,}75)(F \sin 55^\circ)(\hat{\iota} \times \hat{\jmath}) = (0{,}75 \, F \sin 55^\circ) \, \hat{k}
+$$
+
+Es decir, $$\tau = r F \sin \theta$$. La puerta empieza a girar cuando $$\tau \geq \tau_0$$, así que la fuerza mínima es:
+
+$$
+F_{\min} = \frac{\tau_0}{r \sin \theta} = \frac{21{,}0 \, \mathrm{N \cdot m}}{(0{,}75 \, \mathrm{m}) \sin 55^\circ} = \frac{21{,}0 \, \mathrm{N \cdot m}}{(0{,}75 \, \mathrm{m})(0{,}8192)} = \frac{21{,}0 \, \mathrm{N \cdot m}}{0{,}6144 \, \mathrm{m}} \approx 34{,}2 \, \mathrm{N}
+$$
+
+Debes empujar con al menos **$$34{,}2 \, \mathrm{N}$$**. El denominador $$r \sin\theta = 0{,}614 \, \mathrm{m}$$ es el brazo de palanca $$r_{\perp}$$: la distancia de la bisagra a la línea de acción de tu fuerza.
+
+El margen es estrecho: para que la puerta se abra con suavidad, la fuerza debe quedar entre $$34{,}18 \, \mathrm{N}$$ y $$1{,}02 \times 34{,}18 \approx 34{,}87 \, \mathrm{N}$$. Con $$34 \, \mathrm{N}$$ la puerta no se mueve y con $$35 \, \mathrm{N}$$ se abre de golpe: hacen falta tres cifras significativas.
+
+**2. Empujando perpendicularmente**
+
+Con $$\theta = 90^\circ$$, $$\sin 90^\circ = 1$$ y el brazo de palanca es todo $$r$$:
+
+$$
+F = \frac{\tau_0}{r} = \frac{21{,}0 \, \mathrm{N \cdot m}}{0{,}75 \, \mathrm{m}} = 28{,}0 \, \mathrm{N}
+$$
+
+Empujar en diagonal te cuesta $$6{,}2 \, \mathrm{N}$$ más (un $$22 \, \%$$ más). La razón: de tus $$34{,}2 \, \mathrm{N}$$, solo la componente perpendicular a la puerta, $$F \sin 55^\circ = 28{,}0 \, \mathrm{N}$$, produce torque. La componente paralela, $$F \cos 55^\circ \approx 19{,}6 \, \mathrm{N}$$, apunta a lo largo de la puerta: solo jala de las bisagras y no la hace girar.
 
 </details>
 </Aside>

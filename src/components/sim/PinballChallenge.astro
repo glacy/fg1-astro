@@ -1,0 +1,497 @@
+---
+/**
+ * PinballChallenge — reto del lanzador de pinball (semana 9): compresión del resorte
+ * para que la bola se detenga justo frente a una copa.
+ *
+ * Reglas y movimiento en ./pinball.ts; marcado y lógica comunes de los retos en
+ * ChallengeFrame.astro y ./challenge-base.ts.
+ *
+ *   import PinballChallenge from '@/components/sim/PinballChallenge.astro';
+ *   <PinballChallenge title="Reto · El lanzador" k={450} m={0.08} h={1} tol={0.015} />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { PinballConfig } from './pinball';
+import { formatNumber } from './format';
+
+interface Props {
+  title: string;
+  /** Constante del resorte (N/m). */
+  k: number;
+  /** Masa de la bola (kg). */
+  m: number;
+  /** Altura del centro de la abertura de la copa sobre el nivel del lanzador (m). */
+  h: number;
+  /** Distancia máxima entre el punto más alto de la bola y el centro de la abertura (m). */
+  tol: number;
+  g?: number;
+  successText?: string;
+}
+
+const { title, k, m, h, tol, g = 9.8, successText = '¡Acertaste!' } = Astro.props;
+
+const lane = 0.32;
+const r = 0.16;
+const top = h + 0.24;
+const config: PinballConfig = {
+  k,
+  m,
+  g,
+  h,
+  tol,
+  lane,
+  r,
+  top,
+  spring: 0.14,
+  view: { xMin: -0.32, xMax: lane + r + 0.18, yMax: top + 0.08 },
+  successText,
+};
+
+const inputs: ChallengeInput[] = [
+  { key: 'dx', label: 'Compresión del resorte, <i>Δx</i>', symbol: 'Δx', name: 'la compresión', unit: 'cm', min: 0.5, max: 12 },
+];
+
+const givens = [
+  `κ = ${formatNumber(k, 0)} N/m`,
+  `m = ${formatNumber(m * 1000, 0)} g`,
+  `copa a h = ${formatNumber(h)} m`,
+  `g = ${g.toLocaleString('es-CR')} m/s²`,
+  'sin fricción',
+];
+---
+
+<ChallengeFrame
+  tag="pinball-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro="Calcula la compresión, escríbela y suelta el resorte."
+  successText={successText}
+  actionLabel="🕹️ Lanzar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: escena del reto`} focusable="false">
+    <g class="psim-grid"></g>
+    <g class="pinb-track"></g>
+    <g class="pinb-ghosts"></g>
+    <g class="pinb-launcher">
+      <polyline class="pinb-spring"></polyline>
+      <line class="pinb-rod"></line>
+      <line class="pinb-plate"></line>
+      <circle class="pinb-knob"></circle>
+    </g>
+    <circle class="psim-ball pinb-ball"></circle>
+    <g class="pinb-bars"></g>
+  </svg>
+</ChallengeFrame>
+
+<style is:global>
+  pinball-challenge .pinb-wall { fill: none; stroke: var(--sl-color-gray-3); stroke-linecap: round; stroke-linejoin: round; }
+  pinball-challenge .pinb-channel { fill: none; stroke: var(--sl-color-gray-6); stroke-linecap: butt; stroke-linejoin: round; }
+  pinball-challenge .pinb-housing { fill: var(--sl-color-gray-5); }
+  pinball-challenge .pinb-cap { stroke: var(--sl-color-gray-2); stroke-width: 4; stroke-linecap: round; }
+  pinball-challenge .pinb-zone { fill: var(--sl-color-green); opacity: 0.35; }
+  pinball-challenge .pinb-cup { fill: var(--sl-color-green-low); stroke: var(--sl-color-green); stroke-width: 2; stroke-linejoin: round; }
+  pinball-challenge .pinb-cup-label { fill: var(--sl-color-green-high); font-size: 11px; font-weight: 600; }
+  pinball-challenge .pinb-spring { fill: none; stroke: var(--sl-color-purple); stroke-width: 2; stroke-linejoin: round; }
+  pinball-challenge .pinb-rod { stroke: var(--sl-color-gray-3); stroke-width: 3; }
+  pinball-challenge .pinb-plate { stroke: var(--sl-color-gray-2); stroke-width: 4; stroke-linecap: round; }
+  pinball-challenge .pinb-knob { fill: var(--sl-color-red); stroke: var(--sl-color-bg); stroke-width: 1.5; }
+  pinball-challenge .pinb-apex { stroke-width: 2; }
+  pinball-challenge .pinb-apex.is-miss { stroke: var(--sl-color-red); }
+  pinball-challenge .pinb-apex.is-hit { stroke: var(--sl-color-green); }
+
+  pinball-challenge .pinb-bar-bg { fill: var(--sl-color-gray-6); stroke: var(--sl-color-gray-5); }
+  pinball-challenge .pinb-bar { --pinb-c: var(--sl-color-gray-3); fill: var(--pinb-c); }
+  pinball-challenge .pinb-bar.is-el { --pinb-c: var(--sl-color-purple); }
+  pinball-challenge .pinb-bar.is-k { --pinb-c: var(--sl-color-orange); }
+  pinball-challenge .pinb-bar.is-g { --pinb-c: var(--sl-color-blue); }
+  pinball-challenge .pinb-bar-name { fill: var(--sl-color-gray-2); font-size: 12px; font-style: italic; text-anchor: middle; }
+  pinball-challenge .pinb-bar-val {
+    fill: var(--sl-color-white);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    paint-order: stroke;
+    stroke: var(--sl-color-bg);
+    stroke-width: 3px;
+  }
+  pinball-challenge .pinb-bars-title { fill: var(--sl-color-gray-2); font-size: 12px; font-weight: 600; }
+  pinball-challenge .pinb-note { fill: var(--sl-color-gray-3); font-size: 10.5px; }
+  pinball-challenge .pinb-eline { stroke: var(--sl-color-white); stroke-width: 1.5; stroke-dasharray: 5 3; }
+  pinball-challenge .pinb-goal { stroke: var(--sl-color-green); stroke-width: 2; }
+  pinball-challenge .pinb-goal-label { fill: var(--sl-color-green-high); font-size: 10.5px; }
+  pinball-challenge .pinb-elabel { fill: var(--sl-color-white); font-size: 10.5px; }
+  pinball-challenge .pinb-over { fill: var(--sl-color-red); font-size: 11px; text-anchor: middle; }
+</style>
+
+<script>
+  import { ChallengeBase, type Attempt, type Values } from './challenge-base';
+  import {
+    energiesAt,
+    evaluatePinball,
+    simulateLaunch,
+    stateAt,
+    trackPoint,
+    type BallState,
+    type PinballConfig,
+    type PinballOutcome,
+  } from './pinball';
+  import { formatNumber } from './format';
+  import { Stage, setAttrs, show, svgEl } from './stage';
+
+  const MAX_GHOSTS = 6;
+  /** Fases de la animación (s de pantalla): comprimir el resorte, y meter la bola en la copa. */
+  const PREP = 0.7;
+  const ROLL_IN = 0.45;
+  /** Cámara lenta: segundos reales por segundo de pantalla. */
+  const SLOW = 0.5;
+  const BAR_KEYS = ['el', 'k', 'g'] as const;
+  /** Ancho mínimo (px) para poner las barras al lado de la escena; si no, van debajo. */
+  const SIDE_MIN = 440;
+  /** Alto de la franja de barras cuando van debajo (px). */
+  const BELOW_H = 104;
+
+  type Energies = { Uel: number; K: number; Ug: number };
+  /**
+   * Geometría de las barras de energía (px): posición de cada una a lo ancho (`slots`),
+   * grosor, origen y largo máximo a lo largo, y escala (px por J).
+   */
+  type BarGeo = { side: boolean; slots: number[]; thick: number; base: number; max: number; perJ: number };
+
+  class PinballChallenge extends ChallengeBase<PinballConfig, PinballOutcome> {
+    #stage = new Stage();
+    #el!: {
+      svg: SVGSVGElement;
+      grid: SVGGElement;
+      track: SVGGElement;
+      ghosts: SVGGElement;
+      spring: SVGPolylineElement;
+      rod: SVGLineElement;
+      plate: SVGLineElement;
+      knob: SVGCircleElement;
+      ball: SVGCircleElement;
+      bars: SVGGElement;
+    };
+    #bars!: {
+      fills: SVGRectElement[];
+      vals: SVGTextElement[];
+      overs: SVGTextElement[];
+      eLine: SVGLineElement;
+      eLabel: SVGTextElement;
+    };
+    #barGeo: BarGeo = { side: true, slots: [0, 0, 0], thick: 30, base: 0, max: 1, perJ: 1 };
+    #ballR = 5;
+    /** Estado dibujado: posición del extremo del resorte, de la bola y energías. */
+    #tip = 0;
+    #ball: { x: number; y: number } = { x: 0, y: 0 };
+    #energy: Energies | null = null;
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      this.#el = {
+        svg: q('.psim-svg'),
+        grid: q('.psim-grid'),
+        track: q('.pinb-track'),
+        ghosts: q('.pinb-ghosts'),
+        spring: q('.pinb-spring'),
+        rod: q('.pinb-rod'),
+        plate: q('.pinb-plate'),
+        knob: q('.pinb-knob'),
+        ball: q('.pinb-ball'),
+        bars: q('.pinb-bars'),
+      };
+    }
+
+    protected layout(w: number) {
+      const el = this.#el;
+      const stage = this.#stage;
+      const { view } = this.config;
+      const worldW = view.xMax - view.xMin;
+      // Ancho: barras de energía a la derecha. Angosto: debajo de la escena, horizontales.
+      const side = w >= SIDE_MIN;
+      const barsW = side ? Math.round(Math.min(230, 0.38 * w)) : 0;
+      const scale = Math.min((w - stage.pad.l - 14 - barsW) / worldW, (460 - stage.pad.t - stage.pad.b) / view.yMax);
+      const height = Math.round(Math.max(240, view.yMax * scale + stage.pad.t + stage.pad.b));
+      stage.pad.r = w - stage.pad.l - scale * worldW;
+      stage.fit(el.svg, w, height, view.xMin, view.xMax, view.yMax);
+      if (!side) setAttrs(el.svg, { viewBox: `0 0 ${w} ${height + BELOW_H}`, height: height + BELOW_H });
+      stage.drawGrid(el.grid);
+      this.#ballR = Math.max(4.5, 0.0135 * stage.scale);
+      el.ball.setAttribute('r', String(this.#ballR));
+
+      this.#drawTrack();
+      this.#drawBars(w, side);
+      this.#drawGhosts();
+      this.#draw();
+    }
+
+    protected evaluate(values: Values): PinballOutcome {
+      return evaluatePinball(values.dx / 100, this.config);
+    }
+
+    protected play(values: Values, outcome: PinballOutcome, done: () => void) {
+      const cfg = this.config;
+      const dx = values.dx / 100;
+      const run = simulateLaunch(dx, cfg, outcome.hit);
+      const tEnd = run[run.length - 1].t;
+      const total = PREP + tEnd / SLOW + (outcome.hit ? ROLL_IN : 0);
+      const cup = this.#cupPoint();
+      this.runTimeline(
+        total,
+        (t) => {
+          if (t < PREP) {
+            // Se comprime el resorte (trabajo del jugador): todavía no hay movimiento.
+            const f = Math.sin(((t / PREP) * Math.PI) / 2);
+            this.#setRest(-dx * f);
+            return;
+          }
+          const tp = Math.min((t - PREP) * SLOW, tEnd);
+          const st = stateAt(run, tp);
+          this.#setRun(st);
+          if (outcome.hit && t > PREP + tEnd / SLOW) {
+            // Detenida frente a la copa, rueda hacia adentro.
+            const f = Math.min(1, (t - PREP - tEnd / SLOW) / ROLL_IN);
+            const p = trackPoint(st.s, cfg);
+            this.#ball = { x: p.x + (cup.x - p.x) * f, y: p.y + (cup.y - p.y) * f * f };
+          }
+          this.#draw();
+        },
+        done,
+      );
+    }
+
+    protected afterAttempt(_attempt: Attempt<PinballOutcome>) {
+      this.#drawGhosts();
+    }
+
+    protected onRestart() {
+      this.#tip = 0;
+      this.#ball = { x: 0, y: 0 };
+      this.#energy = null;
+    }
+
+    /** El émbolo sigue a la compresión escrita (sin energías: hay que calcularlas). */
+    protected preview(values: Partial<Values>) {
+      if (this.#energy) return;
+      this.#setRest(values.dx !== undefined ? -values.dx / 100 : 0, false);
+    }
+
+    /** Resorte comprimido una distancia −tip con la bola apoyada en él. */
+    #setRest(tip: number, withEnergy = true) {
+      this.#tip = tip;
+      this.#ball = { x: tip, y: 0 };
+      this.#energy = withEnergy ? { Uel: 0.5 * this.config.k * tip * tip, K: 0, Ug: 0 } : null;
+      this.#draw();
+    }
+
+    #setRun(st: BallState) {
+      const p = trackPoint(Math.max(st.s, -1), this.config);
+      this.#tip = Math.min(st.s, 0);
+      this.#ball = { x: p.x, y: p.y };
+      this.#energy = energiesAt(st, this.config);
+    }
+
+    /** Dónde queda la bola dentro de la copa (m). */
+    #cupPoint() {
+      const { lane, r, h } = this.config;
+      return { x: lane + r + 0.075, y: h - 0.03 };
+    }
+
+    #draw() {
+      const { X, Y, scale } = this.#stage;
+      const el = this.#el;
+      const cfg = this.config;
+      const amp = Math.max(3, 0.012 * scale);
+      // Resorte en zigzag entre la pared (x = −spring) y el émbolo, que empuja la bola por detrás.
+      const back = this.#ballR + 2;
+      const x0 = X(-cfg.spring) - back;
+      const x1 = X(this.#tip) - back - 2;
+      const y0 = Y(0);
+      const n = 9;
+      const pts = [`${x0},${y0}`];
+      for (let i = 1; i < 2 * n; i++) pts.push(`${x0 + ((x1 - x0) * i) / (2 * n)},${y0 + (i % 2 ? -amp : amp)}`);
+      pts.push(`${x1},${y0}`);
+      el.spring.setAttribute('points', pts.join(' '));
+      const plateX = X(this.#tip) - back;
+      setAttrs(el.plate, { x1: plateX, y1: y0 - amp - 2, x2: plateX, y2: y0 + amp + 2 });
+      const knobX = X(this.#tip - cfg.spring - 0.04) - back;
+      setAttrs(el.rod, { x1: knobX, y1: y0, x2: plateX, y2: y0 });
+      setAttrs(el.knob, { cx: knobX, cy: y0, r: Math.max(4, amp + 1) });
+      setAttrs(el.ball, { cx: X(this.#ball.x), cy: Y(this.#ball.y) });
+      this.#drawEnergy();
+    }
+
+    #drawTrack() {
+      const { X, Y, scale } = this.#stage;
+      const cfg = this.config;
+      const { lane, r, top, h, tol, spring } = cfg;
+      const ch = 2 * this.#ballR + 6;
+      const rPx = r * scale;
+      const path = `M${X(-spring) - this.#ballR - 2} ${Y(0)} L${X(lane)} ${Y(0)} A${rPx} ${rPx} 0 0 0 ${X(lane + r)} ${Y(r)} L${X(lane + r)} ${Y(top)}`;
+      const tx = X(lane + r);
+      const half = ch / 2;
+      const cupTop = Y(h + 0.03);
+      const cupBot = Y(h - 0.06);
+      const cupX = tx + half;
+      const cupW = Math.max(14, 0.13 * scale);
+      const nodes: SVGElement[] = [
+        svgEl('path', { class: 'pinb-wall', d: path, 'stroke-width': ch + 4 }),
+        svgEl('path', { class: 'pinb-channel', d: path, 'stroke-width': ch }),
+        svgEl('rect', { class: 'pinb-housing', x: X(-spring) - this.#ballR - 8, y: Y(0) - half - 2, width: 6, height: ch + 4 }),
+        svgEl('line', { class: 'pinb-cap', x1: tx - half - 2, y1: Y(top), x2: tx + half + 2, y2: Y(top) }),
+        svgEl('rect', { class: 'pinb-zone', x: tx - half, y: Y(h + tol), width: ch, height: Math.max(2, 2 * tol * scale) }),
+        svgEl('path', {
+          class: 'pinb-cup',
+          d: `M${cupX} ${cupTop} L${cupX + 3} ${cupBot} L${cupX + cupW} ${cupBot} L${cupX + cupW + 3} ${cupTop}`,
+        }),
+        svgEl('text', { class: 'pinb-cup-label', x: cupX + 2, y: cupTop - 6 }, 'copa'),
+      ];
+      this.#el.track.replaceChildren(...nodes);
+    }
+
+    /**
+     * Barras de energía: verticales a la derecha de la escena (`side`) o horizontales
+     * debajo de ella. Cada barra crece desde `base` en la dirección `dir` (px por J: `perJ`).
+     */
+    #drawBars(w: number, side: boolean) {
+      const stage = this.#stage;
+      const cfg = this.config;
+      const eGoal = cfg.m * cfg.g * cfg.h;
+      const nodes: SVGElement[] = [];
+      const fills: SVGRectElement[] = [];
+      const vals: SVGTextElement[] = [];
+      const overs: SVGTextElement[] = [];
+      let geo: BarGeo;
+
+      const name = (key: (typeof BAR_KEYS)[number], attrs: Record<string, number | string>) => {
+        const t = svgEl('text', { class: 'pinb-bar-name', ...attrs }, key === 'k' ? 'K' : 'U');
+        if (key !== 'k') t.append(svgEl('tspan', { 'baseline-shift': 'sub', 'font-size': '9px' }, key === 'el' ? 'el' : 'g'));
+        return t;
+      };
+
+      if (side) {
+        const left = w - stage.pad.r + 18;
+        const avail = w - 8 - left;
+        const bw = Math.max(18, Math.min(40, avail / 4.6));
+        const gap = (avail - 3 * bw) / 3;
+        const bottom = stage.yBase;
+        const top = stage.pad.t + 44;
+        geo = { side, slots: [0, 1, 2].map((i) => left + gap / 2 + i * (bw + gap)), thick: bw, base: bottom, max: bottom - top, perJ: (bottom - top) / (1.5 * eGoal) };
+        nodes.push(
+          svgEl('text', { class: 'pinb-bars-title', x: left, y: stage.pad.t + 10 }, 'Energía (J)'),
+          svgEl('text', { class: 'pinb-note', x: left, y: stage.pad.t + 24 }, 'cámara lenta ×½'),
+        );
+        BAR_KEYS.forEach((key, i) => {
+          const x = geo.slots[i];
+          nodes.push(svgEl('rect', { class: 'pinb-bar-bg', x, y: top, width: bw, height: bottom - top }));
+          nodes.push(name(key, { x: x + bw / 2, y: bottom + 16 }));
+          overs.push(svgEl('text', { class: 'pinb-over', x: x + bw / 2, y: top - 2 }, '▲'));
+        });
+      } else {
+        const top = stage.height + 4;
+        const left = stage.pad.l;
+        const right = w - 30;
+        const bh = 14;
+        const rowGap = 22;
+        const y0 = top + 26;
+        geo = { side, slots: [0, 1, 2].map((i) => y0 + i * rowGap), thick: bh, base: left, max: right - left, perJ: (right - left) / (1.5 * eGoal) };
+        nodes.push(
+          svgEl('text', { class: 'pinb-bars-title', x: 8, y: top + 12 }, 'Energía (J)'),
+          svgEl('text', { class: 'pinb-note', x: w - 8, y: top + 12, 'text-anchor': 'end' }, 'cámara lenta ×½'),
+        );
+        BAR_KEYS.forEach((key, i) => {
+          const y = geo.slots[i];
+          nodes.push(svgEl('rect', { class: 'pinb-bar-bg', x: left, y, width: right - left, height: bh }));
+          nodes.push(name(key, { x: left - 20, y: y + bh - 2 }));
+          overs.push(svgEl('text', { class: 'pinb-over', x: right + 10, y: y + bh - 2 }, '▶'));
+        });
+      }
+
+      BAR_KEYS.forEach((key) => {
+        const fill = svgEl('rect', { class: `pinb-bar is-${key}` });
+        const val = svgEl('text', { class: 'pinb-bar-val' });
+        fills.push(fill);
+        vals.push(val);
+        nodes.push(fill, val);
+      });
+      nodes.push(...overs);
+
+      // Meta: energía gravitacional con la bola frente a la copa, mgh (sobre la barra de U_g).
+      const goal = geo.base + (side ? -1 : 1) * eGoal * geo.perJ;
+      const gs = geo.slots[2];
+      if (side) {
+        nodes.push(
+          svgEl('line', { class: 'pinb-goal', x1: gs - 4, y1: goal, x2: gs + geo.thick + 4, y2: goal }),
+          svgEl('text', { class: 'pinb-goal-label', x: gs + geo.thick + 2, y: goal - 4, 'text-anchor': 'end' }, 'copa'),
+        );
+      } else {
+        nodes.push(
+          svgEl('line', { class: 'pinb-goal', x1: goal, y1: gs - 4, x2: goal, y2: gs + geo.thick + 4 }),
+          svgEl('text', { class: 'pinb-goal-label', x: goal + 3, y: gs + geo.thick + 14 }, 'copa'),
+        );
+      }
+      const eLine = svgEl('line', { class: 'pinb-eline' });
+      const eLabel = svgEl('text', { class: 'pinb-elabel', 'text-anchor': side ? 'end' : 'middle' }, 'E');
+      nodes.push(eLine, eLabel);
+      this.#el.bars.replaceChildren(...nodes);
+      this.#bars = { fills, vals, overs, eLine, eLabel };
+      this.#barGeo = geo;
+    }
+
+    #drawEnergy() {
+      const e = this.#energy;
+      const g = this.#barGeo;
+      const b = this.#bars;
+      const values = e ? [e.Uel, e.K, e.Ug] : [0, 0, 0];
+      values.forEach((val, i) => {
+        const len = Math.min(g.max, val * g.perJ);
+        const slot = g.slots[i];
+        const text = e && val > 0.0005 ? formatNumber(val, 2) : '';
+        b.vals[i].textContent = text;
+        show(b.overs[i], val * g.perJ > g.max + 0.5);
+        if (g.side) {
+          setAttrs(b.fills[i], { x: slot, y: g.base - len, width: g.thick, height: len });
+          // El valor va dentro de la barra si cabe; si no, encima.
+          setAttrs(b.vals[i], { x: slot + g.thick / 2, y: len > 18 ? g.base - 4 : g.base - len - 4, 'text-anchor': 'middle' });
+        } else {
+          setAttrs(b.fills[i], { x: g.base, y: slot, width: len, height: g.thick });
+          const inside = len > 36;
+          setAttrs(b.vals[i], { x: inside ? g.base + len - 4 : g.base + len + 4, y: slot + g.thick - 3, 'text-anchor': inside ? 'end' : 'start' });
+        }
+      });
+      const total = e ? e.Uel + e.K + e.Ug : 0;
+      const at = g.base + (g.side ? -1 : 1) * Math.min(g.max, total * g.perJ);
+      show(b.eLine, total > 0);
+      show(b.eLabel, total > 0);
+      if (g.side) {
+        setAttrs(b.eLine, { x1: g.slots[0] - 4, x2: g.slots[2] + g.thick + 4, y1: at, y2: at });
+        setAttrs(b.eLabel, { x: g.slots[0] - 6, y: at + 4 });
+      } else {
+        setAttrs(b.eLine, { x1: at, x2: at, y1: g.slots[0] - 4, y2: g.slots[2] + g.thick + 4 });
+        setAttrs(b.eLabel, { x: at, y: g.slots[0] - 7 });
+      }
+    }
+
+    /** Altura alcanzada en cada intento: raya en el tubo, ✕ si falló y punto si acertó. */
+    #drawGhosts() {
+      const { X, Y } = this.#stage;
+      const { lane, r, top } = this.config;
+      const tx = X(lane + r);
+      const half = this.#ballR + 3;
+      const nodes: SVGElement[] = [];
+      for (const a of this.attempts.slice(-MAX_GHOSTS)) {
+        const o = a.outcome;
+        const y = Y(Math.min(o.H, top));
+        const cls = o.hit ? 'is-hit' : 'is-miss';
+        nodes.push(svgEl('line', { class: `pinb-apex ${cls}`, x1: tx - half, y1: y, x2: tx + half, y2: y }));
+        nodes.push(
+          o.hit
+            ? svgEl('circle', { class: 'chal-hit-mark', cx: tx - half - 7, cy: y, r: 3.5 })
+            : svgEl('text', { class: 'chal-miss-mark', x: tx - half - 9, y: y + 5 }, '✕'),
+        );
+      }
+      this.#el.ghosts.replaceChildren(...nodes);
+    }
+  }
+
+  if (!customElements.get('pinball-challenge')) customElements.define('pinball-challenge', PinballChallenge);
+</script>

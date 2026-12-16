@@ -1,0 +1,558 @@
+---
+/**
+ * FlightChallenge — reto "Rumbo al aeropuerto" (semana 1): suma de velocidades.
+ *
+ * El aeropuerto está justo al norte y el viento sopla hacia el este; la incógnita
+ * es el rumbo θ (al oeste del norte) para que la velocidad respecto al suelo
+ * apunte al aeropuerto. Reglas en ./flight.ts; marco común en ChallengeFrame.astro.
+ *
+ *   import FlightChallenge from '@/components/sim/FlightChallenge.astro';
+ *   <FlightChallenge title="Reto · Rumbo al aeropuerto" airspeed={220} wind={16} windUnit="m/s"
+ *     distance={250} tolerance={0.5} successText="¡Aterrizaje perfecto! ✈️" />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { FlightConfig } from './flight';
+import { formatNumber } from './format';
+
+interface Props {
+  title: string;
+  /** Rapidez del avión respecto al aire (km/h). */
+  airspeed: number;
+  /** Rapidez del viento, que sopla hacia el este (en `windUnit`). */
+  wind: number;
+  windUnit?: 'km/h' | 'm/s';
+  /** Distancia hasta el aeropuerto, que está justo al norte (km). */
+  distance: number;
+  /** Semiancho de la zona de llegada (km). */
+  tolerance: number;
+  successText?: string;
+}
+
+const { title, airspeed, wind, windUnit = 'km/h', distance, tolerance, successText = '¡Acertaste!' } = Astro.props;
+
+const windKmh = windUnit === 'm/s' ? wind * 3.6 : wind;
+if (!(windKmh < airspeed)) throw new Error(`FlightChallenge "${title}": el viento debe ser menor que la rapidez del avión.`);
+
+const config: FlightConfig = { airspeed, wind: windKmh, distance, tolerance };
+
+const inputs: ChallengeInput[] = [
+  { key: 'heading', label: 'Rumbo al oeste del norte, <i>θ</i>', symbol: 'θ', name: 'el rumbo', unit: '°', min: 0, max: 80 },
+];
+
+const decimals = (x: number) => (Number.isInteger(x) ? 0 : 1);
+const givens = [
+  `v (respecto al aire) = ${formatNumber(airspeed, decimals(airspeed))} km/h`,
+  `viento = ${formatNumber(wind, 1)} ${windUnit} hacia el este`,
+  `aeropuerto: ${formatNumber(distance, decimals(distance))} km al norte`,
+  `zona de llegada: ±${formatNumber(tolerance)} km`,
+];
+---
+
+<ChallengeFrame
+  tag="flight-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro="Calcula el rumbo, escríbelo y despega."
+  successText={successText}
+  actionLabel="🛫 Despegar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: mapa del vuelo, suma de velocidades y llegada ampliada`} focusable="false">
+    <svg class="fchal-map">
+      <g class="psim-grid"></g>
+      <svg class="fchal-plot">
+        <g class="fchal-scenery"></g>
+        <g class="fchal-ghosts"></g>
+        <line class="psim-trace fchal-track"></line>
+        <text class="fchal-clock"></text>
+      </svg>
+      <path class="fchal-plane"></path>
+    </svg>
+    <svg class="fchal-vel">
+      <rect class="fchal-panel"></rect>
+      <text class="fchal-title" x="8" y="15">Velocidades (km/h)</text>
+      <g class="fchal-tri"></g>
+    </svg>
+    <svg class="fchal-zoom">
+      <rect class="fchal-panel"></rect>
+      <text class="fchal-title fchal-zoom-title" x="8" y="15"></text>
+      <svg class="fchal-zplot">
+        <g class="fchal-zscenery"></g>
+        <g class="fchal-zghosts"></g>
+        <line class="psim-trace fchal-ztrack"></line>
+        <path class="fchal-plane fchal-zplane"></path>
+      </svg>
+    </svg>
+  </svg>
+</ChallengeFrame>
+
+<style is:global>
+  flight-challenge .fchal-panel { fill: none; stroke: var(--sl-color-gray-5); stroke-width: 1; }
+  flight-challenge .fchal-title { fill: var(--sl-color-gray-2); font-size: 11px; font-weight: 600; }
+  flight-challenge .fchal-plane { fill: var(--sl-color-white); stroke: var(--sl-color-bg); stroke-width: 1; stroke-linejoin: round; }
+  flight-challenge .fchal-plane.is-unknown { opacity: 0.4; }
+  flight-challenge .fchal-clock { fill: var(--sl-color-gray-2); font-size: 11px; text-anchor: end; font-variant-numeric: tabular-nums; }
+  flight-challenge .fchal-start { fill: var(--sl-color-gray-2); }
+  flight-challenge .fchal-text { fill: var(--sl-color-gray-2); font-size: 11px; }
+  flight-challenge .fchal-wind line { stroke: var(--sl-color-orange); stroke-width: 1.5; }
+  flight-challenge .fchal-wind polygon { fill: var(--sl-color-orange); }
+  flight-challenge .fchal-wind { opacity: 0.55; }
+  flight-challenge .fchal-wind-text { fill: var(--sl-color-orange); font-size: 11px; }
+  flight-challenge .fchal-airport { fill: var(--sl-color-gray-3); }
+  flight-challenge .fchal-frame { fill: none; stroke: var(--sl-color-gray-3); stroke-width: 1; stroke-dasharray: 3 2; }
+  flight-challenge .fchal-corridor { fill: var(--sl-color-green); opacity: 0.12; }
+  flight-challenge .fchal-gate { stroke: var(--sl-color-green); stroke-width: 4; stroke-linecap: round; }
+  flight-challenge .fchal-lat { stroke: var(--sl-color-gray-4); stroke-width: 1; stroke-dasharray: 4 3; }
+  flight-challenge .fchal-runway { fill: var(--sl-color-gray-5); stroke: var(--sl-color-gray-3); stroke-width: 1; }
+  flight-challenge .fchal-scalebar { stroke: var(--sl-color-gray-2); stroke-width: 2; }
+  flight-challenge .fchal-edge { fill: var(--sl-color-red-high); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  flight-challenge .fchal-north { stroke: var(--sl-color-gray-4); stroke-width: 1; stroke-dasharray: 3 3; }
+  flight-challenge .fchal-arc { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 1.2; }
+  flight-challenge .fchal-vec line { stroke-width: 2.5; stroke-linecap: round; }
+  flight-challenge .fchal-vec.is-air line { stroke: var(--sl-color-blue); }
+  flight-challenge .fchal-vec.is-air polygon { fill: var(--sl-color-blue); }
+  flight-challenge .fchal-vec.is-wind line { stroke: var(--sl-color-orange); }
+  flight-challenge .fchal-vec.is-wind polygon { fill: var(--sl-color-orange); }
+  flight-challenge .fchal-vec.is-ground line { stroke: var(--sl-color-white); }
+  flight-challenge .fchal-vec.is-ground polygon { fill: var(--sl-color-white); }
+  flight-challenge .fchal-vec.is-unknown { opacity: 0.35; }
+  flight-challenge .fchal-vlabel { font-size: 12px; font-style: italic; }
+  flight-challenge .fchal-vlabel tspan.sub { font-size: 9px; font-style: normal; }
+  flight-challenge .fchal-vlabel.is-air { fill: var(--sl-color-blue); }
+  flight-challenge .fchal-vlabel.is-wind { fill: var(--sl-color-orange); }
+  flight-challenge .fchal-vlabel.is-ground { fill: var(--sl-color-white); }
+  flight-challenge .fchal-vlabel.is-theta { fill: var(--sl-color-gray-2); }
+  flight-challenge .fchal-readout { fill: var(--sl-color-gray-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+</style>
+
+<script>
+  import { ChallengeBase, type Attempt, type Values } from './challenge-base';
+  import { airVelocity, evaluateFlight, groundVelocity, type FlightConfig, type FlightOutcome } from './flight';
+  import { formatNumber } from './format';
+  import { Stage, setArrow, setAttrs, show, svgEl } from './stage';
+
+  const GAP = 10;
+  /** Horas de vuelo por segundo de animación. */
+  const SPEED = 0.4;
+  /** Duración (h simuladas) del "deslizamiento" del viento al formar el triángulo. */
+  const SLIDE = 0.25;
+  /** Semiancho (km) de la vista ampliada de la llegada. */
+  const ZOOM_HALF = 5;
+  const MAX_GHOSTS = 6;
+  const PLANE_PATH =
+    'M0 -12C1.6 -12 2.2 -10 2.2 -7L2.2 -2.5L12 2.5L12 5L2.2 2.5L1.6 8L5 10.5L5 12L0 11L-5 12L-5 10.5L-1.6 8L-2.2 2.5L-12 5L-12 2.5L-2.2 -2.5L-2.2 -7C-2.2 -10 -1.6 -12 0 -12Z';
+  const DEG = Math.PI / 180;
+
+  interface Box {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  }
+
+  /** Flecha (<g> con <line> y <polygon>) para usar con setArrow. */
+  function arrow(cls: string): SVGGElement {
+    const g = svgEl('g', { class: cls });
+    g.append(svgEl('line', {}), svgEl('polygon', {}));
+    return g;
+  }
+
+  /** Texto "v" con subíndice, p. ej. v_aire. */
+  function vecLabel(cls: string, x: number, y: number, sub: string, anchor = 'middle'): SVGTextElement {
+    const t = svgEl('text', { class: `fchal-vlabel ${cls}`, x, y, 'text-anchor': anchor });
+    t.append(svgEl('tspan', {}, 'v'), svgEl('tspan', { class: 'sub', dy: 3 }, sub));
+    return t;
+  }
+
+  function clockText(hours: number): string {
+    const total = Math.round(hours * 60);
+    return `⏱ ${Math.floor(total / 60)} h ${total % 60} min`;
+  }
+
+  class FlightChallenge extends ChallengeBase<FlightConfig, FlightOutcome> {
+    #stage = new Stage();
+    #el!: {
+      svg: SVGSVGElement;
+      map: SVGSVGElement;
+      grid: SVGGElement;
+      plot: SVGSVGElement;
+      scenery: SVGGElement;
+      ghosts: SVGGElement;
+      track: SVGLineElement;
+      plane: SVGPathElement;
+      clock: SVGTextElement;
+      vel: SVGSVGElement;
+      tri: SVGGElement;
+      zoom: SVGSVGElement;
+      zoomTitle: SVGTextElement;
+      zplot: SVGSVGElement;
+      zscenery: SVGGElement;
+      zghosts: SVGGElement;
+      ztrack: SVGLineElement;
+      zplane: SVGPathElement;
+    };
+    /** Medio ancho (km) del mapa. */
+    #xHalf = 1;
+    /** Vista ampliada: centro (px), latitud del aeropuerto (px), escala (px/km) y área útil. */
+    #z = { cx: 0, latY: 0, s: 1, box: { x: 0, y: 0, w: 1, h: 1 } as Box };
+    #velBox: Box = { x: 0, y: 0, w: 1, h: 1 };
+    /** Marco que señala en el mapa la región de la vista ampliada. */
+    #mapFrame?: SVGRectElement;
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      this.#el = {
+        svg: q('.psim-svg'),
+        map: q('.fchal-map'),
+        grid: q('.fchal-map .psim-grid'),
+        plot: q('.fchal-plot'),
+        scenery: q('.fchal-scenery'),
+        ghosts: q('.fchal-ghosts'),
+        track: q('.fchal-track'),
+        plane: q('.fchal-plane'),
+        clock: q('.fchal-clock'),
+        vel: q('.fchal-vel'),
+        tri: q('.fchal-tri'),
+        zoom: q('.fchal-zoom'),
+        zoomTitle: q('.fchal-zoom-title'),
+        zplot: q('.fchal-zplot'),
+        zscenery: q('.fchal-zscenery'),
+        zghosts: q('.fchal-zghosts'),
+        ztrack: q('.fchal-ztrack'),
+        zplane: q('.fchal-zplane'),
+      };
+      this.#el.plane.setAttribute('d', PLANE_PATH);
+      this.#el.zplane.setAttribute('d', PLANE_PATH);
+    }
+
+    // ── Distribución ──────────────────────────────────────────────────
+
+    protected layout(w: number) {
+      const el = this.#el;
+      let H: number;
+      let map: Box;
+      let vel: Box;
+      let zoom: Box;
+      if (w >= 600) {
+        H = 380;
+        const mapW = Math.round((w - GAP) * 0.56);
+        const sideW = w - GAP - mapW;
+        const velH = Math.round((H - GAP) * 0.47);
+        map = { x: 0, y: 0, w: mapW, h: H };
+        vel = { x: mapW + GAP, y: 0, w: sideW, h: velH };
+        zoom = { x: mapW + GAP, y: velH + GAP, w: sideW, h: H - GAP - velH };
+      } else {
+        const mapH = 300;
+        const sideH = 180;
+        const half = Math.floor((w - GAP) / 2);
+        H = mapH + GAP + sideH;
+        map = { x: 0, y: 0, w, h: mapH };
+        vel = { x: 0, y: mapH + GAP, w: half, h: sideH };
+        zoom = { x: w - half, y: mapH + GAP, w: half, h: sideH };
+      }
+      setAttrs(el.svg, { viewBox: `0 0 ${w} ${H}`, width: w, height: H });
+      this.#layoutMap(map);
+      this.#layoutPanel(el.vel, vel);
+      this.#layoutPanel(el.zoom, zoom);
+      this.#velBox = { x: 8, y: 22, w: vel.w - 16, h: vel.h - 28 };
+      this.#layoutZoom(zoom);
+      this.#drawGhosts();
+      this.#showRest();
+    }
+
+    #layoutPanel(svg: SVGSVGElement, b: Box) {
+      setAttrs(svg, { x: b.x, y: b.y, width: b.w, height: b.h, viewBox: `0 0 ${b.w} ${b.h}` });
+      setAttrs(svg.querySelector('.fchal-panel')!, { x: 0.5, y: 0.5, width: b.w - 1, height: b.h - 1, rx: 8 });
+    }
+
+    #layoutMap(b: Box) {
+      const el = this.#el;
+      const stage = this.#stage;
+      const { distance: D, wind, tolerance } = this.config;
+      const yHi = D * 1.1;
+      const plotW = b.w - stage.pad.l - stage.pad.r;
+      const plotH = b.h - stage.pad.t - stage.pad.b;
+      this.#xHalf = (plotW * yHi) / (2 * plotH);
+      stage.fit(el.map, b.w, b.h, -this.#xHalf, this.#xHalf, yHi);
+      setAttrs(el.map, { x: b.x, y: b.y });
+      stage.drawGrid(el.grid);
+      const titles = el.grid.querySelectorAll('.psim-axis-title');
+      titles[0].textContent = 'x (km), este';
+      titles[1].textContent = 'y (km), norte';
+
+      // Área de dibujo recortada (un <svg> anidado recorta a su tamaño).
+      const { l, t } = stage.pad;
+      setAttrs(el.plot, { x: l, y: t, width: plotW, height: plotH, viewBox: `${l} ${t} ${plotW} ${plotH}` });
+      setAttrs(el.clock, { x: l + plotW - 6, y: stage.yBase - 8 });
+
+      const { X, Y } = stage;
+      const nodes: SVGElement[] = [];
+      // Viento: flechas tenues a ambos lados de la ruta.
+      for (const fy of [0.25, 0.55, 0.85]) {
+        for (const fx of [-0.62, 0.62]) {
+          const g = arrow('fchal-wind');
+          const x0 = X(fx * this.#xHalf) - 12;
+          const y0 = Y(fy * D);
+          setArrow(g, x0, y0, x0 + 24, y0);
+          nodes.push(g);
+        }
+      }
+      nodes.push(
+        svgEl('text', { class: 'fchal-wind-text', x: l + 6, y: t + 13 }, `viento ${formatNumber(wind, 1)} km/h →`),
+        svgEl('circle', { class: 'fchal-start', cx: X(0), cy: Y(0), r: 3.5 }),
+        svgEl('text', { class: 'fchal-text', x: X(0) - 8, y: Y(0) - 6, 'text-anchor': 'end' }, 'Salida'),
+        svgEl('rect', { class: 'fchal-airport', x: X(0) - 2.5, y: Y(D) - 8, width: 5, height: 16, rx: 1 }),
+        svgEl('rect', { class: 'chal-hit-mark', x: X(-tolerance), y: Y(D) - 1.5, width: Math.max(2, X(tolerance) - X(-tolerance)), height: 3 }),
+        svgEl('text', { class: 'fchal-text', x: X(0) + 14, y: Y(D) - 6 }, 'Aeropuerto'),
+      );
+      this.#mapFrame = svgEl('rect', { class: 'fchal-frame' });
+      nodes.push(this.#mapFrame);
+      el.scenery.replaceChildren(...nodes);
+    }
+
+    #layoutZoom(b: Box) {
+      const el = this.#el;
+      const { distance: D, tolerance } = this.config;
+      const box: Box = { x: 8, y: 22, w: b.w - 16, h: b.h - 30 };
+      const s = box.w / (2 * ZOOM_HALF);
+      const z = { cx: box.x + box.w / 2, latY: box.y + box.h * 0.4, s, box };
+      this.#z = z;
+      setAttrs(el.zplot, { x: box.x, y: box.y, width: box.w, height: box.h, viewBox: `${box.x} ${box.y} ${box.w} ${box.h}` });
+      el.zoomTitle.textContent = `Llegada · ampliada ×${Math.round(s / this.#stage.scale)}`;
+
+      // Marco en el mapa con la región ampliada.
+      const above = (z.latY - box.y) / s;
+      const below = (box.y + box.h - z.latY) / s;
+      const { X, Y } = this.#stage;
+      setAttrs(this.#mapFrame!, {
+        x: X(-ZOOM_HALF),
+        y: Y(D + above),
+        width: X(ZOOM_HALF) - X(-ZOOM_HALF),
+        height: Y(D - below) - Y(D + above),
+      });
+
+      const zx = (x: number) => z.cx + x * s;
+      const runway = { w: Math.max(5, 0.3 * s), h: 2.5 * s };
+      const barY = box.y + box.h - 10;
+      el.zscenery.replaceChildren(
+        svgEl('rect', { class: 'fchal-corridor', x: zx(-tolerance), y: box.y, width: zx(tolerance) - zx(-tolerance), height: box.h }),
+        svgEl('rect', { class: 'fchal-runway', x: z.cx - runway.w / 2, y: z.latY - runway.h / 2, width: runway.w, height: runway.h, rx: 1.5 }),
+        svgEl('line', { class: 'fchal-lat', x1: box.x, y1: z.latY, x2: box.x + box.w, y2: z.latY }),
+        svgEl('line', { class: 'fchal-gate', x1: zx(-tolerance), y1: z.latY, x2: zx(tolerance), y2: z.latY }),
+        svgEl('text', { class: 'fchal-text', x: z.cx, y: box.y + 12, 'text-anchor': 'middle' }, `±${formatNumber(tolerance)} km`),
+        svgEl('line', { class: 'fchal-scalebar', x1: box.x + 6, y1: barY, x2: box.x + 6 + s, y2: barY }),
+        svgEl('text', { class: 'fchal-text', x: box.x + 10 + s, y: barY + 4 }, '1 km'),
+      );
+    }
+
+    // ── Posiciones ────────────────────────────────────────────────────
+
+    /** Coordenadas de la vista ampliada (px) para un punto del mapa (km). */
+    #zoomPt(x: number, y: number) {
+      const z = this.#z;
+      return { x: z.cx + x * z.s, y: z.latY - (y - this.config.distance) * z.s };
+    }
+
+    /** Instante en que termina la animación: al llegar a la latitud del aeropuerto o al salir del mapa. */
+    #tEnd(o: FlightOutcome): number {
+      const exit = Math.abs(o.ground.vx) > 1e-9 ? this.#xHalf / Math.abs(o.ground.vx) : Infinity;
+      return Math.min(o.tArrive, exit);
+    }
+
+    #placePlane(heading: number, x: number, y: number, unknown = false) {
+      const { X, Y } = this.#stage;
+      const el = this.#el;
+      el.plane.setAttribute('transform', `translate(${X(x)} ${Y(y)}) rotate(${-heading})`);
+      el.plane.classList.toggle('is-unknown', unknown);
+      const zp = this.#zoomPt(x, y);
+      el.zplane.setAttribute('transform', `translate(${zp.x} ${zp.y}) rotate(${-heading}) scale(0.8)`);
+    }
+
+    #drawTrack(x: number, y: number) {
+      const { X, Y } = this.#stage;
+      const el = this.#el;
+      setAttrs(el.track, { x1: X(0), y1: Y(0), x2: X(x), y2: Y(y) });
+      const a = this.#zoomPt(0, 0);
+      const b = this.#zoomPt(x, y);
+      setAttrs(el.ztrack, { x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+      show(el.track, true);
+      show(el.ztrack, true);
+    }
+
+    #hideTrack() {
+      show(this.#el.track, false);
+      show(this.#el.ztrack, false);
+    }
+
+    // ── Triángulo de velocidades ──────────────────────────────────────
+
+    /**
+     * Dibuja v⃗_aire y v⃗_viento. `slide` = 0: ambos desde el origen (datos);
+     * `slide` = 1: cabeza con cola, con la suma v⃗_suelo.
+     */
+    #drawTriangle(heading: number | null, slide: number) {
+      const cfg = this.config;
+      const b = this.#velBox;
+      const h = heading ?? 0;
+      const air = airVelocity(h, cfg);
+      const tip = { x: air.vx + cfg.wind, y: air.vy };
+      // Escala estable para rumbos razonables; se adapta si el rumbo es muy grande.
+      const xs = [0, air.vx, tip.x, cfg.wind, -0.35 * cfg.airspeed, 0.35 * cfg.airspeed];
+      const ys = [0, air.vy, cfg.airspeed];
+      const minX = Math.min(...xs);
+      const maxX = Math.max(...xs);
+      const maxY = Math.max(...ys);
+      const sv = Math.min((b.w - 24) / (maxX - minX), (b.h - 34) / maxY);
+      const ox = b.x + 12 + (b.w - 24 - (maxX - minX) * sv) / 2 - minX * sv;
+      const oy = b.y + b.h - 16;
+      const P = (vx: number, vy: number) => ({ x: ox + vx * sv, y: oy - vy * sv });
+
+      const O = P(0, 0);
+      const A = P(air.vx, air.vy);
+      const wTail = P(slide * air.vx, slide * air.vy);
+      const wTip = P(slide * air.vx + cfg.wind, slide * air.vy);
+      const nodes: SVGElement[] = [];
+      const north = P(0, maxY);
+      nodes.push(
+        svgEl('line', { class: 'fchal-north', x1: O.x, y1: O.y, x2: north.x, y2: north.y }),
+        svgEl('text', { class: 'fchal-text', x: north.x + 5, y: north.y + 10 }, 'N'),
+      );
+
+      const gAir = arrow(`fchal-vec is-air${heading === null ? ' is-unknown' : ''}`);
+      setArrow(gAir, O.x, O.y, A.x, A.y);
+      const gWind = arrow('fchal-vec is-wind');
+      setArrow(gWind, wTail.x, wTail.y, wTip.x, wTip.y);
+      nodes.push(gAir, gWind);
+
+      // Ángulo θ entre el norte y v⃗_aire.
+      if (heading !== null && heading > 0.5) {
+        const r = 24;
+        const end = { x: O.x - r * Math.sin(h * DEG), y: O.y - r * Math.cos(h * DEG) };
+        const mid = { x: O.x - (r + 9) * Math.sin((h / 2) * DEG), y: O.y - (r + 9) * Math.cos((h / 2) * DEG) };
+        nodes.push(
+          svgEl('path', { class: 'fchal-arc', d: `M${O.x} ${O.y - r}A${r} ${r} 0 0 0 ${end.x} ${end.y}` }),
+          svgEl('text', { class: 'fchal-vlabel is-theta', x: mid.x, y: mid.y + 4, 'text-anchor': 'middle' }, 'θ'),
+        );
+      }
+
+      nodes.push(vecLabel('is-air', (O.x + A.x) / 2 - 8, (O.y + A.y) / 2, 'aire', 'end'));
+      nodes.push(vecLabel('is-wind', (wTail.x + wTip.x) / 2, Math.min(wTail.y, wTip.y) - 7, 'viento'));
+
+      if (slide >= 1) {
+        const B = P(tip.x, tip.y);
+        const gGround = arrow('fchal-vec is-ground');
+        setArrow(gGround, O.x, O.y, B.x, B.y);
+        nodes.push(gGround, vecLabel('is-ground', (O.x + B.x) / 2 + 8, (O.y + B.y) / 2 + 14, 'suelo', 'start'));
+        const g = groundVelocity(h, cfg);
+        nodes.push(
+          svgEl('text', { class: 'fchal-readout', x: b.x + b.w - 2, y: b.y + b.h - 2, 'text-anchor': 'end' }, `|v suelo| = ${formatNumber(Math.hypot(g.vx, g.vy), 1)}`),
+        );
+      }
+      this.#el.tri.replaceChildren(...nodes);
+    }
+
+    // ── Rastros ───────────────────────────────────────────────────────
+
+    #drawGhosts() {
+      const { X, Y } = this.#stage;
+      const D = this.config.distance;
+      const z = this.#z;
+      const map: SVGElement[] = [];
+      const zoom: SVGElement[] = [];
+      const shown = this.attempts.slice(-MAX_GHOSTS);
+      shown.forEach((a, i) => {
+        const o = a.outcome;
+        const cls = o.hit ? 'is-hit' : 'is-miss';
+        const t = this.#tEnd(o);
+        const end = { x: o.ground.vx * t, y: o.ground.vy * t };
+        map.push(svgEl('line', { class: `chal-ghost ${cls}`, x1: X(0), y1: Y(0), x2: X(end.x), y2: Y(end.y) }));
+        if (!Number.isFinite(o.offset)) return;
+        map.push(
+          o.hit
+            ? svgEl('circle', { class: 'chal-hit-mark', cx: X(o.offset), cy: Y(D), r: 3 })
+            : svgEl('text', { class: 'chal-miss-mark', x: X(o.offset), y: Y(D) + 5 }, '✕'),
+        );
+
+        const a0 = this.#zoomPt(0, 0);
+        const a1 = this.#zoomPt(o.offset, D);
+        zoom.push(svgEl('line', { class: `chal-ghost ${cls}`, x1: a0.x, y1: a0.y, x2: a1.x, y2: a1.y }));
+        const left = z.box.x + 8;
+        const right = z.box.x + z.box.w - 8;
+        const inside = a1.x >= left && a1.x <= right;
+        const mx = Math.min(right, Math.max(left, a1.x));
+        zoom.push(
+          o.hit
+            ? svgEl('circle', { class: 'chal-hit-mark', cx: mx, cy: z.latY, r: 4 })
+            : svgEl('text', { class: 'chal-miss-mark', x: mx, y: z.latY + 5 }, '✕'),
+        );
+        if (!inside && i === shown.length - 1) {
+          const east = a1.x > right;
+          zoom.push(
+            svgEl(
+              'text',
+              { class: 'fchal-edge', x: east ? right : left, y: z.latY - 10, 'text-anchor': east ? 'end' : 'start' },
+              `${east ? '' : '← '}${formatNumber(Math.abs(o.offset), 1)} km${east ? ' →' : ''}`,
+            ),
+          );
+        }
+      });
+      this.#el.ghosts.replaceChildren(...map);
+      this.#el.zghosts.replaceChildren(...zoom);
+    }
+
+    /** Estado en reposo: el último intento (si lo hay y sigue escrito) o la vista previa. */
+    #showRest(typed?: number) {
+      const last = this.attempts.at(-1);
+      const el = this.#el;
+      this.#hideTrack();
+      if (last && (typed === undefined || typed === last.values.heading)) {
+        const t = this.#tEnd(last.outcome);
+        const h = last.values.heading;
+        this.#placePlane(h, last.outcome.ground.vx * t, last.outcome.ground.vy * t);
+        this.#drawTriangle(h, 1);
+        el.clock.textContent = clockText(t);
+        return;
+      }
+      this.#placePlane(typed ?? 0, 0, 0, typed === undefined);
+      this.#drawTriangle(typed ?? null, 0);
+      el.clock.textContent = '';
+    }
+
+    // ── Ganchos ───────────────────────────────────────────────────────
+
+    protected evaluate(values: Values): FlightOutcome {
+      return evaluateFlight(values.heading, this.config);
+    }
+
+    protected preview(values: Partial<Values>) {
+      this.#showRest(values.heading);
+    }
+
+    protected play(values: Values, outcome: FlightOutcome, done: () => void) {
+      const h = values.heading;
+      const { vx, vy } = outcome.ground;
+      const el = this.#el;
+      this.runTimeline(
+        this.#tEnd(outcome),
+        (t) => {
+          const x = vx * t;
+          const y = vy * t;
+          this.#placePlane(h, x, y);
+          this.#drawTrack(x, y);
+          this.#drawTriangle(h, Math.min(1, t / SLIDE));
+          el.clock.textContent = clockText(t);
+        },
+        done,
+        SPEED,
+      );
+    }
+
+    protected afterAttempt(_attempt: Attempt<FlightOutcome>) {
+      this.#drawGhosts();
+      this.#showRest();
+    }
+  }
+
+  if (!customElements.get('flight-challenge')) customElements.define('flight-challenge', FlightChallenge);
+</script>

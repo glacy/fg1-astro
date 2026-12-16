@@ -1,0 +1,461 @@
+---
+/**
+ * RollingRaceChallenge — reto de rodadura (semana 14): dos cuerpos ruedan sin deslizar
+ * desde el reposo por dos rampas enfrentadas; hay que elegir la altura de salida del
+ * segundo para que ambos lleguen al pie con la misma rapidez.
+ *
+ * Reglas en ./rolling-race.ts; marcado y lógica comunes en ChallengeFrame.astro y
+ * ./challenge-base.ts (ver README.md).
+ *
+ *   import RollingRaceChallenge from '@/components/sim/RollingRaceChallenge.astro';
+ *   <RollingRaceChallenge
+ *     title="Reto · Empate en la rodadura"
+ *     first={{ shape: 'sphere', h: 1.3, angle: 35 }}
+ *     second={{ shape: 'hoop', angle: 40 }}
+ *     maxHeight={2.6} tolerance={0.04}
+ *   />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import { SHAPES, type RaceConfig, type Shape } from './rolling-race';
+import { formatAngle, formatNumber } from './format';
+
+interface Props {
+  title: string;
+  /** Cuerpo de la izquierda: forma, altura de salida conocida (m) e inclinación de su rampa (°). */
+  first: { shape: Shape; h: number; angle: number };
+  /** Cuerpo de la derecha: su altura de salida es la incógnita. */
+  second: { shape: Shape; angle: number };
+  /** Mayor altura que se puede probar para el segundo cuerpo (m). */
+  maxHeight: number;
+  /** Diferencia máxima entre las rapideces al pie para declarar empate (m/s). */
+  tolerance: number;
+  g?: number;
+  successText?: string;
+}
+
+const { title, first, second, maxHeight, tolerance, g = 9.8, successText = '¡Empate! 🏁' } = Astro.props;
+
+const config: RaceConfig = { g, first, second, ramp1: first.h + 0.3, ramp2: maxHeight + 0.2, tolerance, successText };
+
+const name = (s: Shape) => SHAPES[s].name;
+const of = (s: Shape) => `${SHAPES[s].feminine ? 'de la' : 'del'} ${name(s)}`;
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const inputs: ChallengeInput[] = [
+  {
+    key: 'h2',
+    label: `Altura de salida ${of(second.shape)}, <i>h</i><sub>2</sub>`,
+    symbol: 'h₂',
+    name: `la altura de salida ${of(second.shape)}`,
+    unit: 'm',
+    min: 0.05,
+    max: maxHeight,
+  },
+];
+
+const givens = [
+  `h₁ = ${formatNumber(first.h)} m`,
+  `rampa ${of(first.shape)}: ${formatAngle(first.angle)}°`,
+  `rampa ${of(second.shape)}: ${formatAngle(second.angle)}°`,
+  `empate: diferencia ≤ ${formatNumber(tolerance)} m/s`,
+  `g = ${g.toLocaleString('es-CR')} m/s²`,
+];
+
+const lanes = [
+  { lane: 1, label: cap(name(first.shape)) },
+  { lane: 2, label: cap(name(second.shape)) },
+];
+---
+
+<ChallengeFrame
+  tag="rolling-race-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro={`Calcula h₂, escríbela y suelta los dos cuerpos a la vez.`}
+  successText={successText}
+  actionLabel="🏁 Soltar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: escena del reto`} focusable="false">
+    <g class="psim-grid"></g>
+    <g class="rrc-scenery"></g>
+    <g class="rrc-ghosts"></g>
+    <g class="rrc-dims"></g>
+    <g class="rrc-body" data-lane="1"></g>
+    <g class="rrc-body" data-lane="2"></g>
+  </svg>
+  <div slot="panel" class="rrc-meters" role="group" aria-label="Rapidez de cada cuerpo">
+    {
+      lanes.map(({ lane, label }) => (
+        <div class="rrc-meter" data-lane={lane}>
+          <span class="rrc-name">
+            <span class="rrc-swatch" aria-hidden="true" />
+            {label}
+          </span>
+          <span class="rrc-track" aria-hidden="true">
+            <span class="rrc-band" />
+            <span class="rrc-fill" />
+          </span>
+          <span class="rrc-read">—</span>
+        </div>
+      ))
+    }
+  </div>
+</ChallengeFrame>
+
+<style is:global>
+  rolling-race-challenge [data-lane='1'] { --rrc-c: var(--sl-color-blue); }
+  rolling-race-challenge [data-lane='2'] { --rrc-c: var(--sl-color-orange); }
+
+  rolling-race-challenge .rrc-wedge { fill: var(--sl-color-gray-6); stroke: var(--sl-color-gray-3); stroke-width: 1.5; stroke-linejoin: round; }
+  rolling-race-challenge .rrc-finish { stroke: var(--sl-color-gray-3); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  rolling-race-challenge .rrc-flag { font-size: 16px; text-anchor: middle; }
+  rolling-race-challenge .rrc-dim { stroke: var(--sl-color-gray-2); stroke-width: 1; stroke-dasharray: 4 3; }
+  rolling-race-challenge .rrc-dim-tick { stroke: var(--sl-color-gray-2); stroke-width: 1; }
+  rolling-race-challenge .rrc-dim-label { fill: var(--sl-color-gray-2); font-size: 12px; font-style: italic; font-variant-numeric: tabular-nums; }
+  rolling-race-challenge .rrc-dim-label.is-unknown { fill: var(--sl-color-gray-3); }
+
+  rolling-race-challenge .rrc-solid { fill: var(--rrc-c); stroke: var(--sl-color-bg); stroke-width: 1; }
+  rolling-race-challenge .rrc-ring { fill: none; stroke: var(--rrc-c); }
+  rolling-race-challenge .rrc-stripe { stroke: var(--sl-color-bg); stroke-width: 2.5; stroke-linecap: round; }
+  rolling-race-challenge .rrc-spot { fill: var(--sl-color-bg); }
+  rolling-race-challenge .rrc-mark { fill: var(--sl-color-white); }
+  rolling-race-challenge .rrc-body.is-unknown { opacity: 0.35; }
+
+  rolling-race-challenge .rrc-meters { display: grid; gap: 0.45rem; margin-top: 0.875rem; }
+  rolling-race-challenge .rrc-meter {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr 9.5rem;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  rolling-race-challenge .rrc-name { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--sl-color-gray-2); }
+  rolling-race-challenge .rrc-swatch { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--rrc-c); }
+  rolling-race-challenge .rrc-track {
+    position: relative;
+    height: 0.7rem;
+    border-radius: 999px;
+    background: var(--sl-color-gray-6);
+    overflow: hidden;
+  }
+  rolling-race-challenge .rrc-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: 999px;
+    background: var(--rrc-c);
+  }
+  rolling-race-challenge .rrc-band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    display: none;
+    min-width: 3px;
+    background: var(--sl-color-green);
+    opacity: 0.8;
+  }
+  rolling-race-challenge .rrc-read {
+    color: var(--sl-color-white);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  @container (max-width: 26rem) {
+    rolling-race-challenge .rrc-meter {
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem 0.75rem;
+    }
+    rolling-race-challenge .rrc-track { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
+
+<script>
+  import { ChallengeBase, type Attempt, type Values } from './challenge-base';
+  import { evaluateRace, rollingSpeed, type RaceConfig, type RaceOutcome, type Shape } from './rolling-race';
+  import { formatNumber } from './format';
+  import { Stage, svgEl } from './stage';
+
+  type LaneId = 1 | 2;
+
+  /** Radio de los cuerpos (m); en pantallas angostas se dibujan con un mínimo de px. */
+  const RADIUS = 0.16;
+  const MIN_RADIUS_PX = 7;
+  const MARGIN = 0.25;
+  /** Distancia entre los pies de las dos rampas (m). */
+  const GAP = 1.3;
+  const MAX_GHOSTS = 6;
+  const rad = (deg: number) => (deg * Math.PI) / 180;
+
+  class RollingRaceChallenge extends ChallengeBase<RaceConfig, RaceOutcome> {
+    #stage = new Stage();
+    #el!: {
+      svg: SVGSVGElement;
+      grid: SVGGElement;
+      scenery: SVGGElement;
+      ghosts: SVGGElement;
+      dims: SVGGElement;
+      bodies: Record<LaneId, SVGGElement>;
+      meters: Record<LaneId, { fill: HTMLElement; read: HTMLElement; band: HTMLElement }>;
+    };
+    /** Radio dibujado (m). */
+    #r = RADIUS;
+    #foot: Record<LaneId, number> = { 1: 0, 2: 0 };
+    /** 'start': cuerpos en la salida; 'final': al pie tras un intento; 'run': animando. */
+    #pose: 'start' | 'final' | 'run' = 'start';
+    /** Altura de salida mostrada para el segundo cuerpo (null si no hay un valor válido). */
+    #h2: number | null = null;
+    #vScale = 1;
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      const meter = (lane: LaneId) => {
+        const m = q<HTMLElement>(`.rrc-meter[data-lane="${lane}"]`);
+        return {
+          fill: m.querySelector<HTMLElement>('.rrc-fill')!,
+          read: m.querySelector<HTMLElement>('.rrc-read')!,
+          band: m.querySelector<HTMLElement>('.rrc-band')!,
+        };
+      };
+      this.#el = {
+        svg: q('.psim-svg'),
+        grid: q('.psim-grid'),
+        scenery: q('.rrc-scenery'),
+        ghosts: q('.rrc-ghosts'),
+        dims: q('.rrc-dims'),
+        bodies: { 1: q('.rrc-body[data-lane="1"]'), 2: q('.rrc-body[data-lane="2"]') },
+        meters: { 1: meter(1), 2: meter(2) },
+      };
+      const c = this.config;
+      this.#vScale = Math.ceil(Math.max(rollingSpeed(c.first.h, c.first.shape, c.g), rollingSpeed(c.ramp2, c.second.shape, c.g)));
+      this.solutionNoun = 'altura';
+    }
+
+    #lane(lane: LaneId) {
+      return lane === 1 ? this.config.first : this.config.second;
+    }
+
+    /** Recorrido sobre la rampa (m) desde una altura de salida. */
+    #distance(lane: LaneId, h: number) {
+      return h / Math.sin(rad(this.#lane(lane).angle));
+    }
+
+    /** Punto de la superficie de la rampa a `s` m del pie, desplazado `off` m según la normal (hacia afuera). */
+    #onRamp(lane: LaneId, s: number, off = 0) {
+      const th = rad(this.#lane(lane).angle);
+      const dir = lane === 1 ? -1 : 1;
+      return {
+        x: this.#foot[lane] + dir * (s * Math.cos(th) - off * Math.sin(th)),
+        y: s * Math.sin(th) + off * Math.cos(th),
+      };
+    }
+
+    protected layout(w: number) {
+      const el = this.#el;
+      const stage = this.#stage;
+      const c = this.config;
+      const w1 = c.ramp1 / Math.tan(rad(c.first.angle));
+      const w2 = c.ramp2 / Math.tan(rad(c.second.angle));
+      this.#foot = { 1: MARGIN + w1, 2: MARGIN + w1 + GAP };
+      const xHi = this.#foot[2] + w2 + MARGIN;
+      const yHi = Math.max(c.ramp1, c.ramp2) + 0.35;
+      const plotW = w - stage.pad.l - stage.pad.r;
+      const wanted = (plotW * yHi) / xHi + stage.pad.t + stage.pad.b;
+      stage.fit(el.svg, w, Math.round(Math.min(420, Math.max(200, wanted))), 0, xHi, yHi);
+      stage.drawGrid(el.grid);
+      this.#r = Math.max(RADIUS, MIN_RADIUS_PX / stage.scale);
+      this.#drawScenery(w1, w2);
+      this.#drawBodies();
+      this.#drawGhosts();
+      this.#drawPose();
+    }
+
+    protected evaluate(values: Values): RaceOutcome {
+      return evaluateRace(values.h2, this.config);
+    }
+
+    protected play(values: Values, o: RaceOutcome, done: () => void) {
+      this.#pose = 'run';
+      this.#h2 = values.h2;
+      this.#el.bodies[2].classList.remove('is-unknown');
+      this.#drawDims();
+      const runs = { 1: o.first, 2: o.second } as const;
+      const T = Math.max(o.first.t, o.second.t) + 0.3;
+      this.runTimeline(
+        T,
+        (t) => {
+          for (const lane of [1, 2] as const) {
+            const run = runs[lane];
+            // El primer cuadro puede llegar con t apenas negativo.
+            const tt = Math.max(0, Math.min(t, run.t));
+            this.#place(lane, Math.max(0, run.s - 0.5 * run.a * tt * tt), run.s);
+            this.#setMeter(lane, run.a * tt, t >= run.t ? run.t : null);
+          }
+          if (t >= o.first.t) this.#showBand(o.first.v);
+        },
+        done,
+      );
+    }
+
+    protected afterAttempt(attempt: Attempt<RaceOutcome>) {
+      this.#pose = 'final';
+      this.#drawGhosts();
+      this.#drawPose();
+      const o = attempt.outcome;
+      this.#setMeter(1, o.first.v, o.first.t);
+      this.#setMeter(2, o.second.v, o.second.t);
+      this.#showBand(o.first.v);
+    }
+
+    /** Al escribir otra altura, el segundo cuerpo sube o baja a su punto de salida. */
+    protected preview(values: Partial<Values>) {
+      const h = values.h2 ?? null;
+      if (this.#pose === 'run') return;
+      if (this.#pose === 'final' && h === this.attempts.at(-1)?.values.h2) return;
+      this.#pose = 'start';
+      this.#h2 = h;
+      this.#drawPose();
+    }
+
+    protected onRestart() {
+      this.#pose = 'start';
+      this.#h2 = null;
+      for (const lane of [1, 2] as const) this.#setMeter(lane, null, null);
+      this.#el.meters[2].band.style.display = 'none';
+    }
+
+    // ── Dibujo ──────────────────────────────────────────────────────────
+
+    #drawScenery(w1: number, w2: number) {
+      const { X, Y } = this.#stage;
+      const c = this.config;
+      const f1 = this.#foot[1];
+      const f2 = this.#foot[2];
+      const mid = (f1 + f2) / 2;
+      this.#el.scenery.replaceChildren(
+        svgEl('polygon', { class: 'rrc-wedge', points: `${X(f1 - w1)},${Y(0)} ${X(f1 - w1)},${Y(c.ramp1)} ${X(f1)},${Y(0)}` }),
+        svgEl('polygon', { class: 'rrc-wedge', points: `${X(f2)},${Y(0)} ${X(f2 + w2)},${Y(c.ramp2)} ${X(f2 + w2)},${Y(0)}` }),
+        svgEl('line', { class: 'rrc-finish', x1: X(f1), y1: Y(0), x2: X(f1), y2: Y(0) - 22 }),
+        svgEl('line', { class: 'rrc-finish', x1: X(f2), y1: Y(0), x2: X(f2), y2: Y(0) - 22 }),
+        svgEl('text', { class: 'rrc-flag', x: X(mid), y: Y(0) - 6 }, '🏁'),
+      );
+    }
+
+    /** Cada forma con una marca que deja ver el giro. */
+    #drawBodies() {
+      const rp = this.#r * this.#stage.scale;
+      const shapes: Record<LaneId, Shape> = { 1: this.config.first.shape, 2: this.config.second.shape };
+      for (const lane of [1, 2] as const) {
+        const nodes: SVGElement[] = [];
+        if (shapes[lane] === 'hoop') {
+          const sw = Math.max(3, 0.2 * rp);
+          nodes.push(
+            svgEl('circle', { class: 'rrc-ring', r: rp - sw / 2, 'stroke-width': sw }),
+            svgEl('circle', { class: 'rrc-mark', cx: 0, cy: -(rp - sw / 2), r: sw * 0.75 }),
+          );
+        } else {
+          nodes.push(svgEl('circle', { class: 'rrc-solid', r: rp }));
+          if (shapes[lane] === 'disk') {
+            for (const a of [0, 120, 240]) {
+              const x = rp * 0.8 * Math.cos(rad(a));
+              const y = rp * 0.8 * Math.sin(rad(a));
+              nodes.push(svgEl('line', { class: 'rrc-stripe', x1: 0, y1: 0, x2: x, y2: y }));
+            }
+          } else {
+            nodes.push(
+              svgEl('line', { class: 'rrc-stripe', x1: -rp * 0.85, y1: 0, x2: rp * 0.85, y2: 0 }),
+              svgEl('circle', { class: 'rrc-spot', cx: 0, cy: -rp * 0.5, r: Math.max(1.5, rp * 0.16) }),
+            );
+          }
+        }
+        this.#el.bodies[lane].replaceChildren(...nodes);
+      }
+    }
+
+    /** Coloca el cuerpo con su punto de contacto a `s` m del pie; `s0` es de donde salió (para el giro). */
+    #place(lane: LaneId, s: number, s0: number) {
+      const { X, Y } = this.#stage;
+      const p = this.#onRamp(lane, s, this.#r);
+      // Rueda sin deslizar: el ángulo girado es el recorrido sobre el radio dibujado.
+      const turn = (((s0 - s) / this.#r) * 180) / Math.PI;
+      this.#el.bodies[lane].setAttribute('transform', `translate(${X(p.x)} ${Y(p.y)}) rotate(${lane === 1 ? turn : -turn})`);
+    }
+
+    #drawPose() {
+      const c = this.config;
+      const s1 = this.#distance(1, c.first.h);
+      if (this.#pose === 'final') {
+        const last = this.attempts.at(-1);
+        this.#place(1, 0, s1);
+        this.#place(2, 0, last ? last.outcome.second.s : 0);
+      } else {
+        this.#place(1, s1, s1);
+        const s2 = this.#h2 === null ? 0 : this.#distance(2, this.#h2);
+        this.#place(2, s2, s2);
+      }
+      this.#el.bodies[2].classList.toggle('is-unknown', this.#pose === 'start' && this.#h2 === null);
+      this.#drawDims();
+    }
+
+    /** Cotas de altura: línea punteada desde el punto de salida hasta el suelo. */
+    #drawDims() {
+      const { X, Y, scale } = this.#stage;
+      const c = this.config;
+      const long = scale >= 70;
+      const nodes: SVGElement[] = [];
+      const dim = (lane: LaneId, h: number | null, sym: string) => {
+        const shown = h ?? 0.5 * c.ramp2;
+        const p = this.#onRamp(lane, this.#distance(lane, shown));
+        const x = X(p.x);
+        const value = h === null ? '?' : `${formatNumber(h)} m`;
+        const text = long || h === null ? `${sym} = ${value}` : sym;
+        const label = svgEl('text', {
+          class: `rrc-dim-label${h === null ? ' is-unknown' : ''}`,
+          x: lane === 1 ? x + 5 : x - 5,
+          y: Y(0.35 * shown) + 4,
+          'text-anchor': lane === 1 ? 'start' : 'end',
+        });
+        label.append(sym.charAt(0), svgEl('tspan', { 'baseline-shift': 'sub', 'font-size': '9px' }, sym.slice(1)), text.slice(sym.length));
+        if (h !== null) nodes.push(svgEl('line', { class: 'rrc-dim', x1: x, y1: Y(0), x2: x, y2: Y(h) }));
+        nodes.push(label);
+      };
+      dim(1, c.first.h, 'h1');
+      dim(2, this.#h2, 'h2');
+      this.#el.dims.replaceChildren(...nodes);
+    }
+
+    /** Marcas de los intentos anteriores en la rampa del segundo cuerpo. */
+    #drawGhosts() {
+      const { X, Y } = this.#stage;
+      const nodes: SVGElement[] = [];
+      const inward = -7 / this.#stage.scale;
+      for (const a of this.attempts.slice(-MAX_GHOSTS)) {
+        const p = this.#onRamp(2, this.#distance(2, a.values.h2), inward);
+        nodes.push(
+          a.outcome.hit
+            ? svgEl('circle', { class: 'chal-hit-mark', cx: X(p.x), cy: Y(p.y), r: 4 })
+            : svgEl('text', { class: 'chal-miss-mark', x: X(p.x), y: Y(p.y) + 5 }, '✕'),
+        );
+      }
+      this.#el.ghosts.replaceChildren(...nodes);
+    }
+
+    #setMeter(lane: LaneId, v: number | null, t: number | null) {
+      const m = this.#el.meters[lane];
+      m.fill.style.width = v === null ? '0' : `${Math.min(100, (100 * v) / this.#vScale)}%`;
+      m.read.textContent = v === null ? '—' : `${formatNumber(v)} m/s${t === null ? '' : ` en ${formatNumber(t)} s`}`;
+    }
+
+    /** Franja de empate en el medidor del segundo cuerpo, centrada en la rapidez final del primero. */
+    #showBand(v1: number) {
+      const band = this.#el.meters[2].band;
+      const tol = this.config.tolerance;
+      band.style.left = `${(100 * (v1 - tol)) / this.#vScale}%`;
+      band.style.width = `${(200 * tol) / this.#vScale}%`;
+      band.style.display = 'block';
+    }
+  }
+
+  if (!customElements.get('rolling-race-challenge')) customElements.define('rolling-race-challenge', RollingRaceChallenge);
+</script>

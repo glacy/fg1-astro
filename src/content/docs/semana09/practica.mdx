@@ -5,6 +5,7 @@ keywords: ["trabajo", "joule", "energía cinética", "teorema del trabajo y la e
 draft: false
 ---
 import { Aside } from '@astrojs/starlight/components';
+import PinballChallenge from '@/components/sim/PinballChallenge.astro';
 
 <Aside type="note" icon="pencil" title="Ejercicio 1 — 💼 La maleta del aeropuerto">
 Una viajera jala su maleta de $$12\,\mathrm{kg}$$ sobre el piso liso del aeropuerto con una fuerza de $$50\,\mathrm{N}$$ que forma $$30^\circ$$ con la horizontal, a lo largo de $$15\,\mathrm{m}$$ de caminata. Las ruedas hacen la fricción despreciable.
@@ -165,7 +166,7 @@ Una escaladora de $$65\,\mathrm{kg}$$ asciende una pared de $$12\,\mathrm{m}$$ d
 A velocidad constante la energía cinética no cambia, así que todo el trabajo de la escaladora se invierte en vencer al peso:
 
 $$
-W = mgh = (65\,\mathrm{kg})(9{,}8\,\mathrm{m/s^2})(12\,\mathrm{m}) \approx 7{,}65\times 10^3\,\mathrm{J} \approx 7{,}6\,\mathrm{kJ}
+W = mgh = (65\,\mathrm{kg})(9{,}8\,\mathrm{m/s^2})(12\,\mathrm{m}) \approx 7{,}64\times 10^3\,\mathrm{J} \approx 7{,}6\,\mathrm{kJ}
 $$
 
 **2. En unidades "de todos los días"**
@@ -325,7 +326,7 @@ $$
 W_{\text{peso}} = -mgh = -(30\,\mathrm{kg})(9{,}81\,\mathrm{m/s^2})(2{,}0\,\mathrm{m}) = -589\,\mathrm{J}
 $$
 
-- Fricción cinética: la normal vale $$N = mg\cos\theta = (30\,\mathrm{kg})(9{,}8\,\mathrm{m/s^2})(0{,}866) \approx 255\,\mathrm{N}$$, así que $$f_k = \mu_k N \approx 63{,}7\,\mathrm{N}$$:
+- Fricción cinética: la normal vale $$N = mg\cos\theta = (30\,\mathrm{kg})(9{,}81\,\mathrm{m/s^2})(0{,}866) \approx 255\,\mathrm{N}$$, así que $$f_k = \mu_k N \approx 63{,}7\,\mathrm{N}$$:
 
 $$
 W_f = -f_k s = -(63{,}7\,\mathrm{N})(4{,}0\,\mathrm{m}) \approx -255\,\mathrm{J}
@@ -346,6 +347,51 @@ W_{\text{total}} = \frac{1}{2}mv^2 - 0 \quad \Rightarrow \quad v = \sqrt{\frac{2
 $$
 
 De los $$1000\,\mathrm{J}$$ invertidos por el trabajador, $$589\,\mathrm{J}$$ quedaron guardados como energía potencial gravitacional y $$255\,\mathrm{J}$$ se disiparon como calor; el resto, unos $$156\,\mathrm{J}$$, se convirtió en la energía cinética con la que el mueble llega arriba. Esta misma contabilidad —trabajo de cada fuerza, balance y teorema— resuelve cualquier problema de trabajo y energía del curso.
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 9 — 🕹️ Reto: el lanzador de pinball">
+En una máquina de pinball modificada, el lanzador es un resorte horizontal de constante $$\kappa = 450\,\mathrm{N/m}$$. Al soltarlo, empuja una bola de acero de $$80\,\mathrm{g}$$ por un tramo horizontal; luego la pista se curva hacia arriba y se convierte en un tubo vertical. Junto al tubo hay una copa cuya abertura está centrada a $$h = 1{,}00\,\mathrm{m}$$ sobre el nivel del lanzador. La bola solo cae en la copa si se detiene justo frente a la abertura: si sube de más, pasa de largo; si sube de menos, no llega.
+
+¿Cuánto hay que comprimir el resorte? Desprecie la fricción y trate la bola como una partícula: las alturas se miden a su centro. La abertura mide $$5{,}7\,\mathrm{cm}$$ y la bola $$2{,}7\,\mathrm{cm}$$ de diámetro, así que la bola entra si su centro se detiene a menos de $$1{,}5\,\mathrm{cm}$$ del centro de la abertura.
+
+<PinballChallenge title="Reto · El lanzador de pinball" k={450} m={0.08} h={1} tol={0.015} successText="¡Directo a la copa! 🕹️" />
+
+<details>
+<summary>Ver solución</summary>
+
+**1. Estados y nivel de referencia**
+
+- Estado 1: resorte comprimido una distancia $$\Delta x$$, bola en reposo.
+- Estado 2: bola en su punto más alto, justo frente a la copa, en reposo por un instante.
+
+Tomamos $$U_{\text{g}} = 0$$ en el nivel del tramo horizontal del lanzador, donde está la bola al inicio; así, en el estado 2 la bola está a $$h = 1{,}00\,\mathrm{m}$$.
+
+**2. Conservación de la energía**
+
+Sin fricción, solo realizan trabajo el resorte y el peso, que son fuerzas conservativas; la normal de la pista es perpendicular al movimiento y no realiza trabajo. La energía mecánica se conserva:
+
+$$
+K_1 + U_{\text{el},1} + U_{\text{g},1} = K_2 + U_{\text{el},2} + U_{\text{g},2}
+$$
+
+$$
+0 + \frac{1}{2}\kappa\,\Delta x^2 + 0 = 0 + 0 + mgh
+$$
+
+**3. Compresión del resorte**
+
+$$
+\Delta x = \sqrt{\frac{2mgh}{\kappa}} = \sqrt{\frac{2(0{,}080\,\mathrm{kg})(9{,}8\,\mathrm{m/s^2})(1{,}00\,\mathrm{m})}{450\,\mathrm{N/m}}} = \sqrt{3{,}48\times 10^{-3}\,\mathrm{m^2}} \approx 0{,}0590\,\mathrm{m}
+$$
+
+Hay que comprimir el resorte **$$5{,}90\,\mathrm{cm}$$**, con lo que almacena $$U_{\text{el}} = mgh \approx 0{,}784\,\mathrm{J}$$.
+
+**4. Comentarios**
+
+- La forma de la pista (tramo recto, curva, tubo) no importa: el trabajo del peso depende solo de la altura ganada. La bola sale del resorte con $$v = \sqrt{2gh} \approx 4{,}43\,\mathrm{m/s}$$ y la va perdiendo mientras sube.
+- Como la altura es proporcional a $$\Delta x^2$$, un error del $$1\,\%$$ en la compresión produce un error del $$2\,\%$$ en la altura, unos $$2\,\mathrm{cm}$$. Por eso el margen es tan pequeño: con $$5{,}8\,\mathrm{cm}$$ la bola se detiene $$3{,}5\,\mathrm{cm}$$ por debajo de la copa, y con $$6{,}0\,\mathrm{cm}$$ sube $$3{,}3\,\mathrm{cm}$$ de más.
 
 </details>
 </Aside>

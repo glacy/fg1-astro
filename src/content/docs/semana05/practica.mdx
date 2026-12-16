@@ -7,6 +7,8 @@ draft: false
 import { Aside } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import TiroBaloncesto from "../../../assets/tiro_libre_baloncesto.svg";
+import ProjectileSim from '@/components/sim/ProjectileSim.astro';
+import ProjectileChallenge from '@/components/sim/ProjectileChallenge.astro';
 
 <Aside type="note" icon="pencil" title="Ejercicio 1 — ⚽ El balón del tiro libre">
 Un jugador patea un balón con una velocidad inicial de $$20 \, \mathrm{m/s}$$ y una elevación de $$30^\circ$$.
@@ -15,13 +17,15 @@ Un jugador patea un balón con una velocidad inicial de $$20 \, \mathrm{m/s}$$ y
 2. ¿Cuánto tarda el balón en alcanzar su punto más alto?
 3. ¿Qué altura máxima alcanza y qué alcance horizontal tiene (hasta volver al nivel del lanzamiento)?
 
+<ProjectileSim v0={20} angle={30} title="Simulador: comprueba tus resultados" />
+
 <details>
 <summary>Ver solución</summary>
 
 **1. Componentes de la velocidad inicial**
 
 $$
-v_{0x} = v_0 \cos \alpha_0 = (20 \, \mathrm{m/s}) \cos 30^\circ \approx 17,32 \, \mathrm{m/s}
+v_{0x} = v_0 \cos \alpha_0 = (20 \, \mathrm{m/s}) \cos 30^\circ \approx 17{,}32 \, \mathrm{m/s}
 $$
 
 $$
@@ -33,7 +37,7 @@ $$
 En el punto más alto, la velocidad vertical es cero:
 
 $$
-v_y = v_{0y} - g t = 0 \quad \Rightarrow \quad t^*= \frac{v_{0y}}{g} = \frac{10 \, \mathrm{m/s}}{9,8 \, \mathrm{m/s^2}} \approx 1,02 \, \mathrm{s}
+v_y = v_{0y} - g t = 0 \quad \Rightarrow \quad t^*= \frac{v_{0y}}{g} = \frac{10 \, \mathrm{m/s}}{9{,}8 \, \mathrm{m/s^2}} \approx 1{,}02 \, \mathrm{s}
 $$
 
 **3. Altura máxima y alcance**
@@ -41,35 +45,35 @@ $$
 La altura máxima, $$H$$ corresponde con la posición vertical en el instante que la componente vertical de la velocidad es cero, de manera que 
 
 $$
-H=y(t=t^*)=v_{0y}t-\frac{1}{2}gt^2=(10 \, \mathrm{m/s})(1,02\text{ s})-(4,9\text{ m/s}^2)(1,02\text{ s})^2\approx5,10\text{ m}
+H=y(t=t^*)=v_{0y}t-\frac{1}{2}gt^2=(10 \, \mathrm{m/s})(1{,}02\text{ s})-(4{,}9\text{ m/s}^2)(1{,}02\text{ s})^2\approx5{,}10\text{ m}
 $$
 
 Ahora, dada la simetría del movimiento, el alcance es la distancia horizontal que recorre mientras sube y baja; es decir, la posición horizontal cuando ha transcurrido **el doble** del tiempo que tarda en llegar a la altura máxima (😳 _uff, ¡¡¡¡que buen trabalenguas!!!!_), de manera que 
 
 $$ 
-R=x(t=2t^*)=v_{0x}(2t^*)=(17,32 \, \mathrm{m/s})(2\times 1,02\text{ s}) \approx 35,3 \, \mathrm{m}
+R=x(t=2t^*)=v_{0x}(2t^*)=(17{,}32 \, \mathrm{m/s})(2\times 1{,}02\text{ s}) \approx 35{,}3 \, \mathrm{m}
 $$
 
 
-El balón sube **$$1,02 \, \mathrm{s}$$**, alcanza **$$5,10 \, \mathrm{m}$$** de altura y recorre unos **$$35,3 \, \mathrm{m}$$** hasta volver al suelo.
+El balón sube **$$1{,}02 \, \mathrm{s}$$**, alcanza **$$5{,}10 \, \mathrm{m}$$** de altura y recorre unos **$$35{,}3 \, \mathrm{m}$$** hasta volver al suelo.
 
 ---
 
 Note que estos resultados coinciden con 
 $$
-H = \frac{v_{0y}^2}{2g} = \frac{(10 \, \mathrm{m/s})^2}{2(9,8 \, \mathrm{m/s^2})} \approx 5,10 \, \mathrm{m}
+H = \frac{v_{0y}^2}{2g} = \frac{(10 \, \mathrm{m/s})^2}{2(9{,}8 \, \mathrm{m/s^2})} \approx 5{,}10 \, \mathrm{m}
 $$
 
 $$
-R = \frac{v_0^2 \sin (2\alpha_0)}{g} = \frac{(20 \, \mathrm{m/s})^2 \sin 60^\circ}{9,8 \, \mathrm{m/s^2}} \approx 35,3 \, \mathrm{m}
+R = \frac{v_0^2 \sin (2\alpha_0)}{g} = \frac{(20 \, \mathrm{m/s})^2 \sin 60^\circ}{9{,}8 \, \mathrm{m/s^2}} \approx 35{,}3 \, \mathrm{m}
 $$
 
 
 </details>
 </Aside>
 
-<Aside type="note" icon="pencil" title="Ejercicio 2 — 🏀 El tiro de tres puntos">
-Una jugadora de basketball ejecuta un tiro libre, imprimiéndole una velocidad a la bola de $$\vec{v}_0 = (2,62 \, \mathrm{m/s})\hat{\iota}+(9,13\, \mathrm{m/s})\hat{\jmath}$$. El lanzamiento se realiza desde una altura de 2,0 m respecto del suelo.
+<Aside type="note" icon="pencil" title="Ejercicio 2 — 🏀 El tiro libre de basketball">
+Una jugadora de basketball ejecuta un tiro libre, imprimiéndole una velocidad a la bola de $$\vec{v}_0 = (2{,}62 \, \mathrm{m/s})\hat{\iota}+(9{,}13\, \mathrm{m/s})\hat{\jmath}$$. El lanzamiento se realiza desde una altura de 2,0 m respecto del suelo.
 
 1. ¿Qué altura máxima alcanza?
 2. Determina el alcance del balón.
@@ -83,7 +87,7 @@ Una jugadora de basketball ejecuta un tiro libre, imprimiéndole una velocidad a
 En este caso, note que la velocidad de lanzamiento está expresada mediante sus componentes cartesianas; de manera que la rapidez del lanzamiento es 
 
 $$ 
-v_0=\displaystyle \sqrt{{v_{0x}}^2+{v_{0y}}^2}\approx 9,5 \text{ m/s},
+v_0=\displaystyle \sqrt{{v_{0x}}^2+{v_{0y}}^2}\approx 9{,}5 \text{ m/s},
 $$
 y su ángulo de elevación de 
 $$ 
@@ -92,7 +96,7 @@ $$
 
 Como el lanzamiento se realiza desde una altura de 2,0 m respecto del suelo, la altura máxima que alcanza la bola es
 $$
-y_\text{m\'ax}=y_0 +H=y_0 +\frac{v_0^2 \sin^2 \alpha_0}{2g} =2,0\text{ m} + \frac{(9,5 \, \mathrm{m/s})^2 \sin^2 (74^\circ)}{2(9,8 \, \mathrm{m/s^2})} \approx 6,25 \, \mathrm{m}
+y_\text{m\'ax}=y_0 +H=y_0 +\frac{v_0^2 \sin^2 \alpha_0}{2g} =2{,}0\text{ m} + \frac{(9{,}5 \, \mathrm{m/s})^2 \sin^2 (74^\circ)}{2(9{,}8 \, \mathrm{m/s^2})} \approx 6{,}25 \, \mathrm{m}
 $$
 
 **2. Alcance**
@@ -100,15 +104,15 @@ $$
 Para determinar el alcance (es decir, la distancia horizontal que recorre la bola hasta caer al suelo) debemos resolver la ecuación de la tratectoria para encontrar cual $x$ satisface que $$y(x)=0$$; de manera que 
 
 $$
-y=(2,0\text{ m})+x\tan(74^\circ)-\frac{4,9\text{ m/s}^2}{(9,5 \text{ m/s})^2(\cos(74^\circ))^2}x^2=0
+y=(2{,}0\text{ m})+x\tan(74^\circ)-\frac{4{,}9\text{ m/s}^2}{(9{,}5 \text{ m/s})^2(\cos(74^\circ))^2}x^2=0
 $$
 que resulta en la ecuación cuadrática
 $$
--0,714x^2+\tan(74^\circ) x+2=0
+-0{,}714x^2+\tan(74^\circ) x+2=0
 $$
 que tiene por solución (positiva) 
 $$ 
-x\approx 5,4\text{ m}
+x\approx 5{,}4\text{ m}
 $$
 
 **3. Gráfica de la trayectoria**
@@ -120,23 +124,23 @@ $$
 </Aside>
 
 <Aside type="note" icon="pencil" title="Ejercicio 3 — 🛞 La rueda que cae de la azotea">
-Una rueda gira por una azotea a $$3,0 \, \mathrm{m/s}$$ y cae por el borde a una altura de $$4,9 \, \mathrm{m}$$ del suelo.
+Una rueda gira por una azotea a $$3{,}0 \, \mathrm{m/s}$$ y cae por el borde a una altura de $$4{,}9 \, \mathrm{m}$$ del suelo.
 
-1. ¿Cuánto tarda la pelota en llegar al suelo?
+1. ¿Cuánto tarda la rueda en llegar al suelo?
 2. ¿A qué distancia horizontal del borde de la azotea cae?
 3. ¿Con qué rapidez impacta el suelo?
 
 <details>
 <summary>Ver solución</summary>
 
-Al caer del borde, la rueda tiene una velocidad inicial puramente horizontal: $$v_{0x} = 3,0 \, \mathrm{m/s}$$ y $$v_{0y} = 0$$.
+Al caer del borde, la rueda tiene una velocidad inicial puramente horizontal: $$v_{0x} = 3{,}0 \, \mathrm{m/s}$$ y $$v_{0y} = 0$$.
 
 **1. Tiempo de caída**
 
-El movimiento vertical es caída libre desde $$4,9 \, \mathrm{m}$$:
+El movimiento vertical es caída libre desde $$4{,}9 \, \mathrm{m}$$:
 
 $$
-y = \frac{1}{2} g t^2 \quad \Rightarrow \quad t = \sqrt{\frac{2y}{g}} = \sqrt{\frac{2(4,9)}{9,8}} = 1,0 \, \mathrm{s}
+y = \frac{1}{2} g t^2 \quad \Rightarrow \quad t = \sqrt{\frac{2y}{g}} = \sqrt{\frac{2(4{,}9)}{9{,}8}} = 1{,}0 \, \mathrm{s}
 $$
 
 **2. Distancia horizontal**
@@ -144,7 +148,7 @@ $$
 Como la componente horizontal de la velocidad es constante:
 
 $$
-x = v_{0x} t = (3,0 \, \mathrm{m/s})(1,0 \, \mathrm{s}) = 3,0 \, \mathrm{m}
+x = v_{0x} t = (3{,}0 \, \mathrm{m/s})(1{,}0 \, \mathrm{s}) = 3{,}0 \, \mathrm{m}
 $$
 
 **3. Rapidez de impacto**
@@ -152,22 +156,22 @@ $$
 La componente vertical de la velocidad al llegar al suelo es:
 
 $$
-v_y = -g t = -(9,8 \, \mathrm{m/s^2})(1,0 \, \mathrm{s}) = -9,8 \, \mathrm{m/s}
+v_y = -g t = -(9{,}8 \, \mathrm{m/s^2})(1{,}0 \, \mathrm{s}) = -9{,}8 \, \mathrm{m/s}
 $$
 
 La rapidez es la magnitud del vector velocidad:
 
 $$
-v = \sqrt{v_{0x}^2 + v_y^2} = \sqrt{(3,0)^2 + (9,8)^2} \approx 10,3 \, \mathrm{m/s}
+v = \sqrt{v_{0x}^2 + v_y^2} = \sqrt{(3{,}0)^2 + (9{,}8)^2} \approx 10{,}3 \, \mathrm{m/s}
 $$
 
-La rueda tarda **$$1,0 \, \mathrm{s}$$** en caer, aterriza a **$$3,0 \, \mathrm{m}$$** del borde e impacta el suelo a unos **$$10,3 \, \mathrm{m/s}$$**. Fíjate que el tiempo de caída depende solo de la altura, no de la velocidad horizontal.
+La rueda tarda **$$1{,}0 \, \mathrm{s}$$** en caer, aterriza a **$$3{,}0 \, \mathrm{m}$$** del borde e impacta el suelo a unos **$$10{,}3 \, \mathrm{m/s}$$**. Fíjate que el tiempo de caída depende solo de la altura, no de la velocidad horizontal.
 
 </details>
 </Aside>
 
 <Aside type="note" icon="pencil" title="Ejercicio 4 — 🎮 El paquete del dron">
-Un dron sobrevuela el campus a una altura constante de $$19,6 \, \mathrm{m}$$, moviéndose horizontalmente a $$5,0 \, \mathrm{m/s}$$. En cierto instante suelta un paquete con velocidad inicial nula respecto al dron.
+Un dron sobrevuela el campus a una altura constante de $$19{,}6 \, \mathrm{m}$$, moviéndose horizontalmente a $$5{,}0 \, \mathrm{m/s}$$. En cierto instante suelta un paquete con velocidad inicial nula respecto al dron.
 
 1. ¿Cuánto tarda el paquete en llegar al suelo?
 2. ¿A qué distancia horizontal del punto en que se soltó cae?
@@ -176,18 +180,18 @@ Un dron sobrevuela el campus a una altura constante de $$19,6 \, \mathrm{m}$$, m
 <details>
 <summary>Ver solución</summary>
 
-Al soltarse, el paquete hereda la velocidad horizontal del dron: $$v_{0x} = 5,0 \, \mathrm{m/s}$$ y $$v_{0y} = 0$$.
+Al soltarse, el paquete hereda la velocidad horizontal del dron: $$v_{0x} = 5{,}0 \, \mathrm{m/s}$$ y $$v_{0y} = 0$$.
 
 **1. Tiempo de caída**
 
 $$
-t = \sqrt{\frac{2y}{g}} = \sqrt{\frac{2(19,6)}{9,8}} = 2,0 \, \mathrm{s}
+t = \sqrt{\frac{2y}{g}} = \sqrt{\frac{2(19{,}6)}{9{,}8}} = 2{,}0 \, \mathrm{s}
 $$
 
 **2. Distancia horizontal**
 
 $$
-x = v_{0x} t = (5,0 \, \mathrm{m/s})(2,0 \, \mathrm{s}) = 10,0 \, \mathrm{m}
+x = v_{0x} t = (5{,}0 \, \mathrm{m/s})(2{,}0 \, \mathrm{s}) = 10{,}0 \, \mathrm{m}
 $$
 
 **3. Rapidez de impacto**
@@ -195,13 +199,13 @@ $$
 La componente vertical al llegar al suelo es:
 
 $$
-v_y = -g t = -(9,8)(2,0) = -19,6 \, \mathrm{m/s}
+v_y = -g t = -(9{,}8)(2{,}0) = -19{,}6 \, \mathrm{m/s}
 $$
 
 La rapidez de impacto es:
 
 $$
-v = \sqrt{v_{0x}^2 + v_y^2} = \sqrt{(5,0)^2 + (19,6)^2} \approx 20,2 \, \mathrm{m/s}
+v = \sqrt{v_{0x}^2 + v_y^2} = \sqrt{(5{,}0)^2 + (19{,}6)^2} \approx 20{,}2 \, \mathrm{m/s}
 $$
 mientras que el ángulo de impacto
 
@@ -209,9 +213,9 @@ mientras que el ángulo de impacto
 La dirección, respecto a la horizontal, es:
 
 $$
-\theta = \arctan\left(\frac{v_y}{v_{0x}}\right) = \arctan\left(\frac{-19,6}{5}\right) \approx -76^\circ
+\theta = \arctan\left(\frac{v_y}{v_{0x}}\right) = \arctan\left(\frac{-19{,}6}{5}\right) \approx -76^\circ
 $$
-El paquete tarda **$$2,0 \, \mathrm{s}$$** en caer, aterriza a **$$10,0 \, \mathrm{m}$$** del punto en que se soltó y llega al suelo a unos **$$20,2 \, \mathrm{m/s}$$**. Mientras cae, avanza horizontalmente con la misma velocidad que llevaba el dron.
+El paquete tarda **$$2{,}0 \, \mathrm{s}$$** en caer, aterriza a **$$10{,}0 \, \mathrm{m}$$** del punto en que se soltó y llega al suelo a unos **$$20{,}2 \, \mathrm{m/s}$$**. Mientras cae, avanza horizontalmente con la misma velocidad que llevaba el dron.
 
 </details>
 </Aside>
@@ -223,6 +227,8 @@ Una pelota se lanza desde el suelo con una rapidez de $$15 \, \mathrm{m/s}$$.
 
 1. ¿Con qué ángulo de elevación se obtiene el alcance horizontal máximo? ¿Cuánto vale ese alcance?
 2. Compara los alcances para elevaciones de $$30^\circ$$ y $$60^\circ$$. ¿Qué observas?
+
+<ProjectileSim v0={15} angle={30} title="Simulador: mueve el ángulo y observa el alcance" />
 
 <details>
 <summary>Ver solución</summary>
@@ -244,26 +250,26 @@ $$
 Con ese ángulo:
 
 $$
-R = \frac{(15 \, \mathrm{m/s})^2 \sin 90^\circ}{9,8 \, \mathrm{m/s^2}} = \frac{225}{9,8} \approx 22,9 \, \mathrm{m}
+R = \frac{(15 \, \mathrm{m/s})^2 \sin 90^\circ}{9{,}8 \, \mathrm{m/s^2}} = \frac{225}{9{,}8} \approx 22{,}9 \, \mathrm{m}
 $$
 
 **2. Comparación de alcances para $$30^\circ$$ y $$60^\circ$$**
 
 $$
-R(30^\circ) = \frac{225 \sin 60^\circ}{9,8} = \frac{225 \times 0,866}{9,8} \approx 19,9 \, \mathrm{m}
+R(30^\circ) = \frac{225 \sin 60^\circ}{9{,}8} = \frac{225 \times 0{,}866}{9{,}8} \approx 19{,}9 \, \mathrm{m}
 $$
 
 $$
-R(60^\circ) = \frac{225 \sin 120^\circ}{9,8} = \frac{225 \times 0,866}{9,8} \approx 19,9 \, \mathrm{m}
+R(60^\circ) = \frac{225 \sin 120^\circ}{9{,}8} = \frac{225 \times 0{,}866}{9{,}8} \approx 19{,}9 \, \mathrm{m}
 $$
 
-**Observación:** los ángulos $$30^\circ$$ y $$60^\circ$$ son complementarios (suman $$90^\circ$$) y producen el **mismo alcance**. En general, dos elevaciones complementarias $$\alpha_0$$ y $$90^\circ - \alpha_0$$ dan el mismo alcance, porque $$\sin (2\alpha_0) = \sin (180^\circ - 2\alpha_0)$$. La elevación de $$45^\circ$$ da el alcance máximo, de unos **$$22,9 \, \mathrm{m}$$**.
+**Observación:** los ángulos $$30^\circ$$ y $$60^\circ$$ son complementarios (suman $$90^\circ$$) y producen el **mismo alcance**. En general, dos elevaciones complementarias $$\alpha_0$$ y $$90^\circ - \alpha_0$$ dan el mismo alcance, porque $$\sin (2\alpha_0) = \sin (180^\circ - 2\alpha_0)$$. La elevación de $$45^\circ$$ da el alcance máximo, de unos **$$22{,}9 \, \mathrm{m}$$**.
 
 </details>
 </Aside>
 
 <Aside type="note" icon="pencil" title="Ejercicio 6 — 🌊 La piedra que cae al mar">
-Una persona se encuentra en el borde de un acantilado sobre el mar, a una altura de $$91,44 \, \mathrm{m}$$ (unos $$300 \, \mathrm{ft}$$). Lanza una piedra con una elevación de $$30^\circ$$ sobre la horizontal. La piedra tarda $$5,00 \, \mathrm{s}$$ en llegar al mar.
+Una persona se encuentra en el borde de un acantilado sobre el mar, a una altura de $$91{,}44 \, \mathrm{m}$$ (unos $$300 \, \mathrm{ft}$$). Lanza una piedra con una elevación de $$30^\circ$$ sobre la horizontal. La piedra tarda $$5{,}00 \, \mathrm{s}$$ en llegar al mar.
 
 1. ¿Con qué rapidez fue lanzada inicialmente la piedra?
 2. ¿Qué distancia horizontal recorre la piedra hasta que cae al mar?
@@ -272,22 +278,22 @@ Una persona se encuentra en el borde de un acantilado sobre el mar, a una altura
 <details>
 <summary>Ver solución</summary>
 
-Tomamos el origen en el punto de lanzamiento, con el eje $$y$$ positivo hacia arriba. El mar está en $$y = -91,44 \, \mathrm{m}$$. La piedra parte con $$v_{0x} = v_0 \cos 30^\circ$$ y $$v_{0y} = v_0 \sin 30^\circ$$.
+Tomamos el origen en el punto de lanzamiento, con el eje $$y$$ positivo hacia arriba. El mar está en $$y = -91{,}44 \, \mathrm{m}$$. La piedra parte con $$v_{0x} = v_0 \cos 30^\circ$$ y $$v_{0y} = v_0 \sin 30^\circ$$.
 
 **1. Rapidez inicial**
 
-El movimiento vertical es $$y(t) = v_{0y} t - \frac{1}{2} g t^2$$. La piedra llega al mar ($$y = -91,44 \, \mathrm{m}$$) en $$t = 5,00 \, \mathrm{s}$$:
+El movimiento vertical es $$y(t) = v_{0y} t - \frac{1}{2} g t^2$$. La piedra llega al mar ($$y = -91{,}44 \, \mathrm{m}$$) en $$t = 5{,}00 \, \mathrm{s}$$:
 
 $$
--91,44 = v_0 \sin 30^\circ (5,00) - \frac{1}{2}(9,8)(5,00)^2
-$$
-
-$$
--91,44 = 2,5 \, v_0 - 122,625
+-91{,}44 = v_0 \sin 30^\circ (5{,}00) - \frac{1}{2}(9{,}8)(5{,}00)^2
 $$
 
 $$
-2,5 \, v_0 = 31,185 \quad \Rightarrow \quad v_0 \approx 12,5 \, \mathrm{m/s}
+-91{,}44 = 2{,}5 \, v_0 - 122{,}5
+$$
+
+$$
+2{,}5 \, v_0 = 31{,}06 \quad \Rightarrow \quad v_0 \approx 12{,}4 \, \mathrm{m/s}
 $$
 
 **2. Distancia horizontal**
@@ -295,7 +301,7 @@ $$
 Como la componente horizontal de la velocidad es constante:
 
 $$
-x = v_{0x} t = v_0 \cos 30^\circ \, t = (12,5)(0,8660)(5,00) \approx 54,0 \, \mathrm{m}
+x = v_{0x} t = v_0 \cos 30^\circ \, t = (12{,}42)(0{,}8660)(5{,}00) \approx 53{,}8 \, \mathrm{m}
 $$
 
 **3. Altura máxima sobre el nivel del mar**
@@ -303,16 +309,179 @@ $$
 La altura máxima respecto al punto de lanzamiento es:
 
 $$
-H = \frac{v_{0y}^2}{2g} = \frac{(v_0 \sin 30^\circ)^2}{2g} = \frac{(12,5 \times 0,5)^2}{2(9,8)} \approx 1,98 \, \mathrm{m}
+H = \frac{v_{0y}^2}{2g} = \frac{(v_0 \sin 30^\circ)^2}{2g} = \frac{(12{,}42 \times 0{,}5)^2}{2(9{,}8)} \approx 1{,}97 \, \mathrm{m}
 $$
 
 Sobre el nivel del mar:
 
 $$
-y_{\text{máx}} = 91,44 \, \mathrm{m} + 1,98 \, \mathrm{m} \approx 93,4 \, \mathrm{m}
+y_{\text{máx}} = 91{,}44 \, \mathrm{m} + 1{,}97 \, \mathrm{m} \approx 93{,}4 \, \mathrm{m}
 $$
 
-La piedra fue lanzada a unos **$$12,5 \, \mathrm{m/s}$$**, cae al mar a **$$54,0 \, \mathrm{m}$$** del borde y alcanza **$$93,4 \, \mathrm{m}$$** sobre el nivel del mar.
+La piedra fue lanzada a unos **$$12{,}4 \, \mathrm{m/s}$$**, cae al mar a **$$53{,}8 \, \mathrm{m}$$** del borde y alcanza **$$93{,}4 \, \mathrm{m}$$** sobre el nivel del mar.
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 7 — 🏀 Reto: el tiro libre perfecto">
+En el gimnasio, una jugadora lanza un tiro libre: suelta el balón a $$2{,}00 \, \mathrm{m}$$ del suelo con una elevación de $$52^\circ$$. El centro del aro está a $$4{,}60 \, \mathrm{m}$$ de distancia horizontal del punto de lanzamiento y a $$3{,}05 \, \mathrm{m}$$ del suelo.
+
+¿Con qué rapidez debe lanzar el balón para que entre por el centro del aro?
+
+Calcula tu respuesta y compruébala en el simulador. El aro mide $$45 \, \mathrm{cm}$$ de diámetro y el balón $$24 \, \mathrm{cm}$$, así que el margen de error es pequeño: el centro del balón debe pasar a menos de $$11 \, \mathrm{cm}$$ del centro del aro.
+
+<ProjectileChallenge
+  title="Reto 1 · El tiro libre"
+  h0={2}
+  angle={52}
+  goal={{ kind: 'hoop', x: 4.6, y: 3.05, radius: 0.225, tolerance: 0.11, label: 'Aro' }}
+  view={{ xMax: 6, yMax: 4.5 }}
+  successText="¡Canasta! 🏀"
+/>
+
+<details>
+<summary>Ver solución</summary>
+
+Tomamos el origen en el punto de lanzamiento. Para llegar al aro, el balón debe avanzar $$x = 4{,}60 \, \mathrm{m}$$ y subir $$\Delta y = 3{,}05 - 2{,}00 = 1{,}05 \, \mathrm{m}$$.
+
+**Ecuación de la trayectoria**
+
+Eliminando el tiempo entre $$x = v_0 \cos\alpha \, t$$ y $$y = v_0 \sin\alpha \, t - \tfrac{1}{2} g t^2$$:
+
+$$
+\Delta y = x \tan\alpha - \frac{g x^2}{2 v_0^2 \cos^2\alpha}
+$$
+
+**Despeje de $$v_0$$**
+
+$$
+v_0^2 = \frac{g x^2}{2 \cos^2\alpha \, (x \tan\alpha - \Delta y)}
+$$
+
+Con $$\tan 52^\circ \approx 1{,}280$$ y $$\cos^2 52^\circ \approx 0{,}3790$$:
+
+$$
+x \tan\alpha - \Delta y = (4{,}60)(1{,}280) - 1{,}05 \approx 4{,}838 \, \mathrm{m}
+$$
+
+$$
+v_0^2 = \frac{(9{,}8)(4{,}60)^2}{2(0{,}3790)(4{,}838)} \approx 56{,}5 \, \mathrm{m^2/s^2} \quad \Rightarrow \quad v_0 \approx 7{,}52 \, \mathrm{m/s}
+$$
+
+El balón debe salir a unos **$$7{,}52 \, \mathrm{m/s}$$**. Llega al aro después de $$t = x/(v_0 \cos\alpha) \approx 0{,}99 \, \mathrm{s}$$, ya de bajada ($$v_y \approx -3{,}8 \, \mathrm{m/s}$$). Así debe ser: un balón que todavía sube cuando llega al aro no puede entrar.
+
+Fíjate en lo poco que se puede fallar: con $$7{,}4 \, \mathrm{m/s}$$ el balón se queda corto y con $$7{,}6 \, \mathrm{m/s}$$ golpea el tablero. Una diferencia de poco más del $$1\%$$ en la rapidez decide el tiro.
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 8 — ⛳ Reto: hoyo en uno… dos veces">
+Un golfista hace un golpe de aproximación: la pelota sale del suelo a $$20{,}0 \, \mathrm{m/s}$$ y debe caer en el hoyo, a $$32{,}0 \, \mathrm{m}$$ de distancia y al mismo nivel. Para el reto, cuenta como acierto caer a menos de $$0{,}50 \, \mathrm{m}$$ del hoyo.
+
+1. ¿Con qué ángulo de elevación debe salir la pelota?
+2. Hay **dos** ángulos que funcionan. Encuéntralos ambos y compara sus tiempos de vuelo y alturas máximas.
+
+<ProjectileChallenge
+  title="Reto 2 · Hoyo en uno"
+  v0={20}
+  goal={{ kind: 'ground', x: 32, tolerance: 0.5, label: 'Hoyo', style: 'flag' }}
+  solutions={2}
+  view={{ xMax: 40, yMax: 18 }}
+  successText="¡Hoyo en uno! ⛳"
+/>
+
+<details>
+<summary>Ver solución</summary>
+
+**1. Ángulo de elevación**
+
+Como sale y cae al mismo nivel, usamos la ecuación del alcance:
+
+$$
+R = \frac{v_0^2 \sin (2\alpha)}{g} \quad \Rightarrow \quad \sin(2\alpha) = \frac{g R}{v_0^2} = \frac{(9{,}8)(32{,}0)}{(20{,}0)^2} = 0{,}784
+$$
+
+**2. Las dos soluciones**
+
+Hay dos ángulos entre $$0^\circ$$ y $$180^\circ$$ cuyo seno vale $$0{,}784$$:
+
+$$
+2\alpha = 51{,}6^\circ \quad \Rightarrow \quad \alpha_1 \approx 25{,}8^\circ
+$$
+
+$$
+2\alpha = 180^\circ - 51{,}6^\circ = 128{,}4^\circ \quad \Rightarrow \quad \alpha_2 \approx 64{,}2^\circ
+$$
+
+Son ángulos **complementarios** ($$\alpha_1 + \alpha_2 = 90^\circ$$), como en el Ejercicio 5. Aunque llegan al mismo punto, los dos tiros son muy distintos:
+
+| | $$\alpha_1 = 25{,}8^\circ$$ | $$\alpha_2 = 64{,}2^\circ$$ |
+|---|---|---|
+| Tiempo de vuelo, $$t = 2 v_0 \sin\alpha / g$$ | $$1{,}78 \, \mathrm{s}$$ | $$3{,}67 \, \mathrm{s}$$ |
+| Altura máxima, $$H = (v_0 \sin\alpha)^2 / 2g$$ | $$3{,}87 \, \mathrm{m}$$ | $$16{,}5 \, \mathrm{m}$$ |
+
+El tiro bajo es un golpe rasante y rápido. El tiro alto sube más de cuatro veces más y tarda el doble, pero cae mucho más empinado ($$64^\circ$$ contra $$26^\circ$$ bajo la horizontal), así que la pelota rueda menos al aterrizar.
+
+</details>
+</Aside>
+
+<Aside type="note" icon="pencil" title="Ejercicio 9 — 🎪 Reto: la bala humana">
+En el circo, un acróbata sale disparado de un cañón. Para completar el número debe atravesar un aro de fuego cuyo centro está a $$10{,}0 \, \mathrm{m}$$ (en horizontal) de la boca del cañón y $$8{,}0 \, \mathrm{m}$$ por encima de ella, y caer en el centro de una red que está a $$30{,}0 \, \mathrm{m}$$ del cañón, a la misma altura que la boca.
+
+¿Con qué rapidez y con qué ángulo de elevación debe dispararse al acróbata? Trátalo como una partícula y desprecia la resistencia del aire. El aro deja un margen de $$\pm 0{,}6 \, \mathrm{m}$$ y la red mide $$1{,}5 \, \mathrm{m}$$ de ancho.
+
+<ProjectileChallenge
+  title="Reto 3 · La bala humana"
+  ring={{ x: 10, y: 8, radius: 0.6 }}
+  goal={{ kind: 'ground', x: 30, tolerance: 0.75, label: 'Red', style: 'net' }}
+  view={{ xMax: 34, yMax: 12 }}
+  successText="¡Aterrizaje perfecto! 🎪"
+/>
+
+<details>
+<summary>Ver solución</summary>
+
+Ahora hay **dos incógnitas** ($$v_0$$ y $$\alpha$$), así que necesitamos dos condiciones: la trayectoria debe pasar por el aro, $$(10{,}0 \, \mathrm{m};\ 8{,}0 \, \mathrm{m})$$, y por la red, $$(30{,}0 \, \mathrm{m};\ 0)$$. Tomamos el origen en la boca del cañón.
+
+**Ecuación de la trayectoria con dos incógnitas auxiliares**
+
+$$
+y = x \tan\alpha - \frac{g}{2 v_0^2 \cos^2\alpha} \, x^2 = A x - B x^2, \qquad A = \tan\alpha, \quad B = \frac{g}{2 v_0^2 \cos^2\alpha}
+$$
+
+La ventaja es que las condiciones quedan **lineales** en $$A$$ y $$B$$:
+
+$$
+\text{aro:} \quad 8{,}0 = 10{,}0 \, A - 100 \, B
+$$
+
+$$
+\text{red:} \quad 0 = 30{,}0 \, A - 900 \, B \quad \Rightarrow \quad A = 30 \, B
+$$
+
+Sustituyendo la segunda en la primera:
+
+$$
+8{,}0 = 300 \, B - 100 \, B = 200 \, B \quad \Rightarrow \quad B = 0{,}0400 \, \mathrm{m^{-1}}, \qquad A = 1{,}20
+$$
+
+**Ángulo y rapidez**
+
+$$
+\alpha = \arctan(1{,}20) \approx 50{,}2^\circ
+$$
+
+Usando $$1/\cos^2\alpha = 1 + \tan^2\alpha = 2{,}44$$:
+
+$$
+v_0^2 = \frac{g \,(1 + A^2)}{2B} = \frac{(9{,}8)(2{,}44)}{2(0{,}0400)} \approx 299 \, \mathrm{m^2/s^2} \quad \Rightarrow \quad v_0 \approx 17{,}3 \, \mathrm{m/s}
+$$
+
+El acróbata debe salir a **$$17{,}3 \, \mathrm{m/s}$$** con **$$50{,}2^\circ$$** de elevación.
+
+**Comprobación**
+
+El punto más alto está en $$x = A/(2B) = 15{,}0 \, \mathrm{m}$$, justo a la mitad entre el cañón y la red, como exige la simetría, a una altura $$A^2/(4B) = 9{,}00 \, \mathrm{m}$$. Es decir, el aro **no** está en la cima: el acróbata lo cruza todavía subiendo, a los $$0{,}90 \, \mathrm{s}$$, y llega a la red a los $$2{,}71 \, \mathrm{s}$$.
 
 </details>
 </Aside>

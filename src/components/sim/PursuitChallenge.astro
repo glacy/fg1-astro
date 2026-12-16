@@ -1,0 +1,414 @@
+---
+/**
+ * PursuitChallenge — reto de persecución (semana 4): un carro con velocidad
+ * constante pasa junto a una moto detenida que arranca con aceleración constante;
+ * hay que calcular esa aceleración para que vayan a la par en el pórtico del peaje.
+ *
+ * Escena: la carretera (vista lateral) y debajo la gráfica x–t que se dibuja
+ * mientras se mueven (recta del carro, parábola de la moto). Reglas en ./pursuit.ts.
+ *
+ *   import PursuitChallenge from '@/components/sim/PursuitChallenge.astro';
+ *   <PursuitChallenge title="Reto · A la par en el peaje" vCarKmh={45} distance={110} tolerance={1} />
+ */
+import ChallengeFrame, { type ChallengeInput } from './ChallengeFrame.astro';
+import type { PursuitConfig } from './pursuit';
+import { formatValue } from './format';
+
+interface Props {
+  title: string;
+  /** Velocidad constante del carro (km/h). */
+  vCarKmh: number;
+  /** Distancia del punto de partida al pórtico del peaje (m). */
+  distance: number;
+  /** Máxima distancia entre los frentes para contar "a la par" (m). */
+  tolerance?: number;
+  successText?: string;
+}
+
+const { title, vCarKmh, distance, tolerance = 1, successText = '¡A la par en el pórtico! 📸' } = Astro.props;
+
+const config: PursuitConfig = { vCar: vCarKmh / 3.6, vCarKmh, distance, tolerance, successText };
+
+const inputs: ChallengeInput[] = [
+  {
+    key: 'a',
+    label: 'Aceleración de la moto, <i>a</i>',
+    symbol: 'a',
+    name: 'la aceleración de la moto',
+    unit: 'm/s²',
+    min: 0.1,
+    max: 50,
+  },
+];
+
+const givens = [
+  `carro: ${formatValue(vCarKmh)} km/h constantes`,
+  'moto: arranca del reposo',
+  `peaje a ${formatValue(distance)} m`,
+  `a la par: ± ${formatValue(tolerance)} m`,
+];
+---
+
+<ChallengeFrame
+  tag="pursuit-challenge"
+  title={title}
+  givens={givens}
+  inputs={inputs}
+  config={config}
+  intro="Haz el cálculo, escribe la aceleración y arranca la moto."
+  successText={successText}
+  actionLabel="🏍️ Arrancar"
+>
+  <svg class="psim-svg" role="img" aria-label={`${title}: carretera y gráfica de posición contra tiempo`} focusable="false">
+    <defs><clipPath class="pur-clip"><rect class="pur-clip-rect"></rect></clipPath></defs>
+    <g class="pur-road"></g>
+    <g class="pur-car"></g>
+    <g class="pur-moto"></g>
+    <text class="pur-off" text-anchor="end"></text>
+    <text class="pur-clock"><tspan data-live="t"></tspan><tspan class="pur-speedup" dx="10">⏩ ×2</tspan></text>
+    <g class="pur-axes"></g>
+    <g class="pur-plot">
+      <g class="pur-ghosts"></g>
+      <path class="pur-line pur-line--car"></path>
+      <path class="pur-line pur-line--moto"></path>
+    </g>
+    <g class="pur-marks"></g>
+    <g class="pur-legend">
+      <line class="pur-key pur-key--car"></line>
+      <text class="pur-legend-text" data-live="car"></text>
+      <line class="pur-key pur-key--moto"></line>
+      <text class="pur-legend-text" data-live="moto"></text>
+    </g>
+  </svg>
+</ChallengeFrame>
+
+<style is:global>
+  pursuit-challenge .pur-asphalt { fill: var(--sl-color-gray-6); }
+  pursuit-challenge .pur-edge { stroke: var(--sl-color-gray-3); stroke-width: 1.5; }
+  pursuit-challenge .pur-lane { stroke: var(--sl-color-gray-4); stroke-width: 1.5; stroke-dasharray: 10 8; }
+  pursuit-challenge .pur-start { stroke: var(--sl-color-gray-2); stroke-width: 2; stroke-dasharray: 3 3; }
+  pursuit-challenge .pur-post { stroke: var(--sl-color-gray-3); stroke-width: 3; }
+  pursuit-challenge .pur-beam { fill: var(--sl-color-gray-5); stroke: var(--sl-color-gray-3); stroke-width: 1.5; }
+  pursuit-challenge .pur-beam-text { fill: var(--sl-color-white); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-anchor: middle; }
+  pursuit-challenge .pur-gate { stroke: var(--sl-color-green); stroke-width: 2; stroke-dasharray: 4 3; opacity: 0.9; }
+  pursuit-challenge .pur-body--car { fill: var(--sl-color-blue); }
+  pursuit-challenge .pur-glass { fill: var(--sl-color-blue-low); }
+  pursuit-challenge .pur-wheel { fill: var(--sl-color-gray-1); stroke: var(--sl-color-bg); stroke-width: 1; }
+  pursuit-challenge .pur-mwheel { fill: none; stroke: var(--sl-color-gray-1); stroke-width: 2.2; }
+  pursuit-challenge .pur-frame { fill: none; stroke: var(--sl-color-orange); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  pursuit-challenge .pur-rider { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 2.2; stroke-linecap: round; }
+  pursuit-challenge .pur-helmet { fill: var(--sl-color-orange); }
+  pursuit-challenge .pur-clock { fill: var(--sl-color-white); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  pursuit-challenge .pur-speedup { fill: var(--sl-color-gray-3); font-size: 11px; font-weight: 400; }
+  pursuit-challenge .pur-tag { fill: var(--sl-color-green-high); font-size: 11px; }
+  pursuit-challenge .pur-off { fill: var(--sl-color-orange); font-size: 11px; font-weight: 600; }
+  pursuit-challenge .pur-line { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+  pursuit-challenge .pur-line--car,
+  pursuit-challenge .pur-key--car { stroke: var(--sl-color-blue); }
+  pursuit-challenge .pur-line--moto,
+  pursuit-challenge .pur-key--moto { stroke: var(--sl-color-orange); }
+  pursuit-challenge .pur-key { stroke-width: 3; stroke-linecap: round; }
+  pursuit-challenge .pur-legend-text { fill: var(--sl-color-gray-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+  pursuit-challenge .pur-carline { fill: none; stroke: var(--sl-color-blue); stroke-width: 1.5; opacity: 0.55; }
+  pursuit-challenge .pur-target { stroke: var(--sl-color-green); stroke-width: 1.5; stroke-dasharray: 6 4; }
+</style>
+
+<script>
+  import { ChallengeBase, type Attempt, type Values } from './challenge-base';
+  import { carPosition, evaluatePursuit, motoPosition, motoSpeed, tollTime, type PursuitConfig, type PursuitOutcome } from './pursuit';
+  import { formatNumber } from './format';
+  import { niceStep } from './projectile';
+  import { setAttrs, show, svgEl } from './stage';
+
+  const MAX_GHOSTS = 6;
+  /** Razón tiempo simulado / tiempo real: el recorrido dura varios segundos. */
+  const SPEED = 2;
+  /** Largo real de los vehículos (m) y mínimo en pantalla (px) para que se reconozcan. */
+  const CAR_M = 4.4;
+  const MOTO_M = 2.1;
+  const CAR_MIN_PX = 34;
+  const MOTO_MIN_PX = 26;
+  /** Alto de la franja de la carretera y de la fila de la leyenda (px). */
+  const ROAD_H = 124;
+  const LEGEND_H = 24;
+
+  class PursuitChallenge extends ChallengeBase<PursuitConfig, PursuitOutcome> {
+    #el!: {
+      svg: SVGSVGElement;
+      clipRect: SVGRectElement;
+      road: SVGGElement;
+      car: SVGGElement;
+      moto: SVGGElement;
+      off: SVGTextElement;
+      clock: SVGTextElement;
+      clockT: SVGTSpanElement;
+      axes: SVGGElement;
+      ghosts: SVGGElement;
+      carLine: SVGPathElement;
+      motoLine: SVGPathElement;
+      marks: SVGGElement;
+      legend: SVGGElement;
+      carText: SVGTextElement;
+      motoText: SVGTextElement;
+    };
+    /** Carretera: x (m) → px. */
+    #road = { x0: 0, s: 1, xMin: 0, xMax: 1, carY: 0, motoY: 0 };
+    /** Gráfica: t (s) → px y x (m) → px. */
+    #plot = { l: 0, r: 0, t: 0, b: 0, tMax: 1, xTop: 1 };
+
+    protected setup() {
+      const q = <T extends Element>(sel: string) => this.querySelector<T>(sel)!;
+      this.#el = {
+        svg: q('.psim-svg'),
+        clipRect: q('.pur-clip-rect'),
+        road: q('.pur-road'),
+        car: q('.pur-car'),
+        moto: q('.pur-moto'),
+        off: q('.pur-off'),
+        clock: q('.pur-clock'),
+        clockT: q('[data-live="t"]'),
+        axes: q('.pur-axes'),
+        ghosts: q('.pur-ghosts'),
+        carLine: q('.pur-line--car'),
+        motoLine: q('.pur-line--moto'),
+        marks: q('.pur-marks'),
+        legend: q('.pur-legend'),
+        carText: q('[data-live="car"]'),
+        motoText: q('[data-live="moto"]'),
+      };
+      // Id único del recorte (puede haber varios retos en la página).
+      const id = `pur-clip-${Math.random().toString(36).slice(2, 9)}`;
+      q('.pur-clip').id = id;
+      q('.pur-plot').setAttribute('clip-path', `url(#${id})`);
+    }
+
+    // ── Coordenadas ───────────────────────────────────────────────────
+
+    #RX = (x: number) => this.#road.x0 + (x - this.#road.xMin) * this.#road.s;
+    #GX = (t: number) => this.#plot.l + (t / this.#plot.tMax) * (this.#plot.r - this.#plot.l);
+    #GY = (x: number) => this.#plot.b - (x / this.#plot.xTop) * (this.#plot.b - this.#plot.t);
+
+    protected layout(w: number) {
+      const cfg = this.config;
+      const el = this.#el;
+      const graphH = Math.round(Math.min(250, Math.max(170, 0.4 * w)));
+      const h = ROAD_H + LEGEND_H + graphH;
+      setAttrs(el.svg, { viewBox: `0 0 ${w} ${h}`, width: w, height: h });
+
+      // Carretera: del punto de partida (con margen para el carro) a un poco después del peaje.
+      const road = this.#road;
+      road.xMin = -0.07 * cfg.distance;
+      road.xMax = 1.13 * cfg.distance;
+      road.x0 = 12;
+      road.s = (w - 24) / (road.xMax - road.xMin);
+      road.carY = 72;
+      road.motoY = 100;
+
+      // Gráfica x–t, con la leyenda encima.
+      const plot = this.#plot;
+      const tc = tollTime(cfg);
+      Object.assign(plot, { l: 46, r: w - 14, t: ROAD_H + LEGEND_H + 6, b: h - 34, tMax: 1.12 * tc, xTop: 1.25 * cfg.distance });
+      setAttrs(el.clipRect, { x: plot.l, y: plot.t, width: plot.r - plot.l, height: plot.b - plot.t });
+
+      setAttrs(el.clock, { x: 12, y: 16 });
+      setAttrs(el.off, { x: w - 12, y: 16 });
+
+      this.#drawRoad(w);
+      this.#drawVehicles();
+      this.#drawAxes(w, h);
+      this.#placeLegend();
+      this.#drawGhosts();
+      el.motoLine.setAttribute('d', '');
+      el.carLine.setAttribute('d', '');
+
+      const last = this.attempts.at(-1);
+      this.#frame(last ? last.values.a : 0, last ? last.outcome.tEnd : 0);
+    }
+
+    protected evaluate(values: Values): PursuitOutcome {
+      return evaluatePursuit(values.a, this.config);
+    }
+
+    protected play(values: Values, outcome: PursuitOutcome, done: () => void) {
+      const a = values.a;
+      this.runTimeline(
+        outcome.tEnd,
+        (t) => {
+          this.#frame(a, t);
+          this.#el.carLine.setAttribute('d', this.#carPath(t));
+          this.#el.motoLine.setAttribute('d', this.#motoPath(a, t));
+        },
+        done,
+        SPEED,
+      );
+    }
+
+    protected afterAttempt(attempt: Attempt<PursuitOutcome>) {
+      this.#el.motoLine.setAttribute('d', '');
+      this.#el.carLine.setAttribute('d', '');
+      this.#drawGhosts();
+      this.#frame(attempt.values.a, attempt.outcome.tEnd);
+    }
+
+    // ── Dibujo ────────────────────────────────────────────────────────
+
+    /** Coloca vehículos, reloj y velocidades en el instante t. */
+    #frame(a: number, t: number) {
+      const cfg = this.config;
+      const el = this.#el;
+      const road = this.#road;
+      const xCar = carPosition(cfg, t);
+      const xMoto = motoPosition(a, t);
+      el.car.setAttribute('transform', `translate(${this.#RX(xCar)} ${road.carY})`);
+      el.moto.setAttribute('transform', `translate(${this.#RX(xMoto)} ${road.motoY})`);
+      const beyond = xMoto > road.xMax;
+      show(el.off, beyond);
+      if (beyond) el.off.textContent = `moto fuera de vista: x = ${formatNumber(xMoto, 1)} m →`;
+      el.clockT.textContent = `t = ${formatNumber(t)} s`;
+      el.carText.textContent = `carro: ${formatNumber(cfg.vCar, 1)} m/s`;
+      el.motoText.textContent = `moto: ${formatNumber(motoSpeed(a, t), 1)} m/s`;
+    }
+
+    #carPath(t: number) {
+      return `M${this.#GX(0)} ${this.#GY(0)} L${this.#GX(t)} ${this.#GY(carPosition(this.config, t))}`;
+    }
+
+    /** Parábola x = ½·a·t² de 0 a t como Bézier cuadrática exacta (control en t/2, x = 0). */
+    #motoPath(a: number, t: number) {
+      return `M${this.#GX(0)} ${this.#GY(0)} Q${this.#GX(t / 2)} ${this.#GY(0)} ${this.#GX(t)} ${this.#GY(motoPosition(a, t))}`;
+    }
+
+    #drawRoad(w: number) {
+      const cfg = this.config;
+      const road = this.#road;
+      const RX = this.#RX;
+      const top = road.carY - 26;
+      const bottom = road.motoY + 6;
+      const mid = (road.carY + road.motoY) / 2 - 8;
+      const xT = RX(cfg.distance);
+      const nodes: SVGElement[] = [
+        svgEl('rect', { class: 'pur-asphalt', x: 0, y: top, width: w, height: bottom - top }),
+        svgEl('line', { class: 'pur-edge', x1: 0, y1: top, x2: w, y2: top }),
+        svgEl('line', { class: 'pur-edge', x1: 0, y1: bottom, x2: w, y2: bottom }),
+        svgEl('line', { class: 'pur-lane', x1: 0, y1: mid, x2: w, y2: mid }),
+        svgEl('line', { class: 'pur-start', x1: RX(0), y1: top, x2: RX(0), y2: bottom }),
+        // Pórtico: poste y rótulo; la línea verde marca dónde se toma la foto.
+        svgEl('line', { class: 'pur-post', x1: xT, y1: top - 10, x2: xT, y2: bottom }),
+        svgEl('line', { class: 'pur-gate', x1: xT, y1: top, x2: xT, y2: bottom }),
+        svgEl('rect', { class: 'pur-beam', x: xT - 26, y: top - 22, width: 52, height: 14, rx: 2 }),
+        svgEl('text', { class: 'pur-beam-text', x: xT, y: top - 11.5 }, 'PEAJE'),
+      ];
+      // Marcas de distancia bajo la carretera.
+      const step = niceStep(60 / road.s);
+      for (let x = 0; x <= road.xMax; x += step) {
+        const px = RX(x);
+        if (px > w - 52) break; // deja sitio al título del eje
+
+        nodes.push(
+          svgEl('line', { class: 'psim-axis', x1: px, y1: bottom, x2: px, y2: bottom + 4 }),
+          svgEl('text', { class: 'psim-tick', x: px, y: bottom + 16, 'text-anchor': 'middle' }, formatNumber(x, 0)),
+        );
+      }
+      nodes.push(svgEl('text', { class: 'psim-axis-title', x: w - 12, y: bottom + 16, 'text-anchor': 'end' }, 'x (m)'));
+      this.#el.road.replaceChildren(...nodes);
+    }
+
+    /** Siluetas en px con el frente en (0, 0) y las ruedas sobre y = 0, mirando a +x. */
+    #drawVehicles() {
+      const L = Math.max(CAR_MIN_PX, CAR_M * this.#road.s);
+      const M = Math.max(MOTO_MIN_PX, MOTO_M * this.#road.s);
+      const p = (pts: [number, number][], k: number) => pts.map(([x, y]) => `${x * k},${y * k}`).join(' ');
+      this.#el.car.replaceChildren(
+        svgEl('path', {
+          class: 'pur-body--car',
+          d: `M${-L} ${-0.1 * L} L${-L} ${-0.27 * L} Q${-L} ${-0.31 * L} ${-0.96 * L} ${-0.31 * L} L${-0.78 * L} ${-0.31 * L} L${-0.64 * L} ${-0.46 * L} L${-0.3 * L} ${-0.46 * L} L${-0.15 * L} ${-0.31 * L} L${-0.04 * L} ${-0.28 * L} Q0 ${-0.27 * L} 0 ${-0.2 * L} L0 ${-0.1 * L} Z`,
+        }),
+        svgEl('polygon', { class: 'pur-glass', points: p([[-0.72, -0.32], [-0.62, -0.425], [-0.48, -0.425], [-0.48, -0.32]], L) }),
+        svgEl('polygon', { class: 'pur-glass', points: p([[-0.44, -0.32], [-0.44, -0.425], [-0.32, -0.425], [-0.21, -0.32]], L) }),
+        svgEl('circle', { class: 'pur-wheel', cx: -0.22 * L, cy: -0.09 * L, r: 0.09 * L }),
+        svgEl('circle', { class: 'pur-wheel', cx: -0.78 * L, cy: -0.09 * L, r: 0.09 * L }),
+      );
+      const r = 0.17 * M;
+      this.#el.moto.replaceChildren(
+        svgEl('circle', { class: 'pur-mwheel', cx: -r, cy: -r, r }),
+        svgEl('circle', { class: 'pur-mwheel', cx: -M + r, cy: -r, r }),
+        svgEl('polyline', { class: 'pur-frame', points: p([[-0.83, -0.17], [-0.6, -0.45], [-0.3, -0.45], [-0.17, -0.17]], M) }),
+        svgEl('polyline', { class: 'pur-rider', points: p([[-0.58, -0.47], [-0.47, -0.85], [-0.3, -0.62]], M) }),
+        svgEl('line', { class: 'pur-rider', x1: -0.3 * M, y1: -0.45 * M, x2: -0.27 * M, y2: -0.62 * M }),
+        svgEl('circle', { class: 'pur-helmet', cx: -0.45 * M, cy: -1.0 * M, r: 0.14 * M }),
+      );
+    }
+
+    #drawAxes(w: number, h: number) {
+      const cfg = this.config;
+      const plot = this.#plot;
+      const { l, r, t: top, b } = plot;
+      const GX = this.#GX;
+      const GY = this.#GY;
+      const nodes: SVGElement[] = [];
+      const tStep = niceStep(60 / ((r - l) / plot.tMax));
+      for (let i = 0; i * tStep <= plot.tMax + 1e-9; i++) {
+        const px = GX(i * tStep);
+        if (i > 0) nodes.push(svgEl('line', { class: 'psim-gridline', x1: px, y1: top, x2: px, y2: b }));
+        nodes.push(svgEl('text', { class: 'psim-tick', x: px, y: b + 15, 'text-anchor': 'middle' }, formatNumber(i * tStep, tStep < 1 ? 1 : 0)));
+      }
+      const xStep = niceStep(40 / ((b - top) / plot.xTop));
+      for (let i = 1; i * xStep <= plot.xTop + 1e-9; i++) {
+        const py = GY(i * xStep);
+        nodes.push(
+          svgEl('line', { class: 'psim-gridline', x1: l, y1: py, x2: r, y2: py }),
+          svgEl('text', { class: 'psim-tick', x: l - 6, y: py + 4, 'text-anchor': 'end' }, formatNumber(i * xStep, 0)),
+        );
+      }
+      const yD = GY(cfg.distance);
+      const midY = (top + b) / 2;
+      nodes.push(
+        svgEl('line', { class: 'pur-target', x1: l, y1: yD, x2: r, y2: yD }),
+        svgEl('text', { class: 'pur-tag', x: l + 6, y: yD - 5 }, `peaje: x = ${formatNumber(cfg.distance, 0)} m`),
+        svgEl('line', { class: 'psim-axis', x1: l, y1: top, x2: l, y2: b }),
+        svgEl('line', { class: 'psim-axis', x1: l, y1: b, x2: r, y2: b }),
+        svgEl('text', { class: 'psim-axis-title', x: w - 14, y: h - 4, 'text-anchor': 'end' }, 't (s)'),
+        svgEl('text', { class: 'psim-axis-title', x: 12, y: midY, 'text-anchor': 'middle', transform: `rotate(-90 12 ${midY})` }, 'x (m)'),
+      );
+      this.#el.axes.replaceChildren(...nodes);
+    }
+
+    /** Leyenda en una fila entre la carretera y la gráfica. */
+    #placeLegend() {
+      const x = this.#plot.l;
+      const y = ROAD_H + LEGEND_H / 2;
+      const el = this.#el;
+      const [k1, , k2] = [...el.legend.children] as SVGElement[];
+      setAttrs(k1, { x1: x, y1: y, x2: x + 16, y2: y });
+      setAttrs(el.carText, { x: x + 22, y: y + 4 });
+      setAttrs(k2, { x1: x + 128, y1: y, x2: x + 144, y2: y });
+      setAttrs(el.motoText, { x: x + 150, y: y + 4 });
+    }
+
+    /** Parábolas de intentos anteriores y, en la gráfica, dónde estaba la moto cuando el carro pasó el peaje. */
+    #drawGhosts() {
+      const cfg = this.config;
+      const plot = this.#plot;
+      const ghosts: SVGElement[] = [];
+      const marks: SVGElement[] = [];
+      if (this.attempts.length > 0) {
+        ghosts.push(svgEl('path', { class: 'pur-carline', d: this.#carPath(tollTime(cfg)) }));
+      }
+      for (const a of this.attempts.slice(-MAX_GHOSTS)) {
+        const cls = a.outcome.hit ? 'is-hit' : 'is-miss';
+        ghosts.push(svgEl('path', { class: `chal-ghost ${cls}`, d: this.#motoPath(a.values.a, a.outcome.tEnd) }));
+        const mx = this.#GX(a.outcome.tEnd);
+        const my = Math.max(plot.t + 6, this.#GY(a.outcome.xMoto));
+        marks.push(
+          a.outcome.hit
+            ? svgEl('circle', { class: 'chal-hit-mark', cx: mx, cy: my, r: 4 })
+            : svgEl('text', { class: 'chal-miss-mark', x: mx, y: my + 5 }, '✕'),
+        );
+      }
+      this.#el.ghosts.replaceChildren(...ghosts);
+      this.#el.marks.replaceChildren(...marks);
+    }
+  }
+
+  if (!customElements.get('pursuit-challenge')) customElements.define('pursuit-challenge', PursuitChallenge);
+</script>
